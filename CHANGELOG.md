@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.22.0 — Performance and Scale Hardening (Phase W)
+
+- Added `docs/PERFORMANCE.md` documenting all list bounds, ring buffers, SQL LIMIT clauses, bundle size targets, and pagination strategy
+- Verified and documented all existing bounds: `pushLog` 200-entry ring buffer, `run_runtime_diagnostics` LIMIT 100, UI slices of 4–6 items per panel
+- Added 20 E2E stress tests (359–378) in `tests/e2e/phase-w.spec.ts` covering: 50-event render bound, 20-consecutive-run store cap, clear+run idempotency, ring buffer at 300 entries, 100 rapid mock calls, project isolation under 50-event stress, rapid UI clicks, 200-call store bound
+- Added `scripts/workflow-performance-smoke.sh` (28 structural + bound checks)
+- Added `npm run workflow-performance:smoke` to `package.json`
+- Updated `scripts/package-check.sh` (+6 Phase W checks, 130 total)
+- Bundle: 1.7 MB (< 5 MB target); 0 Rust warnings; 378/378 tests passing
+
+**Invariants preserved:** No Veo, no image generation, no auto-commit. Phase A–V guarantees unchanged.
+
 ## 0.21.0 — Runtime Diagnostics Panel (Phase V)
 
 - Added SQLite migration `0017_runtime_diagnostics.sql`: two tables — `runtime_diagnostics_events` (append-only, project-scoped) and `runtime_diagnostics_sessions`

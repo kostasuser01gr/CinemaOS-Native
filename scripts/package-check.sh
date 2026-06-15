@@ -191,6 +191,13 @@ check "qa-all.sh exists"                                        "test -f scripts
 check "qa:all script in package.json"                           "grep -q '\"qa:all\"' package.json"
 check "reports/qa/ directory exists"                            "test -d reports/qa"
 check "qa-all.sh --confirm guard works"                         "! bash scripts/qa-all.sh 2>/dev/null"
+# Phase W: Performance hardening
+check "docs/PERFORMANCE.md exists"                             "test -f docs/PERFORMANCE.md"
+check "pushLog ring buffer 200 in store"                       "grep -q '\.slice(0, 200)' src/store/index.ts"
+check "run_runtime_diagnostics LIMIT 100 in Rust"             "grep -q 'LIMIT 100' src-tauri/src/commands/runtime_diagnostics.rs"
+check "diagnostics-event-list render slice 6"                  "grep -q 'diagnosticsEvents\.slice(0, 6)' src/components/NativeWorkspaceShell.tsx"
+check "workflow-performance-smoke.sh exists"                   "test -f scripts/workflow-performance-smoke.sh"
+check "phase-w.spec.ts exists"                                 "test -f tests/e2e/phase-w.spec.ts"
 # Phase V: Runtime diagnostics panel
 check "migration 0017_runtime_diagnostics.sql exists"           "test -f src-tauri/migrations/0017_runtime_diagnostics.sql"
 check "runtime_diagnostics.rs exists"                           "test -f src-tauri/src/commands/runtime_diagnostics.rs"
