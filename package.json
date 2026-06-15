@@ -43,7 +43,8 @@
     "workflow-release-control:smoke": "bash scripts/workflow-release-control-smoke.sh",
     "workflow-release-candidate:smoke": "bash scripts/workflow-release-candidate-smoke.sh",
     "workflow-native-workspace:smoke": "bash scripts/workflow-native-workspace-smoke.sh",
-    "workflow-tauri-native-bridge:smoke": "bash scripts/workflow-tauri-native-bridge-smoke.sh"
+    "workflow-tauri-native-bridge:smoke": "bash scripts/workflow-tauri-native-bridge-smoke.sh",
+    "qa:all": "bash scripts/qa-all.sh"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.1.1",

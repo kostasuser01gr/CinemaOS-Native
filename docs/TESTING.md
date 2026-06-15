@@ -452,3 +452,74 @@ bash scripts/workflow-native-workspace-smoke.sh --confirm
 ```
 
 82 structural checks. Must all pass before shipping.
+
+## Phase R: Tauri Native Bridge (tests 299–328)
+
+```bash
+npx playwright test tests/e2e/phase-r.spec.ts
+```
+
+30 tests. All mock backend (Tauri runtime detection via `__TAURI_INTERNALS__`; falls back gracefully in browser). Covers:
+
+- **299–308**: All 8 `tauri_native_bridge` commands via `mockInvoke`
+- **309–318**: Store-level — 10 actions including `saveNativeWindowState` (positional params), `detectNativeBridgeCapabilities`, `exportNativeBridgeReport`
+- **319–327**: UI/testid — all 9 required `data-testid` attributes visible on load
+- **328**: Click `btn-detect-native-capabilities` → capability list populates
+
+**Smoke script:**
+
+```bash
+npm run workflow-tauri-native-bridge:smoke
+# or
+bash scripts/workflow-tauri-native-bridge-smoke.sh --confirm
+```
+
+104 structural checks. Must all pass before shipping.
+
+## Phase T: Warning Cleanup (no new tests)
+
+Phase T performs Rust warning elimination only — no new E2E tests. Quality gate:
+
+```bash
+cargo check --manifest-path src-tauri/Cargo.toml 2>&1 | grep -c "^warning"
+# must output 0
+```
+
+All 328 pre-existing E2E tests must continue passing after Phase T.
+
+## Phase U: Unified QA Runner
+
+Phase U adds a unified QA script that runs all checks in deterministic order and emits a machine-readable JSON report plus a human-readable Markdown summary.
+
+```bash
+# Fast mode (skips Playwright + Tauri build)
+npm run qa:all -- --confirm
+
+# Full mode (includes Playwright E2E)
+npm run qa:all -- --confirm --full
+
+# Full + Tauri native build
+npm run qa:all -- --confirm --build-native
+```
+
+**14 ordered checks:**
+1. Package sanity (`package-check.sh`)
+2. Secret scan (`check-no-secret-leak.sh`)
+3. File size scan (no source artifact >10 MB)
+4. Forbidden absolute path scan (excludes placeholder strings)
+5. TypeScript typecheck (`tsc --noEmit`)
+6. Vite build (`npm run build`)
+7. Cargo check (0 errors, 0 warnings)
+8. Phase O smoke
+9. Phase P smoke
+10. Phase Q smoke
+11. Phase R smoke
+12. Playwright E2E (full/build-native modes only)
+13. Tauri native build (build-native mode only)
+14. DMG artifact existence check
+
+**Reports:**
+- JSON: `reports/qa/qa-report-YYYYMMDD-HHMMSS.json`
+- Markdown: `reports/qa/qa-report-latest.md`
+
+**Guard:** The script requires `--confirm` and exits 1 without it (prevents accidental CI invocation).

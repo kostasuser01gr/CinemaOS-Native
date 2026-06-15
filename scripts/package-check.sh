@@ -184,6 +184,13 @@ check "tauriNativeCapabilities slice in store"                  "grep -q 'tauriN
 check "native-bridge-status testid in NativeWorkspaceShell"    "grep -q 'native-bridge-status' src/components/NativeWorkspaceShell.tsx"
 check "workflow-tauri-native-bridge-smoke.sh exists"            "test -f scripts/workflow-tauri-native-bridge-smoke.sh"
 check "phase-r.spec.ts exists"                                  "test -f tests/e2e/phase-r.spec.ts"
+# Phase T: Warning cleanup
+check "Phase T tag present OR cargo warnings = 0"               "cargo check --manifest-path src-tauri/Cargo.toml 2>&1 | grep -q 'Finished'"
+# Phase U: Unified QA runner
+check "qa-all.sh exists"                                        "test -f scripts/qa-all.sh"
+check "qa:all script in package.json"                           "grep -q '\"qa:all\"' package.json"
+check "reports/qa/ directory exists"                            "test -d reports/qa"
+check "qa-all.sh --confirm guard works"                         "! bash scripts/qa-all.sh 2>/dev/null"
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""

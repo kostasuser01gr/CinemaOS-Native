@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.20.0 — Unified Continuous QA Runner (Phase U)
+
+- Added `scripts/qa-all.sh`: 14-step unified QA runner with fast/full/build-native modes
+- Emits JSON report to `reports/qa/qa-report-YYYYMMDD-HHMMSS.json` and Markdown to `reports/qa/qa-report-latest.md`
+- Requires `--confirm` opt-in guard; exits 1 without it
+- Checks: package sanity, secret scan, file size, forbidden paths, TypeScript, Vite build, Cargo (0 warnings), Phase O–R smokes, optional Playwright E2E, optional Tauri native build, DMG artifact
+- Added `npm run qa:all` script to `package.json`
+- Added `reports/qa/` directory
+- Added Phase T/U checks to `scripts/package-check.sh` (114 checks total)
+- Updated `docs/TESTING.md` with Phase R, T, and U documentation
+
+## 0.19.0 — Rust Warning Cleanup (Phase T)
+
+- Eliminated all 43 Rust compiler warnings to 0
+- Removed dead code in `ai_commit_intelligence.rs` (`failed_plan` tracking variable)
+- Renamed `has_warnings` → `_has_warnings` at line 738 in `ai_commit_orchestrator.rs` (second use on line 1476 is live; left unchanged)
+- Prefixed unused `now: &str` → `_now: &str` in two `ai_drafts.rs` helpers
+- Added `#[allow(dead_code)]` with justification comments to: `drive.rs::expires_in`, `state.rs::renders`, `error.rs::Ffmpeg`, `workflow.rs::PIPELINE_NODES`
+- Added `#![allow(dead_code)]` at module level to: `db/models.rs`, `db/queries.rs`, `files/mod.rs`, `google/mod.rs`, `google/drive.rs`, `render/ffmpeg.rs` (all planned infrastructure)
+- All 328 E2E tests continue passing; no behavior changes
+
 ## 0.18.0 — Real Tauri macOS Integration + Native Menu/Shortcut/Window Bridge (Phase R)
 
 - Added SQLite migration `0016_tauri_native_bridge.sql`: five tables — `tauri_native_capabilities`, `tauri_native_window_state`, `tauri_native_shortcut_registry`, `tauri_native_menu_events`, `tauri_native_bridge_events`

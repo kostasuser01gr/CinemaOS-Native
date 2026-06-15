@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-06-15T05:37:50Z",
+  "mode": "fast",
+  "build_native": false,
+  "summary": {
+    "pass": 12,
+    "fail": 0,
+    "skip": 2,
+    "total": 14
+  },
+  "checks": [{"check":"package:check \u2014 === CinemaOS Package Sanity Check ===","status":"pass"},{"check":"no secret leak (check-no-secret-leak.sh)","status":"pass"},{"check":"no oversized source artifacts (>10MB)","status":"pass"},{"check":"no hardcoded absolute user paths in source","status":"pass"},{"check":"tsc --noEmit (0 errors)","status":"pass"},{"check":"vite build (dist: 1.7M)","status":"pass"},{"check":"cargo check (0 errors, 0 warnings)","status":"pass"},{"check":"Phase O smoke \u2014   PASS  npm_build_passed is fail/blocker in mock","status":"pass"},{"check":"Phase P smoke \u2014 === Phase P Smoke: 83 passed / 0 failed ===","status":"pass"},{"check":"Phase Q smoke \u2014 Phase Q Smoke: 82 passed, 0 failed","status":"pass"},{"check":"Phase R smoke \u2014 Phase R Smoke: 104 passed, 0 failed","status":"pass"},{"check":"Playwright E2E (add --full to run)","status":"skip"},{"check":"Tauri native build (add --build-native to run)","status":"skip"},{"check":"DMG artifact present ( 11M)","status":"pass"}]
+}
