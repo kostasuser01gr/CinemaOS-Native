@@ -1,2 +1,0 @@
-c85dbc89a8d9a395a413826faa53ba4ba758f0fe63d3de089e024b17d5eef9b4  CinemaOS_Native_0.2.0_aarch64.dmg
-7b5b6e41a510e6ca2d2af71300c960e01baba2a2564232e5239f549abd4f3e61  cinemaos-native-0.2.0-source.tar.gz
