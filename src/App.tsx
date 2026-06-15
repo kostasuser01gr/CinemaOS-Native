@@ -2,7 +2,7 @@
 // chat dock, and the module router. Mirrors the prototype shell, now typed.
 
 import { useEffect } from "react";
-import { useStore, type ModuleKey } from "@store/index";
+import { useStore, type ModuleKey, type Mode } from "@store/index";
 import { MODULES } from "@components/index";
 import { CommandChat } from "@components/CommandChat";
 import { NativeWorkspaceShell } from "@components/NativeWorkspaceShell";
@@ -37,7 +37,7 @@ const NAV: { group: string; items: { key: ModuleKey; label: string }[] }[] = [
 ];
 
 export default function App() {
-  const { active, setActive, chatOpen, hydrate } = useStore();
+  const { active, setActive, chatOpen, hydrate, mode, setMode } = useStore();
   const Module = MODULES[active];
 
   useEffect(() => {
@@ -68,6 +68,26 @@ export default function App() {
             </div>
           ))}
         </nav>
+        <div className="sidefoot">
+          <div className="mode-pill" data-testid="cinema-mode-pill">
+            {(
+              [
+                ["manual_google", "Manual",     "cinema-mode-manual"    ],
+                ["google_api",    "Google API", "cinema-mode-google-api"],
+                ["autopilot",     "Auto-Pilot", "cinema-mode-auto-pilot"],
+              ] as [Mode, string, string][]
+            ).map(([k, l, tid]) => (
+              <button
+                key={k}
+                className={mode === k ? "on" : ""}
+                data-testid={tid}
+                onClick={() => setMode(k)}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
       </aside>
       <main className="main"><Module /></main>
       {chatOpen && <ChatDock />}

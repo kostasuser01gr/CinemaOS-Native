@@ -8,6 +8,7 @@ import { actions } from "@store/actions";
 import { select } from "@lib/db/index";
 import api from "@commands/index";
 import { useState } from "react";
+import { DesignPrimitivesShowcase } from "./ui/Primitives";
 
 export function CommandCenter() {
   const { project, shots, routes, credits, gemini, refreshGemini, refreshRoutes } = useStore();
@@ -93,15 +94,18 @@ export function CommandCenter() {
             {["gemini_text", "gemini_structured_json", "gemini_image", "veo_video"].map((r) => {
               const info = routes[r];
               const status = info?.status ?? "unknown";
+              const tagClass = status === "available" ? "good" : status === "limited" ? "warn" : "muted";
               return (
                 <div key={r} className="row" style={{ padding: "9px 0", borderBottom: "1px solid var(--line)" }}>
                   <span className="grow" style={{ fontWeight: 600 }}>{r.replaceAll("_", " ")}</span>
-                  <span className={`tag ${status === "available" ? "good" : status === "limited" ? "warn" : "muted"}`}>{status}</span>
+                  <span className={`tag ${tagClass}`}>{status}</span>
                 </div>
               );
             })}
           </div>
         </section>
+
+        <DesignPrimitivesShowcase />
       </div>
     </div>
   );

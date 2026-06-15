@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.27.0 — Shared Design Primitives + Navigation Mode Parity (Phase AB)
+
+- Added `src/components/ui/Primitives.tsx`: 7 reusable design primitives ported from `cinemaos/util.jsx`
+  - `StatusPill` — coloured status badge (`.st.{status}`)
+  - `RouteTag` — route badge (Veo/Image/Manual)
+  - `Stars` — 5-star interactive rating
+  - `Thumb` — 9:16 video thumbnail placeholder
+  - `SceneTag` — scene number badge from store lookup
+  - `ProgressBar` — 0-100 progress bar with variant (default/warn/good)
+  - `MiniKpi` — KPI card for grid dashboards
+  - `DesignPrimitivesShowcase` — all primitives with testids for E2E verification
+- Added sidebar mode pill to `App.tsx` (`sidefoot` container): Manual / Google API / Auto-Pilot
+  - Calls only `setMode(k)` on click — no generation triggered
+  - Testids: `cinema-mode-pill`, `cinema-mode-manual`, `cinema-mode-google-api`, `cinema-mode-auto-pilot`
+- Added `DesignPrimitivesShowcase` to `CommandCenter.tsx` scroll area
+- Added `tests/e2e/phase-ab.spec.ts` (tests 399–418, 20 tests): primitives render, mode pill, active state, Auto-Pilot safety, no runtime errors
+- Added `scripts/workflow-design-primitives-smoke.sh` (requires `--confirm`, 34 checks)
+- Added `workflow-design-primitives:smoke` to `package.json`
+- Updated `scripts/package-check.sh` (+17 Phase AB checks)
+- Updated `docs/TESTING.md` with Phase AB section
+
+**Security invariants preserved:** Mode pill does not call any generation API. Auto-Pilot switch is a Zustand state-only operation. No API keys, no runQueue, no queueVeo in Primitives or mode pill.
+
 ## 0.26.0 — Design Parity Ingestion (Phase AA)
 
 - Ingested `CinemaOS Native.html` + `cinemaos/` design source (10 JSX modules, 3 CSS files, store.js, seed.js)

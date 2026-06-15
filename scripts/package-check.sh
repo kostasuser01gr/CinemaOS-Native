@@ -256,6 +256,25 @@ check "audit covers timeline/editor flow"                 "grep -q 'Timeline' do
 check "audit covers render/export flow"                   "grep -q 'Render' docs/design/CinemaOS-Native-design-audit.md"
 check "audit covers movie creation flow"                  "grep -q 'Creation Flow' docs/design/CinemaOS-Native-design-audit.md"
 
+# ── Phase AB: Design Primitives ───────────────────────────────────────────────
+check "Primitives.tsx exists"                             "test -f src/components/ui/Primitives.tsx"
+check "StatusPill exported from Primitives"               "grep -q 'export function StatusPill' src/components/ui/Primitives.tsx"
+check "RouteTag exported from Primitives"                 "grep -q 'export function RouteTag' src/components/ui/Primitives.tsx"
+check "Stars exported from Primitives"                    "grep -q 'export function Stars' src/components/ui/Primitives.tsx"
+check "Thumb exported from Primitives"                    "grep -q 'export function Thumb' src/components/ui/Primitives.tsx"
+check "SceneTag exported from Primitives"                 "grep -q 'export function SceneTag' src/components/ui/Primitives.tsx"
+check "ProgressBar exported from Primitives"              "grep -q 'export function ProgressBar' src/components/ui/Primitives.tsx"
+check "MiniKpi exported from Primitives"                  "grep -q 'export function MiniKpi' src/components/ui/Primitives.tsx"
+check "DesignPrimitivesShowcase exported"                 "grep -q 'export function DesignPrimitivesShowcase' src/components/ui/Primitives.tsx"
+check "sidebar mode pill in App.tsx"                      "grep -q 'cinema-mode-pill' src/App.tsx"
+check "Manual mode testid in App.tsx"                     "grep -q 'cinema-mode-manual' src/App.tsx"
+check "Google API mode testid in App.tsx"                 "grep -q 'cinema-mode-google-api' src/App.tsx"
+check "Auto-Pilot mode testid in App.tsx"                 "grep -q 'cinema-mode-auto-pilot' src/App.tsx"
+check "phase-ab.spec.ts exists"                           "test -f tests/e2e/phase-ab.spec.ts"
+check "workflow-design-primitives:smoke in package.json"  "grep -q 'workflow-design-primitives:smoke' package.json"
+check "Primitives has no generation calls"                "! grep -q 'queueVeo\|runQueue\|generateVideo' src/components/ui/Primitives.tsx"
+check "mode pill does not trigger generation"             "! grep -q 'queueVeo\|runQueue' src/App.tsx"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="
