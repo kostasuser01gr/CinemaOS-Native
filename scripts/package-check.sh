@@ -289,6 +289,21 @@ check "no generation in ShotListStudio"                   "! grep -q 'queueVeo\|
 check "phase-ac.spec.ts exists"                           "test -f tests/e2e/phase-ac.spec.ts"
 check "workflow-shot-list-studio:smoke in package.json"   "grep -q 'workflow-shot-list-studio:smoke' package.json"
 
+# ── Phase AD: Generation Queue ────────────────────────────────────────────────
+check "GenerationQueueStudio.tsx exists"                  "test -f src/components/GenerationQueueStudio.tsx"
+check "queue: GenerationQueueStudio in MODULES"           "grep -q 'queue: GenerationQueueStudio' src/components/index.ts"
+check "GenerationQueue placeholder removed"               "! grep -q 'Placeholder.*GenerationQueue' src/components/index.ts"
+check "generation-queue-studio testid present"            "grep -q 'generation-queue-studio' src/components/GenerationQueueStudio.tsx"
+check "generation-queue-table testid present"             "grep -q 'generation-queue-table' src/components/GenerationQueueStudio.tsx"
+check "generation-queue-inspector testid present"         "grep -q 'generation-queue-inspector' src/components/GenerationQueueStudio.tsx"
+check "generation-queue-empty testid present"             "grep -q 'generation-queue-empty' src/components/GenerationQueueStudio.tsx"
+check "generation-queue-progress testid present"          "grep -q 'generation-queue-progress' src/components/GenerationQueueStudio.tsx"
+check "generation-queue-safe-action testid present"       "grep -q 'generation-queue-safe-action' src/components/GenerationQueueStudio.tsx"
+check "primitives used in GenerationQueueStudio"          "grep -q 'StatusPill\|RouteTag\|ProgressBar\|MiniKpi' src/components/GenerationQueueStudio.tsx"
+check "no generation in GenerationQueueStudio"            "! grep -q 'generateVideo\|image_gen\|runVeo\|queueVeo' src/components/GenerationQueueStudio.tsx"
+check "phase-ad.spec.ts exists"                           "test -f tests/e2e/phase-ad.spec.ts"
+check "workflow-generation-queue:smoke in package.json"   "grep -q 'workflow-generation-queue:smoke' package.json"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

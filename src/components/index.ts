@@ -26,9 +26,10 @@ import { CapabilityCenterModule } from "./CapabilityCenter";
 import { GeminiProductionPanelModule } from "./GeminiProductionPanel";
 import { AIDraftsPanelModule } from "./AIDraftsPanel";
 import { ShotListStudio } from "./ShotListStudio";
+import { GenerationQueueStudio } from "./GenerationQueueStudio";
 
 // PLANNED ports — implement by lifting each prototype module into a .tsx file:
-//   GenerationQueue, ClipReview, AssetManager, Timeline, CaptionStudio,
+//   ClipReview, AssetManager, Timeline, CaptionStudio,
 //   AudioStudio, VisualLook, RenderEngine, QAEngine, GoogleIntegration,
 //   ScriptStudio, ScenePlanner, CharacterBible, LocationBible, PromptStudio,
 //   ProjectLibrary, ProcessNote, SubmissionPack
@@ -51,7 +52,7 @@ export const MODULES: Record<ModuleKey, ComponentType> = {
   locations: Placeholder("LocationBible"),
   prompts: Placeholder("PromptStudio"),
   integration: Placeholder("GoogleIntegration"),
-  queue: Placeholder("GenerationQueue"),
+  queue: GenerationQueueStudio,
   assets: Placeholder("AssetManager"),
   review: Placeholder("ClipReview"),
   timeline: TimelineModule,

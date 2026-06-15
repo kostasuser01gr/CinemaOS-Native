@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.29.0 — Generation Queue Design Parity (Phase AD)
+
+- Replaced `Placeholder("GenerationQueue")` with real `GenerationQueueStudio` component
+- Virtual queue derived from shots (queued/generated/approved/rejected status)
+- Split-panel layout: queue list (left) + selected-entry inspector (right)
+- Phase AB primitives used: `StatusPill`, `RouteTag`, `Thumb`, `SceneTag`, `ProgressBar`, `MiniKpi`
+- Filter bar: text search, status filter (queued/done/failed), route filter (veo/image/manual)
+- KPI row: Queued / Done / Failed / Credits totals
+- Veo limited alert shown when `routes["veo_video"].status === "limited"`
+- Empty state with instructions when no shots in queue
+- Inspector: thumb, progress bar, scene, action, route, credits estimate, safe footer actions
+- Row actions: "Review" navigates to Clip Review (safe); "Run"/"Retry"/"Generate" disabled
+- Header "Run queue" and "Manual import" disabled per security invariant
+- All 15 required testids wired
+- Added `tests/e2e/phase-ad.spec.ts` (tests 439–458, 20 tests)
+- Added `scripts/workflow-generation-queue-smoke.sh` (requires `--confirm`)
+- Added `workflow-generation-queue:smoke` to `package.json`
+- Updated `scripts/package-check.sh` (+13 Phase AD checks)
+
+**Security invariants preserved:** No generation API calls, no Veo/image invocations, no runQueue, no auto-commit, no capability-gate bypass. All generation-related buttons disabled with descriptive titles.
+
 ## 0.28.0 — Shot List Studio Design Parity (Phase AC)
 
 - Replaced `Placeholder("ShotList")` with real `ShotListStudio` component
