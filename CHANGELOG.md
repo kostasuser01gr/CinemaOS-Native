@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.38.0 — Google Integration Design Parity (Phase AM)
+
+- Replaced `Placeholder("GoogleIntegration")` with real `GoogleIntegrationStudio` component
+- Seven integration section cards: Google Drive (OAuth), Delivery Pack, Upload & Verify, Gemini API, Credits & Budget, Operation Mode, Integration Logs
+- Each card shows StatusPill, ProgressBar (approval/completion ratio), and detail text derived from live store state
+- Delivery Pack card shows inline Thumb + RouteTag preview of first approved shot (clips ready for pack)
+- Inspector panel opens on card click, showing: Drive email/scopes, credit breakdown, approved-shot previews (Thumb + RouteTag + StatusPill), mode description
+- KPI bar: Drive connection status, credits used, render count, approved clips count via `MiniKpi`
+- Text search across section label, description, and category
+- Three-option filter: All / Ready / Pending
+- Empty state when no sections match search/filter
+- "Connect Google", "Start OAuth", "Upload to Drive", "Verify Drive", "Sync", "Refresh Token", "Publish", "Export Delivery" permanently `disabled`
+- Per-card "Open →" safe nav button calls `setActive()` — no OAuth, no upload, no generation, no commit, no gate bypass
+- Added `loadCredits()` store action + hydrate call (commands + mock backend already existed)
+- Phase AB primitives: `MiniKpi`, `ProgressBar`, `RouteTag`, `StatusPill`, `Thumb`
+- Security: no paid generation, no auto-commit, no OAuth token display, no upload automation, no GitHub push
+
 ## 0.37.0 — Project Library Design Parity (Phase AL)
 
 - Replaced `Placeholder("ProjectLibrary")` with real `ProjectLibraryStudio` component

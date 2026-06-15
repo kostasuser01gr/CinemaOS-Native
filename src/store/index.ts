@@ -259,6 +259,7 @@ interface AppStore {
   loadCharacters: () => Promise<void>;
   loadLocations: () => Promise<void>;
   loadShots: () => Promise<void>;
+  loadCredits: () => Promise<void>;
   loadTimeline: () => Promise<void>;
   loadAssets: () => Promise<void>;
   loadCaptions: () => Promise<void>;
@@ -433,7 +434,7 @@ export const useStore = create<AppStore>((set, get) => ({
     await get().checkHealth();
     await get().loadProject(projectId);
     await Promise.all([
-      get().loadScenes(), get().loadCharacters(), get().loadLocations(), get().loadShots(), get().loadTimeline(), get().loadAssets(),
+      get().loadScenes(), get().loadCharacters(), get().loadLocations(), get().loadShots(), get().loadTimeline(), get().loadAssets(), get().loadCredits(),
       get().loadCaptions(), get().loadRenderJobs(), get().refreshRoutes(),
       get().loadQA(), get().refreshGemini(),
       get().loadAgentRuns(), get().loadWorkflow(),
@@ -445,6 +446,7 @@ export const useStore = create<AppStore>((set, get) => ({
   async loadScenes() { const p = get().project; if (p) set({ scenes: (await api.system.loadScenes(p.id)) as Scene[] }); },
   async loadCharacters() { const p = get().project; if (p) set({ characters: (await api.system.loadCharacters(p.id)) as Character[] }); },
   async loadLocations() { const p = get().project; if (p) set({ locations: (await api.system.loadLocations(p.id)) as Location[] }); },
+  async loadCredits() { const p = get().project; if (p) set({ credits: await api.system.loadCredits(p.id).catch(() => null) }); },
   async loadShots() { const p = get().project; if (p) set({ shots: await api.system.loadShots(p.id) }); },
   async loadTimeline() { const p = get().project; if (p) { const t = await api.system.loadTimeline(p.id); set({ timeline: (t.items as TimelineItem[]) }); } },
   async loadAssets() { const p = get().project; if (p) set({ assets: (await api.system.loadAssets(p.id)) as Asset[] }); },
