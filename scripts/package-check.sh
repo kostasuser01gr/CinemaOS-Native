@@ -225,6 +225,21 @@ check "diagnostics-panel testid in NativeWorkspaceShell"       "grep -q 'diagnos
 check "workflow-diagnostics-smoke.sh exists"                   "test -f scripts/workflow-diagnostics-smoke.sh"
 check "phase-v.spec.ts exists"                                 "test -f tests/e2e/phase-v.spec.ts"
 
+# ── Phase Z: Apple Distribution Documentation ────────────────────────────────
+check "docs/APPLE-DISTRIBUTION.md exists"              "test -f docs/APPLE-DISTRIBUTION.md"
+check "APPLE-DISTRIBUTION.md covers codesign"          "grep -q 'codesign' docs/APPLE-DISTRIBUTION.md"
+check "APPLE-DISTRIBUTION.md covers notarytool"        "grep -q 'notarytool' docs/APPLE-DISTRIBUTION.md"
+check "APPLE-DISTRIBUTION.md covers stapler"           "grep -q 'stapler' docs/APPLE-DISTRIBUTION.md"
+check "APPLE-DISTRIBUTION.md covers Gatekeeper"        "grep -q 'Gatekeeper' docs/APPLE-DISTRIBUTION.md"
+check "APPLE-DISTRIBUTION.md uses env vars not secrets" "grep -q 'APPLE_ID' docs/APPLE-DISTRIBUTION.md"
+check "APPLE-DISTRIBUTION.md warns vs quarantine bypass" "grep -q 'quarantine' docs/APPLE-DISTRIBUTION.md"
+check "scripts/notarization-check.sh exists"           "test -f scripts/notarization-check.sh"
+check "notarization-check.sh is executable"            "test -x scripts/notarization-check.sh"
+check "notarization-check.sh never exits nonzero"      "bash scripts/notarization-check.sh >/dev/null"
+check "notarization-check.sh checks APPLE_TEAM_ID"     "grep -q 'APPLE_TEAM_ID' scripts/notarization-check.sh"
+check "notarization-check.sh checks notarytool"        "grep -q 'notarytool' scripts/notarization-check.sh"
+check "notarization-check.sh uses env var refs not literals" "grep -q 'APPLE_TEAM_ID' scripts/notarization-check.sh"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

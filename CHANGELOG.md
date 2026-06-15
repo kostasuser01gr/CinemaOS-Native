@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.25.0 — Apple Distribution Readiness (Phase Z)
+
+- Added `docs/APPLE-DISTRIBUTION.md`: complete guide for code signing, notarization (notarytool), stapling (stapler), and Gatekeeper clearance
+- Covers all six steps: Developer ID setup, `tauri build` signing, notarization submission, stapling, Gatekeeper verification, and packaging with `release-local.sh`
+- Explicitly warns against using `xattr -dr com.apple.quarantine` as a distribution workaround
+- All credentials via environment variables only — no hardcoded keys or machine paths
+- Added `scripts/notarization-check.sh`: detects Apple signing environment readiness (toolchain, Keychain identities, env vars, tauri.conf.json); exits 0 always (reporting only, not a gate)
+- Updated `scripts/package-check.sh` (+13 Phase Z checks, 156 total)
+- Updated `CHANGELOG.md` with 0.25.0 entry
+
+**Security invariants:** No notarization bypasses, no Gatekeeper circumvention, no fake credentials, no real signing performed by the script. Legitimate Apple Developer workflow only.
+
 ## 0.24.0 — UX Polish and Operator Command Center (Phase Y)
 
 - Command palette: added `palette-search`, `palette-results`, `palette-empty`, `palette-cmd-N` testids
