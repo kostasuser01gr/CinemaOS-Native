@@ -40,6 +40,8 @@ const mockNativeWindowStates: Record<string, unknown>[] = [];
 const mockNativeShortcuts: Record<string, unknown>[] = [];
 const mockNativeMenuEvents: Record<string, unknown>[] = [];
 const mockNativeBridgeEvents: Record<string, unknown>[] = [];
+// Phase V: runtime diagnostics
+const mockDiagnosticsEvents: Record<string, unknown>[] = [];
 // Phase P: release candidate gate
 const mockRcRuns: Record<string, unknown>[] = [];
 const mockRcCheckResults: Record<string, unknown>[] = [];
@@ -2424,6 +2426,42 @@ export async function mockInvoke<T>(cmd: string, args?: Record<string, unknown>)
         total_capabilities: caps.length, total_window_states: wins.length,
         total_shortcuts: shorts.length, total_menu_events: menus.length,
       });
+    }
+
+    // Phase V: Runtime Diagnostics
+    case "run_runtime_diagnostics": {
+      const pid = (args?.projectId as string) ?? "cinemaos-native";
+      const actor = (args?.actor as string) ?? "system";
+      const event = {
+        id: mockDiagnosticsEvents.length + 1,
+        created_at: new Date().toISOString(),
+        project_id: pid,
+        level: "info",
+        category: "diagnostics",
+        message: "runtime_diagnostics_run",
+        details_json: null,
+        actor,
+      };
+      mockDiagnosticsEvents.push(event);
+      return r(mockDiagnosticsEvents.filter((e) => e.project_id === pid).slice(-100).reverse());
+    }
+    case "export_diagnostics_report": {
+      const pid = (args?.projectId as string) ?? "cinemaos-native";
+      const events = mockDiagnosticsEvents.filter((e) => e.project_id === pid);
+      return r({
+        project_id: pid,
+        exported_at: new Date().toISOString(),
+        redacted: true,
+        events,
+        total_events: events.length,
+      });
+    }
+    case "clear_diagnostics_events": {
+      const pid = (args?.projectId as string) ?? "cinemaos-native";
+      const count = mockDiagnosticsEvents.filter((e) => e.project_id === pid).length;
+      mockDiagnosticsEvents.splice(0, mockDiagnosticsEvents.length,
+        ...mockDiagnosticsEvents.filter((e) => e.project_id !== pid));
+      return r(count);
     }
 
     default:

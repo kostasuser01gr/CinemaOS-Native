@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.21.0 — Runtime Diagnostics Panel (Phase V)
+
+- Added SQLite migration `0017_runtime_diagnostics.sql`: two tables — `runtime_diagnostics_events` (append-only, project-scoped) and `runtime_diagnostics_sessions`
+- Added Rust module `commands/runtime_diagnostics.rs` with 3 commands: `run_runtime_diagnostics` (inserts event + returns events), `export_diagnostics_report` (redacted: true, details_json suppressed), `clear_diagnostics_events` (returns rows_affected)
+- Added TypeScript interfaces `RuntimeDiagnosticsEvent` and `RuntimeDiagnosticsReport` to `commands/types.ts`
+- Added `runtimeDiagnostics` namespace to `commands/index.ts` with 3 bindings
+- Added `mockDiagnosticsEvents` array + 3 switch cases to `mockBackend.ts`
+- Added 4 store slices (`diagnosticsEvents`, `diagnosticsReport`, `diagnosticsMessage`) and 4 actions to `store/index.ts`
+- Added `DiagnosticsPanel` component to `NativeWorkspaceShell.tsx` (6 testids: `diagnostics-panel`, `btn-run-diagnostics`, `btn-export-diagnostics-report`, `btn-clear-diagnostics-events`, `diagnostics-event-list`, `diagnostics-msg`)
+- Added 30 E2E tests (329–358) in `tests/e2e/phase-v.spec.ts`; total: 358/358 passing
+- Added `scripts/workflow-diagnostics-smoke.sh` (68 structural checks)
+- Added `npm run workflow-diagnostics:smoke` to `package.json`
+- Updated `scripts/package-check.sh` (+10 Phase V checks, 124 total)
+- 0 Rust warnings maintained; `tsc --noEmit` clean
+
+**Invariants preserved:** No Veo, no image generation, no auto-commit, no capability gate bypass. Phase A–U guarantees unchanged.
+
 ## 0.20.0 — Unified Continuous QA Runner (Phase U)
 
 - Added `scripts/qa-all.sh`: 14-step unified QA runner with fast/full/build-native modes

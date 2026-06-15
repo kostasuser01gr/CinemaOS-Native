@@ -402,4 +402,13 @@ export const tauriNativeBridge = {
     call<import('./types').TauriNativeBridgeReport>('export_tauri_native_bridge_report', { projectId: project_id }),
 };
 
-export default { system, project, gen, timeline, render, creds, chat, agents, workflow, snapshots, health, qaAutofix, audit, delivery, driveOAuth, debug, native, capabilities, genGated, aiDrafts, aiDraftReview, aiCommitOrchestrator, aiCommitIntelligence, aiCommitObservability, releaseControl, releaseCandidateGate, nativeWorkspace, tauriNativeBridge, configureInvoke };
+export const runtimeDiagnostics = {
+  runDiagnostics:    (project_id: string, actor?: string) =>
+    call<import('./types').RuntimeDiagnosticsEvent[]>('run_runtime_diagnostics', { projectId: project_id, actor }),
+  exportReport:      (project_id: string) =>
+    call<import('./types').RuntimeDiagnosticsReport>('export_diagnostics_report', { projectId: project_id }),
+  clearEvents:       (project_id: string) =>
+    call<number>('clear_diagnostics_events', { projectId: project_id }),
+};
+
+export default { system, project, gen, timeline, render, creds, chat, agents, workflow, snapshots, health, qaAutofix, audit, delivery, driveOAuth, debug, native, capabilities, genGated, aiDrafts, aiDraftReview, aiCommitOrchestrator, aiCommitIntelligence, aiCommitObservability, releaseControl, releaseCandidateGate, nativeWorkspace, tauriNativeBridge, runtimeDiagnostics, configureInvoke };

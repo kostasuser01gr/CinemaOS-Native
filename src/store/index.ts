@@ -36,6 +36,7 @@ import type {
   NativeWorkspaceRecoveryPoint, NativeWorkspaceReport,
   TauriNativeCapability, TauriNativeWindowState, TauriNativeShortcut,
   TauriNativeBridgeReport,
+  RuntimeDiagnosticsEvent, RuntimeDiagnosticsReport,
 } from "@commands/types";
 import api from "@commands/index";
 
@@ -229,6 +230,15 @@ interface AppStore {
   setTauriNativeBridgeMessage: (msg: string) => void;
   setIsTauriRuntimeDetected: (val: boolean) => void;
 
+  // Phase V: Runtime Diagnostics
+  diagnosticsEvents: RuntimeDiagnosticsEvent[];
+  diagnosticsReport: RuntimeDiagnosticsReport | null;
+  diagnosticsMessage: string;
+  runDiagnostics: (project_id: string) => Promise<RuntimeDiagnosticsEvent[]>;
+  exportDiagnosticsReport: (project_id: string) => Promise<RuntimeDiagnosticsReport | null>;
+  clearDiagnosticsEvents: (project_id: string) => Promise<number>;
+  setDiagnosticsMessage: (msg: string) => void;
+
   // Phase O actions
   runReleaseReadinessChecks: () => Promise<ReleaseReadinessCheck[]>;
   loadReleaseReadinessChecks: () => Promise<void>;
@@ -407,6 +417,10 @@ export const useStore = create<AppStore>((set, get) => ({
   tauriNativeBridgeReport: null,
   tauriNativeBridgeMessage: '',
   isTauriRuntimeDetected: false,
+  // Phase V
+  diagnosticsEvents: [],
+  diagnosticsReport: null,
+  diagnosticsMessage: '',
 
   async hydrate(projectId) {
     // Boot the native foundation: ensure DB is seeded, probe health, then load
@@ -1200,6 +1214,24 @@ export const useStore = create<AppStore>((set, get) => ({
   },
   setTauriNativeBridgeMessage: (msg) => set({ tauriNativeBridgeMessage: msg }),
   setIsTauriRuntimeDetected: (val) => set({ isTauriRuntimeDetected: val }),
+
+  // Phase V: Runtime Diagnostics actions
+  async runDiagnostics(project_id) {
+    const events = await api.runtimeDiagnostics.runDiagnostics(project_id).catch((): RuntimeDiagnosticsEvent[] => []);
+    set({ diagnosticsEvents: events });
+    return events;
+  },
+  async exportDiagnosticsReport(project_id) {
+    const report = await api.runtimeDiagnostics.exportReport(project_id).catch(() => null);
+    if (report) set({ diagnosticsReport: report });
+    return report;
+  },
+  async clearDiagnosticsEvents(project_id) {
+    const count = await api.runtimeDiagnostics.clearEvents(project_id).catch(() => 0);
+    set({ diagnosticsEvents: [] });
+    return count;
+  },
+  setDiagnosticsMessage: (msg) => set({ diagnosticsMessage: msg }),
 
   pushLog: (e) => set((s) => ({ logs: [e, ...s.logs].slice(0, 200) })),
   pushChat: (m) => set((s) => ({ chat: [...s.chat, m] })),

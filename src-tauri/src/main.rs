@@ -375,6 +375,10 @@ async fn main() {
             commands::tauri_native_bridge::list_tauri_shortcuts,
             commands::tauri_native_bridge::record_tauri_menu_event,
             commands::tauri_native_bridge::export_tauri_native_bridge_report,
+            // Phase V: runtime diagnostics
+            commands::runtime_diagnostics::run_runtime_diagnostics,
+            commands::runtime_diagnostics::export_diagnostics_report,
+            commands::runtime_diagnostics::clear_diagnostics_events,
         ])
         .run(tauri::generate_context!())
         .expect("error while running CinemaOS Native");

@@ -29,5 +29,6 @@ pub mod render;
 pub mod snapshots;
 pub mod system;
 pub mod tauri_native_bridge;
+pub mod runtime_diagnostics;
 pub mod timeline;
 pub mod workflow;

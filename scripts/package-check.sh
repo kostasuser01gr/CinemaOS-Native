@@ -191,6 +191,17 @@ check "qa-all.sh exists"                                        "test -f scripts
 check "qa:all script in package.json"                           "grep -q '\"qa:all\"' package.json"
 check "reports/qa/ directory exists"                            "test -d reports/qa"
 check "qa-all.sh --confirm guard works"                         "! bash scripts/qa-all.sh 2>/dev/null"
+# Phase V: Runtime diagnostics panel
+check "migration 0017_runtime_diagnostics.sql exists"           "test -f src-tauri/migrations/0017_runtime_diagnostics.sql"
+check "runtime_diagnostics.rs exists"                           "test -f src-tauri/src/commands/runtime_diagnostics.rs"
+check "pub mod runtime_diagnostics in mod.rs"                   "grep -q 'pub mod runtime_diagnostics' src-tauri/src/commands/mod.rs"
+check "run_runtime_diagnostics registered in main.rs"           "grep -q 'runtime_diagnostics::run_runtime_diagnostics' src-tauri/src/main.rs"
+check "RuntimeDiagnosticsReport in types.ts"                   "grep -q 'RuntimeDiagnosticsReport' src/commands/types.ts"
+check "runtimeDiagnostics namespace in commands/index.ts"      "grep -q 'runtimeDiagnostics' src/commands/index.ts"
+check "diagnosticsEvents slice in store"                        "grep -q 'diagnosticsEvents' src/store/index.ts"
+check "diagnostics-panel testid in NativeWorkspaceShell"       "grep -q 'diagnostics-panel' src/components/NativeWorkspaceShell.tsx"
+check "workflow-diagnostics-smoke.sh exists"                   "test -f scripts/workflow-diagnostics-smoke.sh"
+check "phase-v.spec.ts exists"                                 "test -f tests/e2e/phase-v.spec.ts"
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""

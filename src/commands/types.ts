@@ -734,3 +734,15 @@ export interface TauriNativeBridgeReport {
   total_capabilities: number; total_window_states: number;
   total_shortcuts: number; total_menu_events: number;
 }
+
+// Phase V: Runtime Diagnostics
+export interface RuntimeDiagnosticsEvent {
+  id: number; created_at: string; project_id: string;
+  level: string; category: string; message: string;
+  details_json: string | null; actor: string;
+}
+
+export interface RuntimeDiagnosticsReport {
+  project_id: string; exported_at: string; redacted: boolean;
+  events: RuntimeDiagnosticsEvent[]; total_events: number;
+}

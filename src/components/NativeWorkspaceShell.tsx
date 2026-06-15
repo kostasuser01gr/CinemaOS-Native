@@ -646,6 +646,91 @@ function NativeBridgePanel() {
   );
 }
 
+// ── Phase V: Runtime Diagnostics Panel ───────────────────────────────────────
+
+function DiagnosticsPanel() {
+  const {
+    project,
+    diagnosticsEvents,
+    diagnosticsReport,
+    diagnosticsMessage,
+    runDiagnostics,
+    exportDiagnosticsReport,
+    clearDiagnosticsEvents,
+    setDiagnosticsMessage,
+  } = useStore();
+  const pid = project?.id ?? "cinemaos-native";
+
+  const handleRun = async () => {
+    setDiagnosticsMessage("Running diagnostics…");
+    const events = await runDiagnostics(pid).catch(() => []);
+    setDiagnosticsMessage(`${events.length} event(s) recorded`);
+  };
+
+  const handleExport = async () => {
+    setDiagnosticsMessage("Exporting report…");
+    const report = await exportDiagnosticsReport(pid).catch(() => null);
+    setDiagnosticsMessage(report ? `Exported — redacted: ${report.redacted}` : "Export failed");
+  };
+
+  const handleClear = async () => {
+    setDiagnosticsMessage("Clearing events…");
+    const n = await clearDiagnosticsEvents(pid).catch(() => 0);
+    setDiagnosticsMessage(`${n} event(s) cleared`);
+  };
+
+  return (
+    <div
+      data-testid="diagnostics-panel"
+      style={{
+        position: "fixed", bottom: 38, left: 0, right: 0, zIndex: 99,
+        background: "#090910", borderTop: "1px solid #1a1a2e",
+        padding: "3px 12px", display: "flex", gap: 8, alignItems: "center",
+        fontFamily: "monospace", fontSize: 10, color: "#5a5a7a",
+      }}
+    >
+      <span style={{ color: "#3a3a5a", fontWeight: 700, marginRight: 4 }}>DIAG</span>
+
+      <button
+        data-testid="btn-run-diagnostics"
+        onClick={handleRun}
+        style={{ background: "none", border: "1px solid #2a2a4a", color: "#707090", fontSize: 9, padding: "2px 7px", cursor: "pointer" }}
+      >
+        Run
+      </button>
+      <button
+        data-testid="btn-export-diagnostics-report"
+        onClick={handleExport}
+        style={{ background: "none", border: "1px solid #2a2a4a", color: "#707090", fontSize: 9, padding: "2px 7px", cursor: "pointer" }}
+      >
+        Export
+      </button>
+      <button
+        data-testid="btn-clear-diagnostics-events"
+        onClick={handleClear}
+        style={{ background: "none", border: "1px solid #2a2a4a", color: "#707090", fontSize: 9, padding: "2px 7px", cursor: "pointer" }}
+      >
+        Clear
+      </button>
+
+      <ul
+        data-testid="diagnostics-event-list"
+        style={{ flex: 1, margin: 0, padding: 0, listStyle: "none", display: "flex", gap: 8, overflow: "hidden", alignItems: "center", minHeight: 16 }}
+      >
+        {diagnosticsEvents.slice(0, 6).map((ev, i) => (
+          <li key={ev.id ?? i} style={{ fontSize: 9, color: ev.level === "error" ? "#8a3a3a" : "#505070", whiteSpace: "nowrap" }}>
+            {ev.message}
+          </li>
+        ))}
+      </ul>
+
+      <span data-testid="diagnostics-msg" style={{ color: "#404060", fontStyle: "italic" }}>
+        {diagnosticsMessage || (diagnosticsReport ? `report: ${diagnosticsReport.total_events} events` : "diagnostics ready")}
+      </span>
+    </div>
+  );
+}
+
 // ── Keyboard shortcut registration ───────────────────────────────────────────
 
 function useWorkspaceShortcuts() {
@@ -695,12 +780,13 @@ export function NativeWorkspaceShell({ children }: { children: React.ReactNode }
   return (
     <div data-testid="native-workspace-shell" style={{ position: "relative" }}>
       <NativeToolbar />
-      {/* Push content below the 36px toolbar and above the 76px native bridge panel */}
-      <div style={{ paddingTop: 36, paddingBottom: 76 }}>{children}</div>
+      {/* Push content below the 36px toolbar and above the panels (76px bridge + 24px diag) */}
+      <div style={{ paddingTop: 36, paddingBottom: 100 }}>{children}</div>
       <FloatingWindowHost />
       <WorkspaceCommandPalette />
       <WorkspaceRecoveryPanel />
       <NativeShortcutOverlay />
+      <DiagnosticsPanel />
       <NativeBridgePanel />
     </div>
   );
