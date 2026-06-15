@@ -205,9 +205,10 @@ function FloatingWindowHost() {
 // ── WorkspaceCommandPalette ──────────────────────────────────────────────────
 
 function WorkspaceCommandPalette() {
-  const { workspacePaletteOpen, setWorkspacePalette, openFloatingPanel, saveWorkspaceLayout, active } = useStore();
+  const { workspacePaletteOpen, setWorkspacePalette, openFloatingPanel, saveWorkspaceLayout, active, runDiagnostics, exportDiagnosticsReport, project } = useStore();
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const pid = project?.id ?? "cinemaos-native";
 
   useEffect(() => { if (workspacePaletteOpen) { setQuery(""); setTimeout(() => inputRef.current?.focus(), 30); } }, [workspacePaletteOpen]);
 
@@ -216,6 +217,8 @@ function WorkspaceCommandPalette() {
     { label: "Open Floating: RC Gate Panel",     action: () => openFloatingPanel("rc", "RC Gate", "rc") },
     { label: "Open Floating: Observability",     action: () => openFloatingPanel("observability", "Observability", "observability") },
     { label: "Save Current Layout",              action: () => saveWorkspaceLayout(active, "{}") },
+    { label: "Run Runtime Diagnostics",          action: () => runDiagnostics(pid).catch(() => {}) },
+    { label: "Export Diagnostics Report",        action: () => exportDiagnosticsReport(pid).catch(() => {}) },
   ];
 
   const filtered = COMMANDS.filter((c) => c.label.toLowerCase().includes(query.toLowerCase()));
@@ -237,24 +240,32 @@ function WorkspaceCommandPalette() {
       >
         <input
           ref={inputRef}
+          data-testid="palette-search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Workspace command..."
           style={{ width: "100%", background: "transparent", border: "none", borderBottom: "1px solid #2a2a30", padding: "14px 16px", fontSize: 14, color: "#e0e0f0", outline: "none", boxSizing: "border-box" }}
           onKeyDown={(e) => { if (e.key === "Escape") setWorkspacePalette(false); }}
         />
-        {filtered.map((c, i) => (
-          <div
-            key={i}
-            style={{ padding: "10px 16px", fontSize: 13, color: "#b0b0c0", cursor: "pointer", borderBottom: "1px solid #1e1e26" }}
-            onClick={() => { c.action(); setWorkspacePalette(false); }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = "#22222e"; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = ""; }}
-          >
-            {c.label}
-          </div>
-        ))}
-        {filtered.length === 0 && <div style={{ padding: "10px 16px", fontSize: 12, color: "#555" }}>No commands match.</div>}
+        <div data-testid="palette-results">
+          {filtered.map((c, i) => (
+            <div
+              key={i}
+              data-testid={`palette-cmd-${i}`}
+              style={{ padding: "10px 16px", fontSize: 13, color: "#b0b0c0", cursor: "pointer", borderBottom: "1px solid #1e1e26" }}
+              onClick={() => { c.action(); setWorkspacePalette(false); }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = "#22222e"; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = ""; }}
+            >
+              {c.label}
+            </div>
+          ))}
+          {filtered.length === 0 && (
+            <div data-testid="palette-empty" style={{ padding: "10px 16px", fontSize: 12, color: "#555" }}>
+              No commands match.
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -660,57 +671,69 @@ function DiagnosticsPanel() {
     setDiagnosticsMessage,
   } = useStore();
   const pid = project?.id ?? "cinemaos-native";
+  const [loading, setLoading] = useState(false);
 
   const handleRun = async () => {
+    setLoading(true);
     setDiagnosticsMessage("Running diagnostics…");
     const events = await runDiagnostics(pid).catch(() => []);
     setDiagnosticsMessage(`${events.length} event(s) recorded`);
+    setLoading(false);
   };
 
   const handleExport = async () => {
+    setLoading(true);
     setDiagnosticsMessage("Exporting report…");
     const report = await exportDiagnosticsReport(pid).catch(() => null);
     setDiagnosticsMessage(report ? `Exported — redacted: ${report.redacted}` : "Export failed");
+    setLoading(false);
   };
 
   const handleClear = async () => {
+    setLoading(true);
     setDiagnosticsMessage("Clearing events…");
     const n = await clearDiagnosticsEvents(pid).catch(() => 0);
     setDiagnosticsMessage(`${n} event(s) cleared`);
+    setLoading(false);
   };
+
+  const handleCopy = async () => {
+    const payload = diagnosticsReport ? JSON.stringify(diagnosticsReport, null, 2) : JSON.stringify({ events: diagnosticsEvents }, null, 2);
+    try {
+      await navigator.clipboard.writeText(payload);
+      setDiagnosticsMessage("Copied to clipboard");
+    } catch {
+      setDiagnosticsMessage("Copy failed (no clipboard access)");
+    }
+  };
+
+  const btnStyle = { background: "none", border: "1px solid #2a2a4a", color: "#707090", fontSize: 9, padding: "2px 7px", cursor: "pointer" };
 
   return (
     <div
       data-testid="diagnostics-panel"
+      data-loading={loading ? "true" : undefined}
       style={{
         position: "fixed", bottom: 38, left: 0, right: 0, zIndex: 99,
         background: "#090910", borderTop: "1px solid #1a1a2e",
         padding: "3px 12px", display: "flex", gap: 8, alignItems: "center",
         fontFamily: "monospace", fontSize: 10, color: "#5a5a7a",
+        opacity: loading ? 0.7 : 1,
       }}
     >
       <span style={{ color: "#3a3a5a", fontWeight: 700, marginRight: 4 }}>DIAG</span>
 
-      <button
-        data-testid="btn-run-diagnostics"
-        onClick={handleRun}
-        style={{ background: "none", border: "1px solid #2a2a4a", color: "#707090", fontSize: 9, padding: "2px 7px", cursor: "pointer" }}
-      >
+      <button data-testid="btn-run-diagnostics" onClick={handleRun} disabled={loading} style={btnStyle}>
         Run
       </button>
-      <button
-        data-testid="btn-export-diagnostics-report"
-        onClick={handleExport}
-        style={{ background: "none", border: "1px solid #2a2a4a", color: "#707090", fontSize: 9, padding: "2px 7px", cursor: "pointer" }}
-      >
+      <button data-testid="btn-export-diagnostics-report" onClick={handleExport} disabled={loading} style={btnStyle}>
         Export
       </button>
-      <button
-        data-testid="btn-clear-diagnostics-events"
-        onClick={handleClear}
-        style={{ background: "none", border: "1px solid #2a2a4a", color: "#707090", fontSize: 9, padding: "2px 7px", cursor: "pointer" }}
-      >
+      <button data-testid="btn-clear-diagnostics-events" onClick={handleClear} disabled={loading} style={btnStyle}>
         Clear
+      </button>
+      <button data-testid="btn-copy-diagnostics-report" onClick={handleCopy} style={btnStyle}>
+        Copy
       </button>
 
       <ul

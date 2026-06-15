@@ -191,6 +191,13 @@ check "qa-all.sh exists"                                        "test -f scripts
 check "qa:all script in package.json"                           "grep -q '\"qa:all\"' package.json"
 check "reports/qa/ directory exists"                            "test -d reports/qa"
 check "qa-all.sh --confirm guard works"                         "! bash scripts/qa-all.sh 2>/dev/null"
+# Phase Y: UX polish
+check "palette-search testid in NativeWorkspaceShell"         "grep -q 'palette-search' src/components/NativeWorkspaceShell.tsx"
+check "palette-results testid in NativeWorkspaceShell"        "grep -q 'palette-results' src/components/NativeWorkspaceShell.tsx"
+check "palette-empty testid in NativeWorkspaceShell"          "grep -q 'palette-empty' src/components/NativeWorkspaceShell.tsx"
+check "btn-copy-diagnostics-report testid present"            "grep -q 'btn-copy-diagnostics-report' src/components/NativeWorkspaceShell.tsx"
+check "Run Runtime Diagnostics in palette commands"           "grep -q 'Run Runtime Diagnostics' src/components/NativeWorkspaceShell.tsx"
+check "phase-y.spec.ts exists"                                "test -f tests/e2e/phase-y.spec.ts"
 # Phase X: Local release packaging
 check "scripts/release-local.sh exists"                        "test -f scripts/release-local.sh"
 check "release-local.sh --confirm guard works"                 "! bash scripts/release-local.sh 2>/dev/null"

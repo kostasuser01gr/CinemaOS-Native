@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.24.0 — UX Polish and Operator Command Center (Phase Y)
+
+- Command palette: added `palette-search`, `palette-results`, `palette-empty`, `palette-cmd-N` testids
+- Command palette: added "Run Runtime Diagnostics" and "Export Diagnostics Report" commands (6 total)
+- Diagnostics panel: added `btn-copy-diagnostics-report` — copies report JSON to clipboard
+- Diagnostics panel: added loading state (`data-loading` attribute, `disabled` on buttons, opacity reduction)
+- 20 E2E tests (379–398): palette search/filter, Escape close, backdrop close, query reset on reopen, copy button, loading state, 6-command count
+- Updated `scripts/package-check.sh` (+6 Phase Y checks, 143 total)
+- 398/398 tests passing; 0 Rust warnings; `tsc --noEmit` clean
+
+**Invariants preserved:** No Veo, no image generation, no auto-commit. Phase A–X guarantees unchanged.
+
 ## 0.23.0 — Local Release Packaging (Phase X)
 
 - Added `scripts/release-local.sh`: automated release packager producing `release/YYYY-MM-DD/` with DMG, source tarball, SHA256SUMS.txt, and manifest.json
