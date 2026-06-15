@@ -476,6 +476,27 @@ check "loadCredits in store"                            "grep -q 'loadCredits.*P
 check "phase-am.spec.ts exists"                         "test -f tests/e2e/phase-am.spec.ts"
 check "workflow-google-integration:smoke in package.json" "grep -q 'workflow-google-integration:smoke' package.json"
 
+# ── Phase AN: Audio Studio ────────────────────────────────────────────────────
+check "AudioStudio.tsx exists"                           "test -f src/components/AudioStudio.tsx"
+check "audio: AudioStudio in components/index.ts"        "grep -q 'audio: AudioStudio' src/components/index.ts"
+check "audio-studio testid present"                      "grep -q 'audio-studio\"' src/components/AudioStudio.tsx"
+check "audio-studio-kpis testid present"                 "grep -q 'audio-studio-kpis' src/components/AudioStudio.tsx"
+check "audio-studio-search testid present"               "grep -q 'audio-studio-search' src/components/AudioStudio.tsx"
+check "audio-studio-filter testid present"               "grep -q 'audio-studio-filter' src/components/AudioStudio.tsx"
+check "audio-studio-grid testid present"                 "grep -q 'audio-studio-grid' src/components/AudioStudio.tsx"
+check "audio-studio-card testid present"                 "grep -q 'audio-studio-card' src/components/AudioStudio.tsx"
+check "audio-studio-empty testid present"                "grep -q 'audio-studio-empty' src/components/AudioStudio.tsx"
+check "audio-studio-thumb testid present"                "grep -q 'audio-studio-thumb' src/components/AudioStudio.tsx"
+check "audio-studio-route-tag testid present"            "grep -q 'audio-studio-route-tag' src/components/AudioStudio.tsx"
+check "audio-studio-scene-tag testid present"            "grep -q 'audio-studio-scene-tag' src/components/AudioStudio.tsx"
+check "audio-studio-inspector testid present"            "grep -q 'audio-studio-inspector' src/components/AudioStudio.tsx"
+check "audio-studio-safe-action testid present"          "grep -q 'audio-studio-safe-action' src/components/AudioStudio.tsx"
+check "primitives used in AudioStudio"                   "grep -q 'MiniKpi\|ProgressBar\|RouteTag\|StatusPill\|Thumb\|SceneTag' src/components/AudioStudio.tsx"
+check "no generation in AudioStudio"                     "! grep -q 'generateVideo\|image_gen\|runVeo\|queueVeo\|generateVoice\|generateMusic' src/components/AudioStudio.tsx"
+check "Generate Voice is disabled"                       "grep -q 'Generate Voice' src/components/AudioStudio.tsx && grep -q 'disabled' src/components/AudioStudio.tsx"
+check "phase-an.spec.ts exists"                         "test -f tests/e2e/phase-an.spec.ts"
+check "workflow-audio-studio:smoke in package.json"      "grep -q 'workflow-audio-studio:smoke' package.json"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

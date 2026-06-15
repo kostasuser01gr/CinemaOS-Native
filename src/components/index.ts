@@ -36,6 +36,7 @@ import { LocationBibleStudio } from "./LocationBibleStudio";
 import { PromptStudio } from "./PromptStudio";
 import { ProjectLibraryStudio } from "./ProjectLibraryStudio";
 import { GoogleIntegrationStudio } from "./GoogleIntegrationStudio";
+import { AudioStudio } from "./AudioStudio";
 
 // PLANNED ports — implement by lifting each prototype module into a .tsx file:
 //   Timeline, CaptionStudio,
@@ -66,7 +67,7 @@ export const MODULES: Record<ModuleKey, ComponentType> = {
   review: ClipReviewBoard,
   timeline: TimelineModule,
   captions: CaptionModule,
-  audio: Placeholder("AudioStudio"),
+  audio: AudioStudio,
   visual: Placeholder("VisualLook"),
   render: RenderModule,
   qa: QaModule,

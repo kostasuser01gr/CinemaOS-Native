@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.39.0 — Audio Studio Design Parity (Phase AN)
+
+- Replaced `Placeholder("AudioStudio")` with real `AudioStudio` component
+- Seven audio section cards: Voice & Dialogue, Music Track, SFX & Ambience, Captions Timing, Timeline Mix, Delivery Audio, Audio Assets
+- Each card shows StatusPill, ProgressBar (approval/completion ratio), and detail text derived from live store state
+- Voice card shows inline Thumb + RouteTag preview of the first dialogue/caption-linked shot
+- Captions card shows inline SceneTag from the first caption's parent shot scene
+- Inspector panel opens on card click, showing: voice shot previews (Thumb + RouteTag + StatusPill), caption previews (SceneTag + timecode + text), section status and progress
+- KPI bar: Dialogue shots, Captions, Mix Items, Audio Assets counts via `MiniKpi`
+- All data derived from existing store slices: `shots`, `captions`, `timeline`, `assets`, `renders` — no new store actions or API calls
+- Text search across section label, description, and category
+- Three-option filter: All / Ready / Pending
+- Empty state when no sections match search/filter
+- "Generate Voice", "Generate Music", "Generate SFX", "Auto Mix", "Sync Audio", "Export Audio", "Send to Queue", "Publish" permanently `disabled`
+- Per-card and inspector "Open →" safe nav button calls `setActive()` — no audio generation, no auto-commit, no gate bypass
+- Module-level helpers: `sectionStatus()`, `pctOf()`, `itemLabel()` — reduce cognitive complexity below SonarLint S3776 threshold
+- Phase AB primitives: `MiniKpi`, `ProgressBar`, `RouteTag`, `SceneTag`, `StatusPill`, `Thumb`
+- Security: no paid generation, no audio generation calls, no auto-commit, no external editor, no gate bypass, no GitHub push
+
 ## 0.38.0 — Google Integration Design Parity (Phase AM)
 
 - Replaced `Placeholder("GoogleIntegration")` with real `GoogleIntegrationStudio` component
