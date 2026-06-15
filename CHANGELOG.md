@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.31.0 — Asset Manager Design Parity (Phase AF)
+
+- Replaced `Placeholder("AssetManager")` with real `AssetManagerStudio` component
+- Unified asset rows from `assets` store (all types) plus `renders` (export artifacts)
+- Table columns: Filename (+ Thumb preview for video), Type chip, Source, Dur, Res, Linked, Status, Rating
+- Linked column shows `SceneTag` + shot code + `RouteTag` for shot-linked assets
+- Type filter pills: All / Clips / Music / SFX / Exports
+- Text search across filename, source, and linked shot code
+- KPI row: Total / Clips / Exports / Approved counts with `MiniKpi`
+- Stars (read-only) for video assets
+- Row "Review" action safely navigates to Clip Review via `setActive("review")`
+- "Import asset" always `disabled` — no safe file-picker action wired yet
+- Phase AB primitives: `StatusPill`, `RouteTag`, `Stars`, `Thumb`, `SceneTag`, `MiniKpi`
+- Security: no generation, no deletion, no external editor, no gate bypass
+
 ## 0.30.0 — Clip Review Board Design Parity (Phase AE)
 
 - Replaced `Placeholder("ClipReview")` with real `ClipReviewBoard` component

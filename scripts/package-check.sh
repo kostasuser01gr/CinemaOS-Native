@@ -320,6 +320,21 @@ check "no generation in ClipReviewBoard"                  "! grep -q 'generateVi
 check "phase-ae.spec.ts exists"                           "test -f tests/e2e/phase-ae.spec.ts"
 check "workflow-clip-review:smoke in package.json"        "grep -q 'workflow-clip-review:smoke' package.json"
 
+# ── Phase AF: Asset Manager ───────────────────────────────────────────────────
+check "AssetManagerStudio.tsx exists"                     "test -f src/components/AssetManagerStudio.tsx"
+check "assets: AssetManagerStudio in MODULES"             "grep -q 'assets: AssetManagerStudio' src/components/index.ts"
+check "AssetManager placeholder removed"                  "! grep -q 'Placeholder.*AssetManager' src/components/index.ts"
+check "asset-manager-studio testid present"               "grep -q 'asset-manager-studio' src/components/AssetManagerStudio.tsx"
+check "asset-manager-table testid present"                "grep -q 'asset-manager-table' src/components/AssetManagerStudio.tsx"
+check "asset-manager-row testid present"                  "grep -q 'asset-manager-row' src/components/AssetManagerStudio.tsx"
+check "asset-manager-linked-shot testid present"          "grep -q 'asset-manager-linked-shot' src/components/AssetManagerStudio.tsx"
+check "asset-manager-safe-action testid present"          "grep -q 'asset-manager-safe-action' src/components/AssetManagerStudio.tsx"
+check "primitives used in AssetManagerStudio"             "grep -q 'StatusPill\|RouteTag\|Stars\|Thumb\|SceneTag\|MiniKpi' src/components/AssetManagerStudio.tsx"
+check "no generation in AssetManagerStudio"               "! grep -q 'generateVideo\|image_gen\|runVeo\|queueVeo' src/components/AssetManagerStudio.tsx"
+check "no file deletion in AssetManagerStudio"            "! grep -q 'deleteFile\|removeAsset\|unlinkAsset\|deleteAsset' src/components/AssetManagerStudio.tsx"
+check "phase-af.spec.ts exists"                           "test -f tests/e2e/phase-af.spec.ts"
+check "workflow-asset-manager:smoke in package.json"      "grep -q 'workflow-asset-manager:smoke' package.json"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="
