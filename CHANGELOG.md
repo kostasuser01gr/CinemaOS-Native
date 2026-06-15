@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.23.0 — Local Release Packaging (Phase X)
+
+- Added `scripts/release-local.sh`: automated release packager producing `release/YYYY-MM-DD/` with DMG, source tarball, SHA256SUMS.txt, and manifest.json
+- Requires `--confirm`; supports `--skip-build` when DMG already built
+- manifest.json contains: version, date, git ref, artifact sizes, SHA256 checksums, `signed: false`, `notarized: false`, and distribution notes
+- Excludes `.git`, `node_modules`, `src-tauri/target`, `.env` files, and key material from source tarball
+- Explicitly marks builds as unsigned/unnotarized; references `docs/APPLE-DISTRIBUTION.md`
+- Added `npm run release:local` alias
+- Updated `scripts/package-check.sh` (+7 Phase X checks, 137 total)
+- Validated: manifest.json is valid JSON; SHA256SUMS produced; guard works
+
+**Security:** No credentials, no API keys, no machine-specific paths in the script. Tarball excludes `.env`, `*.pem`, `*.p12`, `*.keychain`.
+
 ## 0.22.0 — Performance and Scale Hardening (Phase W)
 
 - Added `docs/PERFORMANCE.md` documenting all list bounds, ring buffers, SQL LIMIT clauses, bundle size targets, and pagination strategy

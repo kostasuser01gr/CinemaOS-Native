@@ -46,6 +46,7 @@
     "workflow-tauri-native-bridge:smoke": "bash scripts/workflow-tauri-native-bridge-smoke.sh",
     "workflow-diagnostics:smoke": "bash scripts/workflow-diagnostics-smoke.sh",
     "workflow-performance:smoke": "bash scripts/workflow-performance-smoke.sh",
+    "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"
   },
   "dependencies": {

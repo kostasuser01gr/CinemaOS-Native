@@ -1,0 +1,30 @@
+{
+  "product": "CinemaOS Native",
+  "version": "0.2.0",
+  "release_date": "2026-06-15",
+  "git_ref": "3904bbc",
+  "build_host": "local",
+  "signed": false,
+  "notarized": false,
+  "artifacts": [
+    {
+      "name": "CinemaOS_Native_0.2.0_aarch64.dmg",
+      "type": "dmg",
+      "arch": "aarch64",
+      "platform": "macos",
+      "size_bytes": 11511738,
+      "sha256": "c85dbc89a8d9a395a413826faa53ba4ba758f0fe63d3de089e024b17d5eef9b4"
+    },
+    {
+      "name": "cinemaos-native-0.2.0-source.tar.gz",
+      "type": "source",
+      "size_bytes": 609491,
+      "sha256": "7b5b6e41a510e6ca2d2af71300c960e01baba2a2564232e5239f549abd4f3e61"
+    }
+  ],
+  "notes": [
+    "This is a local (unsigned, unnotarized) build.",
+    "Gatekeeper will block unsigned apps on macOS. See docs/APPLE-DISTRIBUTION.md.",
+    "Do not distribute to end users without signing and notarization."
+  ]
+}

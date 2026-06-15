@@ -191,6 +191,14 @@ check "qa-all.sh exists"                                        "test -f scripts
 check "qa:all script in package.json"                           "grep -q '\"qa:all\"' package.json"
 check "reports/qa/ directory exists"                            "test -d reports/qa"
 check "qa-all.sh --confirm guard works"                         "! bash scripts/qa-all.sh 2>/dev/null"
+# Phase X: Local release packaging
+check "scripts/release-local.sh exists"                        "test -f scripts/release-local.sh"
+check "release-local.sh --confirm guard works"                 "! bash scripts/release-local.sh 2>/dev/null"
+check "release-local.sh has --skip-build flag"                 "grep -q 'skip-build' scripts/release-local.sh"
+check "release-local.sh has SHA256SUMS output"                 "grep -q 'SHA256SUMS' scripts/release-local.sh"
+check "release-local.sh has manifest.json output"              "grep -q 'manifest.json' scripts/release-local.sh"
+check "release-local.sh warns: not signed/notarized"           "grep -q 'NOT signed or notarized' scripts/release-local.sh"
+check "release:local script in package.json"                   "grep -q '\"release:local\"' package.json"
 # Phase W: Performance hardening
 check "docs/PERFORMANCE.md exists"                             "test -f docs/PERFORMANCE.md"
 check "pushLog ring buffer 200 in store"                       "grep -q '\.slice(0, 200)' src/store/index.ts"
