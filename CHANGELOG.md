@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.28.0 — Shot List Studio Design Parity (Phase AC)
+
+- Replaced `Placeholder("ShotList")` with real `ShotListStudio` component
+- Split-panel layout: filterable shot table (left) + selected-shot inspector (right)
+- Phase AB primitives used in every row: `StatusPill`, `RouteTag`, `Stars`, `SceneTag`, `Thumb`, `MiniKpi`
+- Filter bar: text search (action/code), status dropdown, scene dropdown
+- Empty state (`shot-list-empty`) shown when no rows match
+- Inspector: scene/action/framing/camera/lighting/dialogue/sound/notes editable (local React state — TODO persist via editShot command), route pill, character tags, location lookup
+- Safety: "Queue planned" and "Regenerate" buttons are disabled; "Approve" disabled without clip_id
+- No paid generation calls, no Veo/image API, no auto-commit, no capability-gate bypass
+- All 14 required testids wired: `shot-list-studio`, `shot-list-kpis`, `shot-list-search`, `shot-list-status-filter`, `shot-list-table`, `shot-list-row`, `shot-list-inspector`, `shot-list-thumb`, `shot-list-status-pill`, `shot-list-route-tag`, `shot-list-stars`, `shot-list-scene-tag`, `shot-list-empty`, `shot-list-safe-action`
+- Added `tests/e2e/phase-ac.spec.ts` (tests 419–438, 20 tests)
+- Added `scripts/workflow-shot-list-studio-smoke.sh` (requires `--confirm`)
+- Added `workflow-shot-list-studio:smoke` to `package.json`
+- Updated `scripts/package-check.sh` (+12 Phase AC checks)
+
 ## 0.27.0 — Shared Design Primitives + Navigation Mode Parity (Phase AB)
 
 - Added `src/components/ui/Primitives.tsx`: 7 reusable design primitives ported from `cinemaos/util.jsx`

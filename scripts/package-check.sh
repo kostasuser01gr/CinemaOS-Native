@@ -275,6 +275,20 @@ check "workflow-design-primitives:smoke in package.json"  "grep -q 'workflow-des
 check "Primitives has no generation calls"                "! grep -q 'queueVeo\|runQueue\|generateVideo' src/components/ui/Primitives.tsx"
 check "mode pill does not trigger generation"             "! grep -q 'queueVeo\|runQueue' src/App.tsx"
 
+# ── Phase AC: Shot List Studio ────────────────────────────────────────────────
+check "ShotListStudio.tsx exists"                         "test -f src/components/ShotListStudio.tsx"
+check "ShotListStudio registered in index"                "grep -q 'shots: ShotListStudio' src/components/index.ts"
+check "ShotList placeholder removed"                      "! grep -q 'Placeholder.*ShotList' src/components/index.ts"
+check "shot-list-studio testid present"                   "grep -q 'shot-list-studio' src/components/ShotListStudio.tsx"
+check "shot-list-table testid present"                    "grep -q 'shot-list-table' src/components/ShotListStudio.tsx"
+check "shot-list-inspector testid present"                "grep -q 'shot-list-inspector' src/components/ShotListStudio.tsx"
+check "shot-list-empty testid present"                    "grep -q 'shot-list-empty' src/components/ShotListStudio.tsx"
+check "shot-list-safe-action testid present"              "grep -q 'shot-list-safe-action' src/components/ShotListStudio.tsx"
+check "Phase AB primitives used in ShotListStudio"        "grep -q 'StatusPill\|RouteTag\|Stars\|Thumb\|SceneTag' src/components/ShotListStudio.tsx"
+check "no generation in ShotListStudio"                   "! grep -q 'queueVeo\|run_queue\|generateVideo\|image_gen' src/components/ShotListStudio.tsx"
+check "phase-ac.spec.ts exists"                           "test -f tests/e2e/phase-ac.spec.ts"
+check "workflow-shot-list-studio:smoke in package.json"   "grep -q 'workflow-shot-list-studio:smoke' package.json"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

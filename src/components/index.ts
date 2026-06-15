@@ -25,9 +25,10 @@ import { NativeReadinessPanelModule } from "./NativeReadinessPanel";
 import { CapabilityCenterModule } from "./CapabilityCenter";
 import { GeminiProductionPanelModule } from "./GeminiProductionPanel";
 import { AIDraftsPanelModule } from "./AIDraftsPanel";
+import { ShotListStudio } from "./ShotListStudio";
 
 // PLANNED ports — implement by lifting each prototype module into a .tsx file:
-//   ShotList, GenerationQueue, ClipReview, AssetManager, Timeline, CaptionStudio,
+//   GenerationQueue, ClipReview, AssetManager, Timeline, CaptionStudio,
 //   AudioStudio, VisualLook, RenderEngine, QAEngine, GoogleIntegration,
 //   ScriptStudio, ScenePlanner, CharacterBible, LocationBible, PromptStudio,
 //   ProjectLibrary, ProcessNote, SubmissionPack
@@ -45,7 +46,7 @@ export const MODULES: Record<ModuleKey, ComponentType> = {
   library: Placeholder("ProjectLibrary"),
   script: Placeholder("ScriptStudio"),
   scenes: Placeholder("ScenePlanner"),
-  shots: Placeholder("ShotList"),
+  shots: ShotListStudio,
   characters: Placeholder("CharacterBible"),
   locations: Placeholder("LocationBible"),
   prompts: Placeholder("PromptStudio"),

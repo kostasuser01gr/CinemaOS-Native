@@ -47,6 +47,7 @@
     "workflow-diagnostics:smoke": "bash scripts/workflow-diagnostics-smoke.sh",
     "workflow-performance:smoke": "bash scripts/workflow-performance-smoke.sh",
     "workflow-design-primitives:smoke": "bash scripts/workflow-design-primitives-smoke.sh",
+    "workflow-shot-list-studio:smoke": "bash scripts/workflow-shot-list-studio-smoke.sh",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"
   },
