@@ -407,6 +407,24 @@ check "load_locations in mockBackend"                  "grep -q 'load_locations'
 check "phase-aj.spec.ts exists"                        "test -f tests/e2e/phase-aj.spec.ts"
 check "workflow-location-bible:smoke in package.json"  "grep -q 'workflow-location-bible:smoke' package.json"
 
+# ── Phase AK: Prompt Studio ───────────────────────────────────────────────────
+check "PromptStudio.tsx exists"                        "test -f src/components/PromptStudio.tsx"
+check "prompts: PromptStudio in MODULES"               "grep -q 'prompts: PromptStudio' src/components/index.ts"
+check "PromptStudio placeholder removed"               "! grep -q 'Placeholder.*PromptStudio' src/components/index.ts"
+check "prompt-studio testid present"                   "grep -q 'prompt-studio\"' src/components/PromptStudio.tsx"
+check "prompt-studio-kpis testid present"              "grep -q 'prompt-studio-kpis' src/components/PromptStudio.tsx"
+check "prompt-studio-card testid present"              "grep -q 'prompt-studio-card' src/components/PromptStudio.tsx"
+check "prompt-studio-inspector testid present"         "grep -q 'prompt-studio-inspector' src/components/PromptStudio.tsx"
+check "prompt-studio-prompt-text testid present"       "grep -q 'prompt-studio-prompt-text' src/components/PromptStudio.tsx"
+check "prompt-studio-scene-tag testid present"         "grep -q 'prompt-studio-scene-tag' src/components/PromptStudio.tsx"
+check "prompt-studio-safe-action testid present"       "grep -q 'prompt-studio-safe-action' src/components/PromptStudio.tsx"
+check "primitives used in PromptStudio"                "grep -q 'MiniKpi\|RouteTag\|SceneTag\|Thumb' src/components/PromptStudio.tsx"
+check "no generation in PromptStudio"                  "! grep -q 'generateVideo\|image_gen\|runVeo\|queueVeo' src/components/PromptStudio.tsx"
+check "no generatePrompts call"                        "! grep -q 'generatePrompts\|generate_prompts\|generatePromptPack' src/components/PromptStudio.tsx"
+check "Regenerate all disabled"                        "grep -q 'Regenerate all' src/components/PromptStudio.tsx && grep -q 'disabled' src/components/PromptStudio.tsx"
+check "phase-ak.spec.ts exists"                        "test -f tests/e2e/phase-ak.spec.ts"
+check "workflow-prompt-studio:smoke in package.json"   "grep -q 'workflow-prompt-studio:smoke' package.json"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

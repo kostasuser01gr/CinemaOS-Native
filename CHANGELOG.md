@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.36.0 — Prompt Studio Design Parity (Phase AK)
+
+- Replaced `Placeholder("PromptStudio")` with real `PromptStudio` component
+- Two-tab layout ported from `ModPrompts` in `mod-develop.jsx`: Templates and Per-shot
+- Templates tab: 10-template static library in a two-column grid; each card has a locally-editable textarea (UI-only, no persistence) and a clickable header for the inspector
+- Per-shot tab: derived prompt previews built from `Shot.action/framing/camera/lighting` fields; each row shows Thumb, RouteTag, SceneTag, StatusPill, and the derived prompt text
+- Clicking any card opens an inspector panel; templates show category + full text, shot cards show shot meta + derived prompt + dialogue
+- KPI bar: Templates, Shots, Scenes counts with `MiniKpi`
+- Text search across template label/text/category or shot code/derived prompt
+- Tab switcher (Templates / Per-shot) serves as `prompt-studio-filter`
+- "Regenerate all" permanently `disabled` — calls `Actions.generatePrompts()` in prototype (paid/unsafe)
+- "Open Shot List" safely navigates via `setActive("shots")`
+- No new store wiring needed — prompts are derived from already-loaded shots/scenes
+- Phase AB primitives: `MiniKpi`, `RouteTag`, `Thumb`, `SceneTag`, `StatusPill`
+- Security: no prompt generation, no paid AI call, no queue execution, no external editor, no auto-commit, no gate bypass
+
 ## 0.35.0 — Location Bible Design Parity (Phase AJ)
 
 - Replaced `Placeholder("LocationBible")` with real `LocationBibleStudio` component
