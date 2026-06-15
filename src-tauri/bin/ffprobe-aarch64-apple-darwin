@@ -1,0 +1,8 @@
+#!/bin/sh
+if [ -x /opt/homebrew/bin/ffprobe ]; then
+  exec /opt/homebrew/bin/ffprobe "$@"
+fi
+if [ -x /usr/local/bin/ffprobe ]; then
+  exec /usr/local/bin/ffprobe "$@"
+fi
+exec ffprobe "$@"

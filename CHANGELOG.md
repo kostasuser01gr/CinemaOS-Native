@@ -1,0 +1,541 @@
+# Changelog
+
+## 0.18.0 — Real Tauri macOS Integration + Native Menu/Shortcut/Window Bridge (Phase R)
+
+- Added SQLite migration `0016_tauri_native_bridge.sql`: five tables — `tauri_native_capabilities`, `tauri_native_window_state`, `tauri_native_shortcut_registry`, `tauri_native_menu_events`, `tauri_native_bridge_events`
+- Added Rust module `commands/tauri_native_bridge.rs` with 8 commands: `detect_tauri_native_capabilities`, `list_tauri_native_capabilities`, `save_tauri_window_state`, `list_tauri_window_states`, `register_tauri_shortcut`, `list_tauri_shortcuts`, `record_tauri_menu_event`, `export_tauri_native_bridge_report`
+- Added native macOS app menu via `tauri::menu` in `main.rs`: Workspace + Window submenus; menu events forwarded to webview as `tauri://menu-event`
+- Added `src/native/tauriBridge.ts` — safe browser-fallback wrappers: `isTauriRuntime()`, `setNativeWindowTitle()`, `getNativeWindowState()`, `registerNativeShortcutFallback()`, `detectNativeBridgeCapabilities()`, `safeInvokeNativeBridge()`
+- Added 5 TypeScript interfaces: `TauriNativeCapability`, `TauriNativeWindowState`, `TauriNativeShortcut`, `TauriNativeMenuEvent`, `TauriNativeBridgeReport`
+- Added `tauriNativeBridge` namespace to `commands/index.ts` with 8 bindings
+- Added 6 store slices + 9 actions for the native bridge layer
+- Upgraded `NativeWorkspaceShell.tsx` with `NativeBridgePanel` (9 new testids) and native window title sync
+- Added 30 e2e tests (299–328) in `tests/e2e/phase-r.spec.ts`; total: 328/328 passing
+- `global_shortcut_plugin` explicitly `available: false`; browser keydown fallback always active
+
+**Invariants preserved:** No Veo, no image generation, no auto-commit, no capability gate bypass. Phase A–Q guarantees unchanged.
+
+## 0.17.0 — Native macOS Workspace Layer + Adaptive Floating Window System (Phase Q)
+
+- Added SQLite migration `0015_native_workspace.sql`: five tables — `native_workspace_layouts`,
+  `native_workspace_windows`, `native_workspace_shortcuts`, `native_workspace_events`,
+  `native_workspace_recovery_points`.
+- Added 10 Rust commands in `src-tauri/src/commands/native_workspace.rs` (all dynamic sqlx):
+  `save_native_workspace_layout`, `list_native_workspace_layouts`, `load_native_workspace_layout`,
+  `save_native_workspace_window`, `list_native_workspace_windows`,
+  `create_native_workspace_recovery_point`, `restore_native_workspace_recovery_point` (confirm required),
+  `register_native_workspace_shortcut`, `list_native_workspace_shortcuts`,
+  `export_native_workspace_report`.
+- Added 6 TypeScript interfaces: `NativeWorkspaceLayout`, `NativeWorkspaceWindow`,
+  `NativeWorkspaceShortcut`, `NativeWorkspaceEvent`, `NativeWorkspaceRecoveryPoint`,
+  `NativeWorkspaceReport`.
+- Added `nativeWorkspace` namespace to `src/commands/index.ts` (10 bindings).
+- Added `FloatingPanel` interface + 7 state slices + 18 actions to `src/store/index.ts`.
+- Added 5 mock arrays + 10 switch cases to `src/store/mockBackend.ts`.
+- Added `src/components/NativeWorkspaceShell.tsx`: wraps existing `<App />` with native toolbar,
+  floating window host, workspace command palette, recovery panel, shortcut overlay, workspace
+  switcher, and window state inspector. All 18 required testids implemented.
+- Modified `src/App.tsx` to wrap content in `<NativeWorkspaceShell>`.
+- Added `tests/e2e/phase-q.spec.ts`: 35 tests (264–298) with `waitForFunction` race fix and
+  `loadProject("cinemaos-native")` in all store-based tests.
+- Added `scripts/workflow-native-workspace-smoke.sh` (80 checks, `--confirm` required).
+- Added `workflow-native-workspace:smoke` script to `package.json`.
+- Added 16 Phase Q checks to `scripts/package-check.sh`.
+- Added `PHASE-Q-NATIVE-WORKSPACE.md` documentation with native audit, safety boundaries,
+  architecture overview, and testid reference table.
+
+## 0.16.0 — Release Candidate Gate + Flaky Test Stabilization (Phase P)
+
+- **Fixed Phase I flaky test** (`store generateStructuredJsonGated updates gatedStructuredResult slice`):
+  added `window.__cinemaInvokeReady` signal to `main.tsx` (set after `configureInvoke()` completes),
+  and `page.waitForFunction(() => !!globalThis.__cinemaInvokeReady)` in tests 102 and 103 to
+  eliminate the `bootstrap()`-async / `page.evaluate()` race condition. Deterministic — no sleeps.
+- Added SQLite migration `0014_release_candidate_gate.sql`: four append-only tables —
+  `release_candidate_runs`, `release_candidate_check_results`, `release_candidate_gate_events`,
+  `release_candidate_approvals`. Tracks `tests_flaky` and `tests_failed` per run.
+- Added `src-tauri/src/commands/release_candidate_gate.rs`: 7 Tauri commands for RC run lifecycle,
+  30 deterministic checks, approval gating (blocked if blockers/flaky/failed tests), report export.
+  Approval command requires `confirm=true`; blocked if `blocker_count > 0` or `tests_flaky > 0`
+  or `tests_failed > 0`. All queries use dynamic sqlx (no compile-time macros).
+- Added 5 TypeScript interfaces in `src/commands/types.ts`: `ReleaseCandidateRun`,
+  `ReleaseCandidateCheckResult`, `ReleaseCandidateApproval`, `ReleaseCandidateBlockerExplanation`,
+  `ReleaseCandidateReport`.
+- Added `releaseCandidateGate` namespace in `src/commands/index.ts` with 7 bindings.
+- Added 6 state slices and 7 actions in `src/store/index.ts`.
+- Added 4 mock arrays and 7 switch cases in `src/store/mockBackend.ts`. Mock RC run has
+  `status: "passed"`, `tests_flaky: 0` (confirming Phase I fix). 30 checks: 16 pass/info (DB),
+  6 pass/info (stability), 2 warn/warning (stability), 6 warn/warning (advisory build).
+- Added RC Gate panel in `src/components/AIDraftsPanel.tsx` inside the Release tab: 12 testids
+  (`rc-gate-panel`, `btn-create-rc-run`, `btn-run-rc-checks`, `btn-explain-rc-blockers`,
+  `btn-approve-rc`, `btn-reject-rc`, `btn-export-rc-report`, `rc-status-summary`, `rc-checks-list`,
+  `rc-blocker-explanation`, `rc-approval-panel`, `rc-msg`).
+- Added `scripts/workflow-release-candidate-smoke.sh`: 80+ checks for all Phase P artifacts.
+- Added `tests/e2e/phase-p.spec.ts`: 25 tests (239–263). All mock backend. No paid generation.
+- Updated `scripts/package-check.sh` with 15 Phase P checks.
+- Phase O, N, M, L, K, J, I guarantees are not weakened.
+
+## 0.15.0 — Release Control Center + Operator Runbooks + Recovery Drill System (Phase O)
+
+- Added SQLite migration `0013_release_control_center.sql`: six new append-only tables —
+  `release_readiness_checks`, `release_manifests`, `release_runbooks`, `release_recovery_drills`,
+  `release_operator_events`, `release_gate_decisions`. All indexed by project_id. WAL mode
+  applied via `sqlite3` (not inside sqlx transaction). `release_recovery_drills` allows status
+  updates; all other tables are append-only.
+- Added `src-tauri/src/commands/release_control.rs` (~900 lines): 12 Tauri commands.
+  All use dynamic sqlx queries (no `!` macros). Helpers: `nid()`, `now_ts()`, `redact_s()`,
+  `insert_op_event()`, `score_from_checks()`, `status_for_category()`, `build_runbook()`,
+  `run_drill_logic()`.
+- 30 readiness checks in `run_release_readiness_checks`: 16 DB-based, 10 advisory warns,
+  4 docs info-severity. Covers Phase L/M/N migrations, DB integrity, capability gate,
+  token leak scan, no auto-commit, no image/Veo generation tables.
+- `run_release_recovery_drill` and `create_release_gate_decision` require `confirm=true`.
+- `create_release_gate_decision(decision="approved")` is blocked if `blocker_count > 0`,
+  `security_status != "pass"`, or `package_status == "fail"`.
+- All recovery drills are strictly read-only — no project content mutations.
+- 10 runbook types: smoke, rollback, db_recovery, secret_leak, failed_build, failed_test,
+  failed_package, failed_ai_route, failed_drive_upload, failed_commit_apply.
+- 7 recovery drill types: snapshot_restore, undo_commit, replay_failure, package_verify,
+  db_integrity, secret_scan, media_integrity.
+- Token redaction in `export_release_control_report`: AIza, ya29., access_token → [REDACTED].
+- Added 7 TypeScript interfaces to `src/commands/types.ts`: `ReleaseReadinessCheck`,
+  `ReleaseManifest`, `ReleaseRunbook`, `ReleaseRecoveryDrill`, `ReleaseGateDecision`,
+  `ReleaseBlockerExplanation`, `ReleaseControlReport`.
+- Added `releaseControl` namespace to `src/commands/index.ts` with 12 bindings.
+- Added 7 Phase O state slices + 11 Phase O actions to `src/store/index.ts`.
+- Added 6 Phase O arrays + 12 mock switch cases to `src/store/mockBackend.ts`.
+  Mock: `npm_build_passed` → fail/blocker (enables gate rejection test 229).
+- Added "Release" tab (10th) to `src/components/AIDraftsPanel.tsx` with `ReleaseTab`
+  component and 14 testids.
+- Added `scripts/workflow-release-control-smoke.sh` (90+ checks, requires `--confirm`).
+- Added `tests/e2e/phase-o.spec.ts` (25 tests: 214–238).
+- Updated `scripts/package-check.sh` with Phase O checks.
+- Updated `package.json` with `workflow-release-control:smoke` script.
+- Total e2e tests: 238 (Phase A–O).
+
+## 0.14.0 — Commit Observability + Review Analytics + Failure Replay (Phase N)
+
+- Added SQLite migration `0012_commit_observability.sql`: five new append-only tables —
+  `ai_commit_metrics_snapshots`, `ai_commit_failure_replays`, `ai_commit_observability_events`,
+  `ai_commit_review_analytics`, `ai_commit_health_checks`. Indexed by project_id, created_at,
+  status, severity. `ai_commit_failure_replays` allows status updates; all others are append-only.
+- Added `src-tauri/src/commands/ai_commit_observability.rs` (~700 lines): 14 Tauri commands.
+  All use dynamic sqlx queries (no `!` macros) — no compile-time DB connection required.
+  Local helpers: `nid()`, `now_ts()`, `redact_s()`, `insert_obs_event()`.
+  Commands: `create_ai_commit_metrics_snapshot`, `list_ai_commit_metrics_snapshots`,
+  `get_ai_commit_metrics_snapshot`, `refresh_ai_commit_review_analytics`,
+  `get_ai_commit_review_analytics`, `run_ai_commit_health_checks`, `list_ai_commit_health_checks`,
+  `record_ai_commit_failure`, `create_ai_commit_failure_replay`, `run_ai_commit_failure_replay`,
+  `resolve_ai_commit_failure_replay`, `list_ai_commit_failure_replays`,
+  `explain_ai_commit_blockers`, `export_ai_commit_observability_report`.
+- `run_ai_commit_failure_replay` and `resolve_ai_commit_failure_replay` require `confirm=true`.
+- `run_ai_commit_failure_replay` is strictly read-only — no project content mutations.
+- 11 health checks in `run_ai_commit_health_checks` covering: Phase L/M snapshot and undo
+  invariants, queue-plan reference integrity, queue blocked/blocker sync, merge group item
+  presence, applied group completeness, suggestion orphan detection, token leak scanning,
+  auto-commit detection, image/Veo table presence check.
+- Deterministic bottleneck and recommendation engine in `refresh_ai_commit_review_analytics`:
+  stale pending rows, high blocker rate, stuck draft merge groups, unapplied suggestions.
+- Token redaction in `export_ai_commit_observability_report` and `record_ai_commit_failure`:
+  `AIza`, `ya29.`, `access_token`, `refresh_token` → `[REDACTED]`.
+- Added 7 TypeScript interfaces to `src/commands/types.ts`: `AICommitMetricsSnapshot`,
+  `AICommitFailureReplay`, `AICommitObservabilityEvent`, `AICommitReviewAnalytics`,
+  `AICommitHealthCheck`, `AICommitBlockerExplanation`, `AICommitObservabilityReport`.
+- Added `aiCommitObservability` namespace in `src/commands/index.ts` with 14 typed bindings.
+- Extended Zustand store with 6 Phase N state slices and 15 action implementations.
+- Extended mock backend with 14 Phase N switch cases including redaction, confirm guards,
+  `invalid` error when neither plan_id nor merge_group_id provided to record_failure.
+- Added `ObservabilityTab` to `AIDraftsPanel.tsx` (9th tab) with test IDs for all controls:
+  snapshot creation, health checks, analytics refresh, blocker explanation, report export,
+  failure recording, replay creation/run/resolve.
+- Added `scripts/workflow-commit-observability-smoke.sh` (88 checks, requires `--confirm`).
+- Added `tests/e2e/phase-n.spec.ts` (tests 189–213, 25 tests, all passing).
+- Tests: 213/213 e2e tests passing.
+- Phase N invariants: no Gemini calls, no image generation, no Veo, no auto-commit,
+  no external editors, no bypass of Phase L/M transactional guarantees.
+
+## 0.13.0 — Commit Intelligence + Plan Merge + Human Review Queue (Phase M)
+
+- Added SQLite migration `0011_commit_intelligence_queue.sql`: five new tables —
+  `ai_commit_review_queue` (queue_status: pending|in_review|approved|rejected|applied|reverted|blocked),
+  `ai_commit_plan_links` (relation_type: conflicts_with|supersedes|duplicates|depends_on|merge_candidate),
+  `ai_commit_resolution_suggestions` (suggestion_type: rename|skip|merge|update_existing|manual_review|split_plan),
+  `ai_commit_merge_groups` (status: draft|validated|applied|rejected),
+  `ai_commit_merge_items` (status: included|excluded|conflict). Append-only; revert marks records, never deletes.
+- Added `src-tauri/src/commands/ai_commit_intelligence.rs` (~570 lines): 12 Tauri commands —
+  `enqueue_ai_commit_plan`, `list_ai_commit_review_queue`, `update_ai_commit_queue_status`,
+  `compare_ai_commit_plans`, `inspect_ai_commit_plan_links`,
+  `generate_ai_commit_resolution_suggestions`, `apply_ai_commit_resolution_suggestion`,
+  `create_ai_commit_merge_group`, `validate_ai_commit_merge_group`, `apply_ai_commit_merge_group`,
+  `reject_ai_commit_merge_group`, `export_ai_commit_queue_report`.
+- Made `apply_insert` and `apply_update` in `ai_commit_orchestrator.rs` `pub(crate)` so the
+  intelligence module can apply individual plans in a merge group using Phase L transactional guarantees.
+- Deterministic plan comparison: detect shared tables, same-row conflicts (blocker), duplicate
+  title/name inserts (warning), and determine `safe_to_apply_together` + `recommended_order`.
+- Resolution suggestions: fully deterministic (no Gemini) — pattern-matches conflict messages
+  to rename/skip/merge/update_existing/split_plan/manual_review types.
+- Merge group apply: sequentially applies each included plan per Phase L mechanics
+  (pre-apply snapshot → begin tx → store undo record → apply ops → update draft → append
+  review event → update plan → commit). Rolls back on first failure.
+- Token redaction in `export_ai_commit_queue_report`: `AIza`, `ya29.`, `access_token`,
+  `refresh_token` → `[REDACTED]` in `review_notes` field.
+- Added 9 TypeScript interfaces to `src/commands/types.ts`: `AICommitQueueRow`, `AICommitPlanLink`,
+  `AICommitResolutionSuggestion`, `AICommitMergeGroup`, `AICommitMergeItem`,
+  `AICommitPlanComparison`, `AICommitMergeGroupResult`, `AICommitMergeApplyResult`, `AICommitQueueReport`.
+- Added `aiCommitIntelligence` namespace to `src/commands/index.ts` with 12 typed bindings.
+- Extended `src/store/index.ts`: 6 new state slices (`commitQueue`, `commitPlanLinks`,
+  `commitResolutionSuggestions`, `commitMergeGroup`, `commitPlanComparison`, `commitQueueReport`)
+  and 11 new actions.
+- Extended `src/store/mockBackend.ts`: 5 module-level arrays + 12 Phase M switch cases.
+- Extended `src/components/AIDraftsPanel.tsx`: added "Queue" and "Merge" tabs with
+  `ReviewQueueTab` and `MergeGroupTab` components (plan-compare, approve/reject queue rows,
+  resolution suggestions viewer, merge group lifecycle UI).
+- Added `scripts/workflow-commit-queue-smoke.sh` (`--confirm` guard, 49 structural checks).
+- Added `package.json` entry: `"workflow-commit-queue:smoke"`.
+- Added 4 Phase M checks to `scripts/package-check.sh`.
+- 188/188 Playwright tests (164–188 Phase M, 25 tests). `typecheck` + `cargo check` clean.
+
+## 0.12.0 — Safe Commit Orchestrator + Transactional Apply + Undo Snapshots (Phase L)
+
+- Added SQLite migration `0010_commit_orchestrator.sql`: four new tables —
+  `ai_commit_plans` (status: planned|applied|failed|reverted), `ai_commit_operations`
+  (operation_type: insert|update|skip|conflict), `ai_commit_snapshots` (pre-apply row counts),
+  `ai_commit_undo_records` (status: available|reverted|expired). Append-only: revert marks records
+  as reverted, never deletes.
+- Added `src-tauri/src/commands/ai_commit_orchestrator.rs` (~780 lines): 10 Tauri commands
+  covering plan creation, conflict detection, transactional apply, revert, snapshot retrieval,
+  undo record retrieval, validation, conflict inspection, and audit export.
+- **Commit planner**: deterministic per artifact type — scene_plan inserts scenes, prompt_pack
+  inserts prompts, character_bible inserts or updates characters, location_bible inserts or updates
+  locations. `qa_suggestions` always blocked (requires manual review).
+- **Conflict detection**: `blocker` | `warning` | `info` severity. Hard blockers prevent apply.
+  Checks: draft status not approved, empty arrays, unsupported types, qa_suggestions.
+- **Transactional apply sequence**: check plan → pre-apply snapshot inside tx → store undo record →
+  apply ops via `apply_insert`/`apply_update` helpers → update draft status → append review event →
+  update plan → commit. All mutations in a single SQLite transaction.
+- **Revert**: marks plan 'reverted' + undo record 'reverted', replays deletes/restores from
+  `undo_json`. Never deletes plan history rows (append-only invariant).
+- **Token redaction**: `AIza`, `ya29.`, `access_token`, `refresh_token` replaced with `[REDACTED]`
+  in audit export.
+- Added TypeScript bindings (`src/commands/index.ts`: `aiCommitOrchestrator` namespace with 10
+  methods), types (`src/commands/types.ts`: 8 new interfaces), store state + 5 actions
+  (`src/store/index.ts`), and 10 mock cases (`src/store/mockBackend.ts`).
+- Extended `AIDraftsPanel` with **Commit tab**: Create Plan, Apply Plan, Revert Plan buttons;
+  operations list with per-row color coding; blocker/warning/info conflict panels; snapshot and
+  undo status display; Export Audit Pack button.
+- Added `scripts/workflow-commit-smoke.sh` with `--confirm` guard (no Gemini, no auto-commit).
+- Added `npm run workflow-commit:smoke` script entry.
+- Updated `scripts/package-check.sh` with 4 new Phase L checks.
+- 163/163 Playwright tests (143–163 Phase L). `typecheck` + `cargo check` clean.
+- All constraints observed: no Veo/image generation, no auto-commit, no capability gate bypass,
+  no project content overwrite without transaction + snapshot + audit trail.
+
+## 0.11.0 — AI Draft Review + Versioning + Diff Engine (Phase K)
+
+- Added SQLite migration `0009_ai_draft_versions.sql`: two new tables —
+  `ai_draft_versions` (append-only version history, SHA-256 content hash,
+  source enum: generated|edited|forked|rollback|imported) and
+  `ai_draft_review_events` (full audit trail with event_type, actor, metadata).
+- Added `src-tauri/src/commands/ai_draft_review.rs` (~420 lines): 10 new Tauri
+  commands — list/get/create versions, rollback, fork, duplicate, add review
+  note, list events, diff two versions, commit preview.
+- JSON diff engine (`fn diff_values`): recursive, deterministic (BTreeSet key
+  sort), 500-row cap, token redaction (AIza/ya29./access_token/refresh_token).
+- `preview_ai_draft_commit`: read-only — no DB writes; `qa_suggestions` always
+  blocked; reports `can_commit`, blockers, rows_that_would_be_created.
+- Rollback is append-only: creates a new version from source content, never
+  deletes history. Lazy version 1 created on first `list_ai_draft_versions` call.
+- Added `pub(crate) fn schema_for_artifact_type` to `ai_drafts.rs` for shared
+  schema lookup; consumed by `ai_draft_review.rs`.
+- Extended `src/commands/types.ts`: `AIDraftVersion`, `AIDraftReviewEvent`,
+  `DiffRow`, `DiffResult`, `CommitPreview` interfaces.
+- Extended `src/commands/index.ts`: `aiDraftReview` namespace with 10 bindings.
+- Extended `src/store/index.ts`: 4 new state fields + 9 new actions.
+- Extended `src/components/AIDraftsPanel.tsx`: 5-tab detail pane (Content,
+  Versions, Timeline, Diff, Preview) with Fork/Duplicate/Rollback/Add Note/Diff UI.
+- Extended `src/store/mockBackend.ts`: 10 new mock cases, `mockSimpleHash` (FNV-1a),
+  `mockDiffJson` recursive diff matching Rust behavior.
+- Added `scripts/workflow-draft-review-smoke.sh` (mock/local only, `--confirm`
+  guard, no Gemini calls, no credits, no commit).
+- `package.json`: `workflow-draft:review-smoke` script entry.
+- `scripts/package-check.sh`: migration 0009 check + smoke script guard checks.
+- 142/142 Playwright tests (122–142 Phase K). `typecheck` + `cargo check` clean.
+- Package check: 41/41 PASS.
+
+## 0.10.0 — AI Workflow Authoring Layer (Phase J)
+
+- Added SQLite migration `0008_ai_draft_artifacts.sql`: 17-column draft artifact
+  table with CASCADE delete, status machine (draft→approved→committed|rejected).
+- Added 10 Rust Tauri commands in `commands/ai_drafts.rs`:
+  `generate_scene_plan_draft`, `generate_prompt_pack_draft`,
+  `generate_character_bible_draft`, `generate_location_bible_draft`,
+  `generate_qa_suggestions_draft`, `list_ai_draft_artifacts`,
+  `get_ai_draft_artifact`, `approve_ai_draft_artifact`,
+  `reject_ai_draft_artifact`, `commit_ai_draft_artifact`.
+- Added 5 strict JSON schemas validated inline via shared `pub(crate) validate_schema`.
+- Draft-first guarantee: status=`draft` on generation; commit requires `approve` + `confirm=true`.
+- Every generation call writes `gemini_gated_events` audit row; raw key never logged.
+- Added TypeScript types, `aiDrafts` command namespace, 10 mock backend cases.
+- Added store state `aiDraftArtifacts`, `selectedDraft` and 11 store actions.
+- Added **AI Drafts** panel with type selector, brief input, draft list, detail/JSON preview, approve/reject/commit buttons.
+- Added `nav-ai_drafts` in Production sidebar group.
+- Added `scripts/live-workflow-draft.sh` → `npm run live:workflow-draft` (opt-in, no auto-commit).
+- Updated `package-check.sh` to 38 checks (migration 0008, live-workflow-draft).
+- 121/121 Playwright tests (104–121 Phase J). `typecheck` + `cargo check` clean.
+
+## 0.9.0 — Production Gemini Text + Structured JSON Pipeline (Phase I)
+
+- Added `generate_text_gated(confirm, prompt, model?, system?, action?)` Tauri
+  command: key from Keychain only, capability DB gate, model validation, full
+  `gemini_gated_events` audit, redacted error logging. Returns `GatedTextResult`.
+- Added `generate_structured_json_gated(confirm, prompt, schema, model?, system?, action?)`:
+  same gates + inline JSON schema validator (type/required/enum/properties, max 10
+  errors). Returns `GatedStructuredResult` with `validation_errors` array.
+- Added SQLite migration `0007_gated_generation.sql`: 7 new columns on
+  `quota_events`, new `gemini_gated_events` audit table.
+- Added `redact_key(s, key)` helper in `gen_gated.rs`: replaces key + `AIza`,
+  `ya29.`, `access_token`, `refresh_token` patterns in error strings.
+- Added TypeScript types `GatedTextResult`, `GatedStructuredResult` in `types.ts`.
+- Added `genGated` namespace in `commands/index.ts` binding both commands.
+- Added mock backend cases for both commands (confirm guard + schema-keyed mock value).
+- Added store state `gatedTextResult`, `gatedStructuredResult` and actions
+  `generateTextGated`, `generateStructuredJsonGated`.
+- Added **Gemini Production** panel (Production group): text + structured JSON
+  smoke buttons, result display, security invariants list.
+- Added `scripts/live-gemini-gated.sh` → `npm run live:gemini:gated`: opt-in
+  (exits 1 without `--confirm`), Keychain key, 2 generation calls, key unset
+  immediately, no key in response verification, `inspect:secrets` at end.
+- Updated `scripts/package-check.sh`: 35 checks (added migrations 0006/0007,
+  live-capabilities, live-gemini-gated existence and guard checks).
+- 103/103 Playwright tests (tests 89–103 are Phase I). `cargo fmt` + `cargo check`
+  clean. `typecheck` clean. No image/Veo generation anywhere.
+
+## 0.8.0 — Gemini/Veo Route Discovery + Capability Gate (Phase H)
+
+- Added `discover_gemini_capabilities(confirm: bool)` Tauri command: loads key
+  from Keychain, calls model-list endpoint once (no generation), classifies models
+  into text/image/veo/embedding kinds, stores safe metadata in SQLite, writes
+  command_logs and quota_events (0 credits), returns `GeminiCapabilitiesResult`
+  with no key content.
+- Added `get_gemini_capabilities()` command: returns cached capability metadata
+  from SQLite without making any HTTP request.
+- Added SQLite migration `0006_gemini_capabilities.sql` with `gemini_capabilities`
+  table — no secrets, model metadata only.
+- Extended `google/gemini.rs`: `ModelRow` now captures `displayName`, `version`,
+  `inputTokenLimit`, `outputTokenLimit`; added `list_models_detailed()` returning
+  `Vec<ModelDetail>`.
+- Added `src/lib/capabilities.ts`: `canUseGeminiRoute(route, capabilities)` gate
+  — unknown routes disabled by default; image/Veo disabled unless explicitly
+  present in metadata; Drive is independent of Gemini.
+- Added **Capability Center** panel (Production group): shows key presence, last
+  discovery time, text/image/veo/embedding availability, per-model token limits,
+  and disabled-routes list with reasons. Discover button requires explicit action.
+- Added `npm run live:capabilities` script: opt-in (exits 1 without `--confirm`),
+  calls model-list only, prints safe summary, runs `inspect:secrets` after.
+- 88/88 Playwright tests passing (tests 77–88 are Phase H).
+- `PHASE-H-GEMINI-CAPABILITY-GATE.md` runbook: discovery flow, cost (0 credits),
+  classification rules, gate API, disabled-route display, key leakage verification.
+- No image generation. No Veo generation. No paid generation calls.
+
+## 0.7.0 — Real Native Build + Local Launch Acceptance (Phase G)
+
+- Built and verified native macOS app: `CinemaOS Native.app` (27 MB) + `.dmg` (9.7 MB)
+  for `aarch64-apple-darwin`, release profile, 0 build errors.
+- Fixed `scripts/inspect-package.sh` and `scripts/native-smoke.sh`: binary name check now
+  uses Tauri-normalized `cinemaos-native` (not display name); DMG glob handles spaces in
+  filename correctly.
+- `npm run inspect:package` → 12/12 PASS, 1 WARN (unsigned — expected for dev).
+- `npm run native:smoke` → 10/10 PASS (app process confirmed, no crash logs).
+- `npm run inspect:secrets` → no token patterns in artifacts.
+- `npm run inspect:db`, `inspect:media`, `inspect:ffmpeg` → all verified.
+- `live:gemini` and `live:drive` without `--confirm` → exit 1 (opt-in guards intact).
+- 76/76 Playwright tests passing; 29/29 package:check; smoke clean.
+- `PHASE-G-REAL-NATIVE-ACCEPTANCE.md` runbook: all acceptance criteria documented.
+- No Veo/image generation. No paid API calls. No token printed or logged.
+
+## 0.6.0 — Native Packaging + Real Local Acceptance (Phase F)
+
+- Added `first_run_diagnostics` Tauri command: DB connection, migration count,
+  folder writability, FFmpeg status, Keychain reachability, Gemini key presence
+  (bool only), Drive connection (bool only), last delivery version, debug bundle dir.
+  No secrets returned.
+- Added `npm run native:smoke`: verifies .app bundle structure, identifier, executable,
+  sidecars, signing status, and attempts automated launch + clean exit. Prints exact
+  manual verification steps when automated launch is unreliable.
+- Added `npm run inspect:package`: checks .app and .dmg (11 checks — size, permissions,
+  identifier, product name, version, min macOS, sidecars, signing, quarantine, hardened
+  runtime). Unsigned dev build warnings are expected and documented.
+- Added **Native Readiness** panel (Production group) with Run First-Run Diagnostics,
+  Export Debug Bundle, Open Storage Folder, Open Delivery Folder actions.
+- 75/75 Playwright tests passing (tests 65–75 are Phase F).
+- `PHASE-F-NATIVE-PACKAGING.md` runbook: build commands, Gatekeeper bypass,
+  package inspection, sidecar verification, Keychain verification without printing secrets.
+- All security invariants from Phase E unchanged.
+
+## 0.5.0 — Live Acceptance + Release Hardening (Phase E)
+
+- Added opt-in live Gemini smoke (`npm run live:gemini -- --confirm`): 2 tiny API calls,
+  Keychain key, never printed, runs `inspect:secrets` after.
+- Added opt-in live Drive smoke (`npm run live:drive -- --confirm`): OAuth refresh,
+  temp folder + file upload + cleanup, never prints tokens.
+- Added `npm run verify:release`: full pipeline check (Rust + TS + 64 e2e + all inspections
+  + package:check) in one command.
+- Added `npm run package:check`: validates Tauri config, CSP, deep-link scheme, FFmpeg
+  sidecars, writable paths, and opt-in script guards without building a signed release.
+- Added `export_debug_bundle` Tauri command: redacted debug folder with 9 sections
+  (logs, schema counts, QA, security audit, cost audit, workflow nodes, delivery status,
+  env versions, REDACTION_NOTE). Tokens replaced with `[REDACTED]` before write.
+- Added `live_gemini_check` and `live_drive_check` Tauri commands: readiness probes
+  (no live API call) — always return `requires_confirm: true`.
+- Updated `docs/TESTING.md` and `docs/DEBUGGING.md` with Phase E commands.
+- Added `PHASE-E-LIVE-ACCEPTANCE.md` with full operational runbook.
+- 64/64 Playwright tests passing (tests 54–64 are Phase E).
+- All security invariants enforced: tokens in Keychain/memory only, SQLite clean,
+  frontend receives no raw tokens, upload gated on explicit confirm.
+
+## 0.4.2 — Target-duration real render
+
+- Extended the stable 12-clip deterministic media schedule from 45 to 80 seconds.
+- Regenerates clips when expected durations change while preserving all IDs.
+- Realigned existing captions to their corresponding extended shot windows.
+- Added a deterministic black final end card and full-duration overlay metadata.
+- Upgraded native QA to verify H.264, AAC, 1080x1920, and 75–90 second duration.
+- Added Phase 4D media, DB, render, Rust test, and complete acceptance checks.
+- Improved QA from 11/13 (85%) to 12/13 (92%); only Drive delivery remains.
+
+## 0.4.1 — Live Gemini and real-media acceptance
+
+- Added confirmation-gated live Gemini text and strict JSON smoke commands.
+- Added deterministic 12-clip vertical media seeding with no downloads.
+- Added explicit render modes and a real H.264/AAC final-render acceptance path.
+- Added AppKit caption/watermark overlays for FFmpeg builds without libass.
+- Expanded native QA to distinguish real output from simulated completion.
+- Added media, ffprobe, DB, smoke, and secret-leak acceptance diagnostics.
+
+## 0.4.0 — Native Gemini production brain
+
+- Added direct macOS Keychain storage and non-secret credential status UI.
+- Added Gemini model discovery, text, and strict structured-JSON commands.
+- Persisted four Phase 4 route statuses with manual image/Veo fallback.
+- Wired confirmed script, prompt, character/location bible, and AI QA actions.
+- Added dry-run/manual modes, quota/log events, validate-before-write behavior,
+  and bounded invalid-response diagnostics.
+- Added mocked Gemini E2E coverage requiring no real API key.
+
+## 0.3.2 — Automated inspection and smoke coverage
+
+- Added Playwright E2E coverage with retained failure traces/video/screenshots,
+  runtime error capture, DOM/ARIA failure snapshots, HTML and JSON reports.
+- Added boot, command chat, render/QA, timeline, captions, and manual-fallback
+  tests.
+- Added DB, FFmpeg, native verification, and full-loop smoke scripts.
+- Added structured native logs for startup, DB/migrations/seed, health, command
+  dispatch, render lifecycle, ffprobe, QA, routes, and Drive OAuth status.
+- Fixed fallback result display and browser QA persistence found by the first
+  automated trace run.
+- Added a minimal persisted Caption Studio so caption state is inspectable.
+
+## 0.3.1 — Native boot and core design implementation
+
+- Fixed Tauri 2.11 configuration drift, required sidecar launchers, and the
+  missing RGBA app icon so the native development window boots.
+- Repaired partial/circular Last Fare seeding and added idempotent seed recovery.
+- Added native Timeline, Render, QA, and Command Chat surfaces matching the
+  relevant prototype design instead of porting decorative placeholder modules.
+- Added persisted QA loading and DB/FFmpeg/QA health indicators.
+- Made seeded-media renders simulate honestly even when FFmpeg is installed.
+- Fixed `/render-final` routing so it records `Final Submission`, not the draft
+  fallback.
+- Verified the native flow: final job completes, QA persists at 7/10, and the
+  remaining failures are duration, shot approvals, and Drive delivery.
+
+## 0.3.0 — Executable foundation (vertical slice)
+
+Made the native foundation real: SQLite-first persistence, a working FFmpeg
+render-job lifecycle, and QA that reads actual render metadata — the loop
+**Chat → SQLite → timeline → render job → logs → ffprobe → QA** runs end to end.
+
+### Added
+- **SQLite seed** `migrations/0002_seed_last_fare.sql` — Last Fare as real rows
+  (project/act/sequence, 7 scenes, 12 shots, 5 approved clips, 6 tracks, timeline
+  items, captions, route status, logs, quota ledger). `db::seed_if_empty` runs it
+  on first launch.
+- **`commands::system`** — `system_health` (DB + FFmpeg/ffprobe detection),
+  `db_seed`, and the `load_*` read surface (project/scenes/shots/assets/captions/
+  timeline/render_jobs/logs/routes/credits).
+- **`render::health`** — FFmpeg/ffprobe healthcheck.
+- **Real render lifecycle** (`render::jobs::drive`) — `pending→running(stages)→
+  done|failed`, per-job log file, `render://progress` events, ffprobe parse+store;
+  real `tokio::process` spawn when a binary resolves, deterministic simulate path
+  otherwise. `render_start` builds the plan from **persisted timeline rows**.
+- **QA from metadata** (`render::qa_compute`) — reads the latest Final render's
+  `probe_json` + DB state, persists each check to `qa_checks`.
+- **Chat dispatch** (`chat_execute`) — wired slash commands route to the same
+  logic the UI uses; confirm-gated credit/job actions; Google routes → manual fallback.
+- **Frontend** — store `load*` hydration + `checkHealth`; `mockBackend` + `mockSeed`
+  rewritten to run the full slice offline.
+- **`Native Foundation Harness.html`** — browser-runnable proof of the slice
+  (verified: QA 50%→80% after final render).
+- **`PHASE-1-3-REPORT.md`** — completed/pending breakdown + exact next step.
+
+### Notes
+Phase 1 was subsequently completed and verified in 0.3.1.
+
+## 0.2.0 — Native scaffold (build-forward from the prototype)
+
+This iteration does **not** restart the prototype. The HTML app
+(`../CinemaOS Native.html`) and spec (`../CinemaOS — Architecture Spec.html`)
+remain the interactive demo + design rationale. This release adds the real
+native codebase they were designed against.
+
+### Added — Tauri project (`cinemaos-native/`)
+- **App shell config:** `package.json`, `vite.config.ts`, `tsconfig.json`,
+  `index.html`, path aliases (`@store`, `@commands`, `@lib`, `@components`).
+- **Rust app:** `src-tauri/` with `Cargo.toml`, `tauri.conf.json` (sidecar FFmpeg,
+  deep-link `cinemaos://`, CSP locked to Google hosts), `build.rs`, `main.rs`
+  registering the full command surface, plus `error.rs` (tagged error → retry/
+  fallback flags) and `state.rs` (DB pool + storage root + route cache + jobs).
+
+### Added — SQLite-first persistence
+- **`migrations/0001_init.sql`** — full schema replacing localStorage thinking:
+  projects, **acts, sequences**, scenes, shots, characters, locations, prompts,
+  assets, captions, **timeline_tracks, timeline_items**, render_jobs, qa_checks,
+  **api_route_status**, command_logs, **quota_events**, **delivery_packs**, versions
+  — with indexes. Story hierarchy now scales project → act → sequence → scene → shot.
+- **`db/`** — `open_and_migrate`, typed `models`, composable `queries`
+  (incl. `credit_summary` for the quota tracker).
+
+### Added — Rust modules (interface-complete stubs)
+- **`files/`** — project-folder scaffold, asset import (manual fallback), manifest +
+  version snapshots, disk-usage (honest local-disk limit).
+- **`render/`** — `Preset` enum, `RenderPlan`, an FFmpeg **command builder**
+  (`ffmpeg.rs`: normalize→concat→caption force_style→audio filtergraph→encode→probe)
+  and **job lifecycle** (`jobs.rs`: ordered stages, `build_command_chain`).
+- **`google/`** — single-key **`gemini`** connector (text/image/video shapes),
+  **`router`** (available/limited/unavailable/unknown/error detection),
+  **`drive`** (PKCE OAuth + resumable upload, separate from the Gemini key).
+- **`chat/`** — `registry` of all slash commands grouped into Story/Shot/Prompt/
+  Generation/Timeline/Caption/Audio/Render/QA/Delivery/System, with cost +
+  confirm flags; routing contract in `ResolvedCommand` / `ExecResult` (+ undo).
+- **`commands/`** — the `#[tauri::command]` surface by domain
+  (project, gen, timeline, render, creds, drive, chat). Credit-spending commands
+  require `confirm`; route failures return `RouteUnavailable` (→ manual fallback).
+
+### Added — frontend split (the requested folders)
+- **`src/store/`** — Zustand store (successor to vanilla `store.js`), `actions.ts`
+  (chat + UI share one path), `mockBackend.ts` (browser runs without Tauri).
+- **`src/commands/`** — typed `invoke()` bindings (only place touching IPC) + `types.ts`.
+- **`src/lib/db`** · **`/files`** · **`/google`** · **`/render`** · **`/chat`** —
+  typed helpers mirroring the Rust contracts (registry kept in sync).
+- **`src/components/`** — module registry + `CommandCenter.tsx` reference port;
+  remaining 19 modules marked for 1:1 port from `cinemaos/mod-*.jsx`.
+- **`App.tsx`**, **`main.tsx`** (native/mock invoke branch), design-system CSS copied in.
+
+### Design principle held
+One Gemini key (only manual credential) · Drive via built-in OAuth · Google for
+generation only · FFmpeg local render · no external editors · no artificial
+internal limits, only real external ones, surfaced honestly.
+
+### Still PLANNED (search `PLANNED:` in the tree)
+Live Gemini/Veo/image HTTP, real FFmpeg sidecar spawn, Drive token exchange +
+upload, keychain read/write, and the 19 component ports — all with finalized
+interfaces. See `MILESTONES.md` Phases 1–7.

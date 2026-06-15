@@ -1,0 +1,8 @@
+#!/bin/sh
+if [ -x /opt/homebrew/bin/ffmpeg ]; then
+  exec /opt/homebrew/bin/ffmpeg "$@"
+fi
+if [ -x /usr/local/bin/ffmpeg ]; then
+  exec /usr/local/bin/ffmpeg "$@"
+fi
+exec ffmpeg "$@"

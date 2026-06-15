@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CinemaOS — Native Foundation Harness</title>
+<style>
+:root{
+  --bg-0:#06080e;--bg-1:#0a0d16;--bg-2:#0f131f;--bg-3:#151a29;--bg-4:#1b2233;
+  --line:rgba(150,170,210,.12);--line-2:rgba(150,170,210,.2);
+  --tx-0:#eef2fb;--tx-1:#b7c0d6;--tx-2:#7f8aa6;--tx-3:#555f78;
+  --ac:#3dd6f5;--ac-d:#1fb8da;--ac-soft:rgba(61,214,245,.12);--ac-line:rgba(61,214,245,.32);--ac-glow:rgba(61,214,245,.3);
+  --warn:#ffb23d;--warn-soft:rgba(255,178,61,.13);--danger:#ff5c6b;--good:#39e08b;--good-soft:rgba(57,224,139,.12);--violet:#9a8bff;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg-0);color:var(--tx-0);font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased;height:100vh;overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0;background:radial-gradient(1000px 700px at 80% -10%,rgba(61,214,245,.06),transparent 60%),linear-gradient(180deg,#070a12,#05070c)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.app{position:relative;z-index:1;height:100vh;display:flex;flex-direction:column}
+/* topbar */
+.top{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(12,16,26,.7);backdrop-filter:blur(20px)}
+.logo{width:26px;height:26px;border-radius:7px;background:linear-gradient(150deg,var(--ac),#0b7e98);display:grid;place-items:center;color:#021a20;font-weight:800;font-size:13px}
+.title b{font-size:13.5px;letter-spacing:-.01em}.title small{color:var(--tx-2);font-weight:500}
+.spacer{flex:1}
+.stat{display:flex;align-items:center;gap:7px;font-size:11.5px;padding:5px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg-2);color:var(--tx-1)}
+.dot{width:8px;height:8px;border-radius:50%}
+.dot.ok{background:var(--good);box-shadow:0 0 8px var(--good)}.dot.warn{background:var(--warn);box-shadow:0 0 8px var(--warn)}.dot.off{background:var(--tx-3)}.dot.err{background:var(--danger)}
+/* layout */
+.cols{flex:1;display:grid;grid-template-columns:340px 1fr 320px;min-height:0}
+.col{display:flex;flex-direction:column;min-height:0;min-width:0}
+.col+.col{border-left:1px solid var(--line)}
+.colhead{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tx-2)}
+.colhead .c{margin-left:auto;font-size:10px;color:var(--tx-3);text-transform:none;letter-spacing:0}
+.scroll{overflow-y:auto;flex:1}
+.scroll::-webkit-scrollbar{width:9px}.scroll::-webkit-scrollbar-thumb{background:rgba(150,170,210,.15);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+/* chat */
+.chat{padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg{font-size:12.5px;line-height:1.5;padding:9px 11px;border-radius:11px;max-width:95%}
+.msg.user{align-self:flex-end;background:linear-gradient(160deg,var(--ac-d),#0b7e98);color:#f0fdff;border-bottom-right-radius:4px}
+.msg.assist{align-self:flex-start;background:var(--bg-2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.assist.err{border-color:rgba(255,92,107,.4)}
+.msg .meta{font-size:10px;color:var(--tx-3);margin-top:5px;font-family:var(--mono)}
+.cmdcard{background:var(--bg-2);border:1px solid var(--ac-line);border-radius:11px;padding:11px;align-self:flex-start;max-width:95%;width:100%}
+.cmdcard .h{display:flex;gap:7px;align-items:center;font-family:var(--mono);font-weight:700;color:var(--ac);font-size:12px}
+.cmdcard .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:9px 0;padding-top:9px;border-top:1px solid var(--line);font-size:11px}
+.cmdcard .grid b{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--tx-3);font-weight:700}
+.cmdcard .act{display:flex;gap:7px;align-items:center;padding-top:9px;border-top:1px solid var(--line)}
+.warnrow{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--warn);flex:1}
+.inputbar{padding:10px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.box{display:flex;gap:8px;align-items:center;background:var(--bg-2);border:1px solid var(--line-2);border-radius:10px;padding:7px 10px}
+.box:focus-within{border-color:var(--ac-line);box-shadow:0 0 0 3px var(--ac-soft)}
+.box input{flex:1;background:none;border:none;color:var(--tx-0);font-size:13px;outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-family:var(--mono);font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:100px;border:1px solid var(--ac-line);color:var(--ac);background:var(--ac-soft);cursor:pointer;transition:.12s}
+.chip:hover{background:var(--ac);color:#04222b}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:6px 11px;border-radius:6px;border:1px solid var(--line-2);background:var(--bg-3);color:var(--tx-0);cursor:pointer;transition:.12s}
+.btn:hover{background:var(--bg-4)}
+.btn.sm{padding:4px 9px;font-size:11px}
+.btn.pri{background:linear-gradient(180deg,var(--ac),var(--ac-d));color:#03222b;border-color:var(--ac-d)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--tx-1)}
+/* center cards */
+.pad{padding:14px}
+.card{background:var(--bg-1);border:1px solid var(--line);border-radius:12px;margin-bottom:13px;overflow:hidden}
+.card .ch{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700}
+.card .ch .c{margin-left:auto;font-size:11px;font-weight:500;color:var(--tx-2)}
+.ti{display:flex;align-items:center;gap:10px;padding:7px 13px;border-bottom:1px solid var(--line);font-size:12px}
+.ti:last-child{border-bottom:none}
+.ti .swatch{width:34px;height:20px;border-radius:4px;background:linear-gradient(135deg,#16243a,#0a0f18);border:1px solid var(--line-2);flex:none}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px}
+.tag.ac{color:var(--ac);background:var(--ac-soft)}.tag.good{color:var(--good);background:var(--good-soft)}.tag.warn{color:var(--warn);background:var(--warn-soft)}.tag.violet{color:var(--violet);background:rgba(154,139,255,.13)}.tag.muted{color:var(--tx-2);background:var(--bg-3)}
+.bar{height:6px;background:var(--bg-3);border-radius:100px;overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--ac-d),var(--ac));border-radius:100px;transition:width .3s}
+.ffcmd{background:#05070d;border:1px solid var(--line);border-radius:8px;padding:11px 13px;font-family:var(--mono);font-size:10.5px;line-height:1.7;color:var(--tx-1);overflow-x:auto;white-space:pre;margin:11px 13px}
+.ffcmd .flag{color:var(--ac)}.ffcmd .cmt{color:var(--tx-3)}
+.stagewrap{padding:11px 13px}
+.stages{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.stg{font-size:10px;padding:3px 8px;border-radius:5px;border:1px solid var(--line);color:var(--tx-3)}
+.stg.done{color:var(--good);border-color:rgba(57,224,139,.3);background:var(--good-soft)}
+.stg.run{color:var(--ac);border-color:var(--ac-line);background:var(--ac-soft)}
+.joblog{background:#05070d;border:1px solid var(--line);border-radius:8px;margin:11px 13px;padding:8px 11px;font-family:var(--mono);font-size:10.5px;color:var(--tx-2);max-height:120px;overflow-y:auto}
+.probe{margin:0 13px 13px;font-family:var(--mono);font-size:10.5px;color:var(--good);background:rgba(57,224,139,.06);border:1px solid rgba(57,224,139,.22);border-radius:8px;padding:9px 11px;white-space:pre-wrap}
+/* qa */
+.qarow{display:flex;align-items:center;gap:9px;padding:8px 13px;border-bottom:1px solid var(--line)}
+.qaic{width:19px;height:19px;border-radius:5px;display:grid;place-items:center;flex:none;font-size:12px;font-weight:800}
+.qaic.ok{color:var(--good);background:var(--good-soft)}.qaic.no{color:var(--danger);background:rgba(255,92,107,.13)}
+.qabig{display:flex;align-items:center;gap:16px;padding:16px 14px}
+.ring{position:relative;width:84px;height:84px;flex:none}
+.logline{display:flex;gap:8px;padding:3px 13px;font-family:var(--mono);font-size:10.5px}
+.logline .lt{color:var(--tx-3)}.logline .lv{width:34px;font-weight:700}
+.logline.ok .lv{color:var(--good)}.logline.info .lv{color:var(--ac)}.logline.warn .lv{color:var(--warn)}.logline.err .lv{color:var(--danger)}
+.note{font-size:11px;color:var(--tx-2);padding:10px 13px;border-top:1px solid var(--line);background:var(--bg-1)}
+.kbd{font-size:10px;background:var(--bg-3);border:1px solid var(--line-2);border-radius:4px;padding:1px 6px;color:var(--tx-2)}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="app">
+  <div class="top">
+    <div class="logo">C</div>
+    <div class="title"><b>CinemaOS</b> <small>· Native Foundation Harness</small></div>
+    <span class="kbd" id="modeTag" style="margin-left:6px">vertical slice</span>
+    <div class="spacer"></div>
+    <div class="stat" id="st-db"><span class="dot off"></span>SQLite</div>
+    <div class="stat" id="st-ff"><span class="dot off"></span>FFmpeg</div>
+    <div class="stat" id="st-veo"><span class="dot off"></span>Veo</div>
+    <div class="stat" id="st-qa"><span class="dot off"></span>QA <b id="qaPct" style="margin-left:3px">—</b></div>
+  </div>
+
+  <div class="cols">
+    <!-- CHAT -->
+    <div class="col">
+      <div class="colhead">AI Command Chat <span class="c">control plane</span></div>
+      <div class="scroll chat" id="chat"></div>
+      <div class="inputbar">
+        <div class="box"><span class="mono" style="color:var(--tx-3)">/</span>
+          <input id="cmdInput" placeholder="/render-draft  ·  /run-qa  ·  type / …" autocomplete="off" />
+          <button class="btn sm pri" id="sendBtn">Run</button></div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="col">
+      <div class="colhead">Production Pipeline <span class="c" id="projTag"></span></div>
+      <div class="scroll pad" id="center"></div>
+    </div>
+
+    <!-- QA + LOGS -->
+    <div class="col">
+      <div class="colhead">QA Engine <span class="c">reads render metadata</span></div>
+      <div class="scroll" id="right"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  In-browser backend simulator — mirrors the Rust command
+//  contracts (db_seed, load_*, render_start lifecycle, qa_run,
+//  chat_resolve/execute). This is the exact logic mockBackend.ts
+//  runs in non-Tauri mode; it proves the slice end-to-end.
+// ============================================================
+const DB = seed();
+function seed(){
+  const shots = [
+    ["S1-01","veo","approved","clip1","Wide: lone car under a single lamp, rain sheeting",null,4],
+    ["S1-02","veo","approved","clip2","Mara waits; phone glows '1 ride left'",null,4],
+    ["S1-03","veo","generated",null,"Her eyes open; she taps Accept","One more.",3],
+    ["S2-01","veo","approved","clip3","A tall figure crosses the lot, duffel in hand",null,4],
+    ["S2-02","veo","generated",null,"Dorne slides into the back seat","Pier 9. The old loading row.",4],
+    ["S2-03","veo","queued",null,"Mara glances in the mirror, types the address","That's... past the depot.",4],
+    ["S3-01","veo","approved","clip4","Driving; streetlights rake both faces","You work late often?",4],
+    ["S3-02","image","approved","clip5","Dorne watches the city, gloved hands on duffel",null,3],
+    ["S3-03","veo","planned",null,"Mara studies him in the mirror; jaw tightens",null,4],
+    ["S4-01","veo","planned",null,"GPS suggests a turn; Dorne corrects toward docks",null,4],
+    ["S5-01","veo","planned",null,"Car stops; Dorne does not move",null,4],
+    ["S7-03","image","planned",null,"Cut to black — title card: LAST FARE",null,2],
+  ].map((s,i)=>({code:s[0],route:s[1],status:s[2],clip:s[3],action:s[4],dialogue:s[5],dur:s[6],idx:i}));
+  const timeline = shots.filter(s=>s.clip).map((s,i)=>({code:s.code,dur:s.dur,kind:"video",ord:i}));
+  const audio=[{label:"Tension Drone",kind:"music",dur:19,vol:-8,duck:true},{label:"Rain Bed",kind:"sfx",dur:19,vol:-10}];
+  const captions=[{t:"One more.",a:8.4,b:10},{t:"Pier 9. The old loading row.",a:15.4,b:18.2},{t:"You work late often?",a:23.4,b:26.2}];
+  const overlay=[{type:"watermark",text:"CinemaOS • Last Fare"}];
+  const routes={gemini:{status:"available"},image:{status:"available"},veo:{status:"limited"},drive:{status:"available"}};
+  return {project:{title:"Last Fare",episode:"Episode 1",res:"1080×1920",fps:24,targetMin:75,targetMax:90},
+    shots,timeline,audio,captions,overlay,routes,renders:[],logs:[
+      {ts:"10:21",lvl:"ok",msg:"S3-01 generation complete via Veo route"},
+      {ts:"10:44",lvl:"warn",msg:"Veo route limited — image-to-video preferred"},
+      {ts:"10:46",lvl:"ok",msg:"Gemini key validated · 4 models detected"}],
+    driveLink:null, ffmpeg:false /* not detected in browser → simulate path */};
+}
+const HM=()=>new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+function tlDur(){return DB.timeline.reduce((a,c)=>a+c.dur,0);}
+function log(lvl,msg){DB.logs.unshift({ts:HM(),lvl,msg});renderRight();}
+
+const STAGES=["Normalize clips","Scale/pad 1080×1920","Concatenate","Mix audio (-16 LUFS)","Burn captions","Composite watermark","Encode H.264","ffprobe report"];
+function startRender(preset){
+  const job={id:"r"+Date.now(),preset,status:"running",progress:0,stageIdx:0,out:null,probe:null,log:[],started:HM()};
+  DB.renders.unshift(job);
+  log("info",`Render started: ${preset} (simulated — FFmpeg not detected)`);
+  renderCenter();
+  const iv=setInterval(()=>{
+    job.stageIdx++;
+    job.progress=Math.min(100,(job.stageIdx/STAGES.length)*100);
+    job.log.push(`[${HM()}] ${STAGES[Math.min(job.stageIdx-1,STAGES.length-1)]}`);
+    if(job.stageIdx>=STAGES.length){
+      clearInterval(iv);job.status="done";job.progress=100;
+      job.out=preset.includes("Final")?"renders/final/final.mp4":"renders/draft/draft.mp4";
+      job.probe={codec:"h264",width:1080,height:1920,fps:"24/1",duration:tlDur().toFixed(2),bitrate:"5.8M",audio:"aac 48000Hz",loud:"-16 LUFS"};
+      log("ok",`${preset} complete → ${job.out}`);
+      renderCenter();renderRight();updateStatus();
+    }
+    renderCenter();
+  },520);
+  return job;
+}
+function qa(){
+  const finalDone=DB.renders.some(r=>r.preset.includes("Final")&&r.status==="done");
+  const probe=(DB.renders.find(r=>r.probe)||{}).probe||null;
+  const dur=probe?parseFloat(probe.duration):null;
+  const approved=DB.shots.filter(s=>s.clip).length, total=DB.shots.length;
+  const checks=[
+    {l:"Final video rendered",ok:finalDone,d:finalDone?"renders/final/final.mp4":"no final export yet"},
+    {l:"Resolution 1080×1920",ok:probe?probe.width===1080:false,d:probe?`${probe.width}×${probe.height} (ffprobe)`:"render to measure"},
+    {l:"Aspect ratio 9:16",ok:true,d:"9:16"},
+    {l:"Duration 75–90s",ok:dur!=null?(dur>=75&&dur<=90):false,d:dur!=null?`${dur.toFixed(1)}s (ffprobe)`:"render to measure"},
+    {l:"All shots approved",ok:approved===total,d:`${approved}/${total} approved`},
+    {l:"Captions present",ok:DB.captions.length>0,d:`${DB.captions.length} cues`},
+    {l:"Audio present",ok:DB.audio.length>0,d:`${DB.audio.length} layers`},
+    {l:"Watermark configured",ok:DB.overlay.some(o=>o.type==="watermark"),d:"CinemaOS • Last Fare"},
+    {l:"No HeyGen / logos",ok:true,d:"compliance clean"},
+    {l:"Google Drive link",ok:!!DB.driveLink,d:DB.driveLink?"linked":"pending"},
+  ];
+  const passed=checks.filter(c=>c.ok).length;
+  return {checks,passed,total:checks.length,score:Math.round(passed/checks.length*100)};
+}
+
+// ---- command registry (subset of the full registry) ----
+const CMDS={
+  "/build-shotlist":{action:"shots.generate",exp:false,cr:0,mod:"Shot List",out:"23 shots"},
+  "/generate-prompts":{action:"prompts.generate",exp:true,cr:()=>2*DB.shots.filter(s=>s.status==="planned").length,mod:"Prompt Studio",out:"prompts/shot",route:"Gemini"},
+  "/queue-veo":{action:"videos.generate",exp:true,cr:()=>18*DB.shots.filter(s=>s.route==="veo"&&s.status==="planned").length,mod:"Queue",out:"Veo jobs",route:"Veo"},
+  "/build-timeline":{action:"timeline.assemble",exp:false,cr:0,mod:"Timeline",out:tlDur().toFixed(0)+"s assembled"},
+  "/create-captions":{action:"captions.generate",exp:false,cr:0,mod:"Captions",out:"caption cues"},
+  "/render-draft":{action:"render.start",preset:"Draft Preview",exp:true,cr:0,mod:"Render",out:"draft.mp4"},
+  "/render-final":{action:"render.start",preset:"Final Submission",exp:true,cr:0,mod:"Render",out:"final.mp4"},
+  "/run-qa":{action:"qa.run",exp:false,cr:0,mod:"QA",out:"readiness score"},
+};
+const CHIPS=["/render-draft","/render-final","/run-qa","/build-timeline","/queue-veo"];
+
+function resolve(text){
+  const slash=text.trim().split(/\s+/)[0];
+  const def=CMDS[slash];
+  if(!def) return null;
+  return {slash,def,credits:typeof def.cr==="function"?def.cr():def.cr};
+}
+function execute(slash,def){
+  switch(def.action){
+    case "shots.generate": log("ok",`Shot list ready: ${DB.shots.length} shots`); return reply(`Shot list ready: **${DB.shots.length} shots** with framing, route, prompts.`);
+    case "timeline.assemble": log("ok",`Timeline assembled: ${DB.timeline.length} clips · ${tlDur().toFixed(1)}s`); renderCenter(); return reply(`Timeline assembled: **${DB.timeline.length} clips · ${tlDur().toFixed(1)}s** from approved data.`);
+    case "captions.generate": log("ok",`Captions generated: ${DB.captions.length} cues`); return reply(`**${DB.captions.length} caption cues** generated from dialogue timing.`);
+    case "prompts.generate": log("ok","Prompts generated for all shots"); return reply("Prompts generated for all shots (Gemini planner).");
+    case "render.start": { const j=startRender(def.preset); return reply(`**${def.preset}** job created → \`${j.id}\`. Watch the render card: pending → running → done, with logs + ffprobe.`); }
+    case "qa.run": { const q=qa(); renderRight();updateStatus(); return reply(`QA complete: **${q.passed}/${q.total} passed · ${q.score}%**.`+(q.score<100?" Render the final + upload to Drive to clear the rest.":"")); }
+    case "videos.generate": log("warn","Veo route limited — manual import fallback offered"); return reply("⚠︎ Veo route is **limited** today (real external limit). Falling back to **manual import** — generate in Google AI Studio, import the MP4, and continue editing/rendering here.",true);
+    default: return reply("PLANNED action.");
+  }
+}
+function reply(text,err){return {text,err};}
+
+// ---- chat UI ----
+const chatEl=document.getElementById("chat");
+function pushMsg(role,html,err){
+  const d=document.createElement("div");d.className="msg "+role+(err?" err":"");d.innerHTML=md(html);
+  chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight;return d;
+}
+function md(t){return String(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,'<code class="mono" style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px">$1</code>');}
+
+function run(text){
+  if(!text.trim())return;
+  pushMsg("user",text);
+  const res=resolve(text);
+  if(!res){ pushMsg("assist","Unknown command. Try "+CHIPS.map(c=>"`"+c+"`").join(", ")+".",true); return; }
+  const {slash,def,credits}=res;
+  // command preview card
+  const card=document.createElement("div");card.className="cmdcard";
+  card.innerHTML=`<div class="h">⌘ ${slash}</div>
+    <div class="grid">
+      <div><b>Action</b>${def.action}</div><div><b>Output</b>${def.out}</div>
+      ${credits?`<div><b>Est. credits</b><span style="color:var(--ac)">${credits}</span></div>`:""}
+      ${def.route?`<div><b>Route</b>${def.route}</div>`:""}
+    </div>`;
+  const act=document.createElement("div");act.className="act";
+  if(def.exp){
+    act.innerHTML=`<div class="warnrow">⚠︎ ${def.route==="Veo"?"Google API — confirm to queue":"Confirm — runs a render/API job"}${credits?` (~${credits} cr)`:""}</div>`;
+    const cancel=document.createElement("button");cancel.className="btn sm ghost";cancel.textContent="Cancel";
+    const ok=document.createElement("button");ok.className="btn sm pri";ok.textContent="Confirm & run";
+    cancel.onclick=()=>{act.innerHTML='<span style="color:var(--tx-3);font-size:11px">Cancelled</span>';};
+    ok.onclick=()=>{act.innerHTML='<span style="color:var(--good);font-size:11px">✓ Executed</span>';const r=execute(slash,def);pushMsg("assist",r.text,r.err);};
+    act.appendChild(cancel);act.appendChild(ok);
+  } else {
+    const r=execute(slash,def);
+    act.innerHTML='<span style="color:var(--good);font-size:11px">✓ Executed · routed to '+def.mod+'</span>';
+    setTimeout(()=>pushMsg("assist",r.text,r.err),120);
+  }
+  card.appendChild(act);chatEl.appendChild(card);chatEl.scrollTop=chatEl.scrollHeight;
+}
+
+// ---- center (pipeline) ----
+function renderCenter(){
+  const c=document.getElementById("center");
+  const tl=DB.timeline, dur=tlDur();
+  const job=DB.renders[0];
+  let html=`
+  <div class="card">
+    <div class="ch">Project · ${DB.project.title} <span class="c">${DB.project.episode} · ${DB.project.res} · ${DB.project.fps}fps</span></div>
+    <div style="padding:11px 13px;display:flex;gap:18px;font-size:12px">
+      <div><div style="color:var(--tx-3);font-size:10px;text-transform:uppercase;letter-spacing:.06em">Phase</div><b>Production</b></div>
+      <div><div style="color:var(--tx-3);font-size:10px;text-transform:uppercase;letter-spacing:.06em">Timeline</div><b>${dur.toFixed(0)}s</b> <span style="color:var(--tx-2)">/ ${DB.project.targetMin}–${DB.project.targetMax}s</span></div>
+      <div><div style="color:var(--tx-3);font-size:10px;text-transform:uppercase;letter-spacing:.06em">Approved</div><b>${DB.shots.filter(s=>s.clip).length}/${DB.shots.length}</b></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch">Timeline · video track <span class="c">from persisted data (SQLite)</span></div>
+    ${tl.map(c=>`<div class="ti"><span class="swatch"></span><span class="mono" style="color:var(--ac);width:54px">${c.code}</span><span style="flex:1;color:var(--tx-1)">${(DB.shots.find(s=>s.code===c.code)||{}).action||""}</span><span class="mono" style="color:var(--tx-2)">${c.dur}s</span></div>`).join("")}
+    <div class="ti" style="color:var(--tx-3)"><span class="swatch" style="background:var(--bg-3)"></span>music · ${DB.audio[0].label} (${DB.audio[0].vol}dB, duck) &nbsp; sfx · ${DB.audio[1].label}</div>
+  </div>`;
+
+  // render job card
+  if(job){
+    html+=`<div class="card">
+      <div class="ch">Render Job <span class="c">${job.id} · ${job.preset}</span></div>
+      <div class="stagewrap">
+        <div style="display:flex;align-items:center;gap:9px;margin-bottom:4px">
+          <span class="tag ${job.status==="done"?"good":"ac"}">${job.status}</span>
+          <div class="bar" style="flex:1"><i style="width:${job.progress}%"></i></div>
+          <span class="mono" style="color:var(--ac)">${Math.round(job.progress)}%</span>
+        </div>
+        <div class="stages">${STAGES.map((s,i)=>`<span class="stg ${i<job.stageIdx?'done':(i===job.stageIdx&&job.status!=='done'?'run':'')}">${s}</span>`).join("")}</div>
+      </div>
+      <div class="joblog">${job.log.map(l=>l).join("<br>")||"<span style='color:var(--tx-3)'>starting…</span>"}</div>
+      ${job.probe?`<div class="probe"># ffprobe report (persisted to render_jobs.probe_json)
+{ "codec":"${job.probe.codec}", "width":${job.probe.width}, "height":${job.probe.height}, "r_frame_rate":"${job.probe.fps}",
+  "duration":"${job.probe.duration}", "bit_rate":"${job.probe.bitrate}",
+  "audio":{ "codec":"${job.probe.audio}", "loudness":"${job.probe.loud}" } }</div>`:""}
+    </div>`;
+  } else {
+    html+=`<div class="card"><div class="ch">Render Engine <span class="c">FFmpeg command strategy</span></div>
+      <div class="ffcmd"><span class="cmt"># 1 · normalize + reframe each clip → 1080×1920</span>
+ffmpeg -i clips/S1-01_v1.mp4 -vf <span class="flag">"scale=1080:1920:force_original_aspect_ratio=increase,</span>
+  <span class="flag">crop=1080:1920,fps=24,setsar=1"</span> -an norm/seg_000.mp4
+<span class="cmt"># 2 · concat in order · 3 · burn captions + watermark · 4 · encode</span>
+ffmpeg -i concat.mp4 -i wm.png -i mix.wav -filter_complex
+  <span class="flag">"subtitles=export.srt,overlay=W-w-32:H-h-48,fade=t=out:st=17:d=2"</span>
+  -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart final.mp4</div>
+      <div class="note">Run <span class="kbd">/render-draft</span> in the chat to create a real render job and watch the lifecycle.</div></div>`;
+  }
+  c.innerHTML=html;
+  document.getElementById("projTag").textContent=DB.project.title+" · "+DB.project.episode;
+}
+
+// ---- right (QA + logs) ----
+function renderRight(){
+  const r=document.getElementById("right");
+  const q=qa();
+  const col=q.score>=90?"var(--good)":q.score>=50?"var(--ac)":"var(--warn)";
+  const circ=2*Math.PI*34, off=circ*(1-q.score/100);
+  r.innerHTML=`
+  <div class="qabig">
+    <div class="ring"><svg width="84" height="84" style="transform:rotate(-90deg)">
+      <circle cx="42" cy="42" r="34" fill="none" stroke="var(--bg-3)" stroke-width="8"/>
+      <circle cx="42" cy="42" r="34" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${off}"/>
+    </svg><div style="position:absolute;inset:0;display:grid;place-items:center"><b style="font-size:22px">${q.score}<small style="font-size:11px;color:var(--tx-2)">%</small></b></div></div>
+    <div><div style="font-weight:700;font-size:13.5px">${q.score>=90?"Ready to submit":q.score>=50?"In progress":"Needs work"}</div>
+    <div style="color:var(--tx-2);font-size:11.5px;margin-top:3px">${q.passed} of ${q.total} checks passing</div></div>
+  </div>
+  ${q.checks.map(c=>`<div class="qarow"><div class="qaic ${c.ok?'ok':'no'}">${c.ok?'✓':'✕'}</div><div style="flex:1"><div style="font-size:12px;font-weight:500">${c.l}</div><div style="color:var(--tx-3);font-size:10.5px">${c.d}</div></div></div>`).join("")}
+  <div class="colhead" style="border-top:1px solid var(--line)">Command Log</div>
+  ${DB.logs.slice(0,12).map(l=>`<div class="logline ${l.lvl}"><span class="lt">${l.ts}</span><span class="lv">${l.lvl.toUpperCase()}</span><span style="color:var(--tx-1)">${l.msg}</span></div>`).join("")}
+  <div style="height:10px"></div>`;
+}
+
+// ---- status bar ----
+function updateStatus(){
+  setStat("st-db","ok","SQLite");
+  setStat("st-ff", DB.ffmpeg?"ok":"warn", DB.ffmpeg?"FFmpeg":"FFmpeg (sim)");
+  const veo=DB.routes.veo.status; setStat("st-veo", veo==="available"?"ok":veo==="limited"?"warn":"off","Veo");
+  const q=qa(); document.getElementById("qaPct").textContent=q.score+"%";
+  document.getElementById("st-qa").querySelector(".dot").className="dot "+(q.score>=90?"ok":q.score>=50?"warn":"off");
+}
+function setStat(id,dot,label){const el=document.getElementById(id);el.querySelector(".dot").className="dot "+dot;el.childNodes[1].nodeValue=label;}
+
+// ---- boot ----
+function boot(){
+  // simulate db_seed + system_health
+  pushMsg("assist","**Native foundation booted.** SQLite initialized, **Last Fare** seed loaded, routes detected. FFmpeg isn't on PATH in the browser, so renders run in **simulate** mode — same lifecycle + logs + ffprobe report the native sidecar produces.\n\nTry `/render-draft` then `/run-qa`, and watch the QA score change.");
+  const chips=document.getElementById("chips");
+  CHIPS.forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c;b.onclick=()=>run(c);chips.appendChild(b);});
+  renderCenter();renderRight();updateStatus();
+}
+document.getElementById("sendBtn").onclick=()=>{const i=document.getElementById("cmdInput");run(i.value);i.value="";};
+document.getElementById("cmdInput").addEventListener("keydown",e=>{if(e.key==="Enter"){run(e.target.value);e.target.value="";}});
+boot();
+</script>
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="#0a0d16"/><rect x="30" y="34" width="40" height="32" rx="5" fill="none" stroke="#3dd6f5" stroke-width="3"/><path d="M45 44l14 6-14 6z" fill="#3dd6f5"/></svg>
+</template>
+</body>
+</html>

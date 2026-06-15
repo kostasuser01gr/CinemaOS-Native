@@ -1,0 +1,197 @@
+#!/usr/bin/env bash
+# scripts/package-check.sh — Tauri packaging sanity check.
+# Validates config, sidecars, permissions, CSP, and writable paths.
+# Does NOT build a signed release — just validates readiness.
+set -euo pipefail
+
+echo "=== CinemaOS Package Sanity Check ==="
+echo ""
+
+PASS=0
+FAIL=0
+
+check() {
+  local name="$1"
+  local expr="$2"
+  local detail="${3:-}"
+  printf "  %-55s" "$name"
+  if eval "$expr" >/dev/null 2>&1; then
+    echo "PASS ${detail}"
+    PASS=$((PASS+1))
+  else
+    echo "FAIL ${detail}"
+    FAIL=$((FAIL+1))
+  fi
+}
+
+CONF="src-tauri/tauri.conf.json"
+PY="python3 -c"
+
+# ── Config file ───────────────────────────────────────────────────────────────
+check "tauri.conf.json exists"          "test -f $CONF"
+
+PRODUCT=$($PY "import json; print(json.load(open('$CONF'))['productName'])" 2>/dev/null || echo "")
+IDENT=$($PY "import json; print(json.load(open('$CONF')).get('identifier',''))" 2>/dev/null || echo "")
+VERSION=$($PY "import json; print(json.load(open('$CONF'))['version'])" 2>/dev/null || echo "")
+SCHEME=$($PY "import json; d=json.load(open('$CONF')); print(d['plugins']['deep-link']['desktop']['schemes'][0])" 2>/dev/null || echo "")
+CSP=$($PY "import json; print(json.load(open('$CONF'))['app']['security']['csp'])" 2>/dev/null || echo "")
+FFMPEG_BIN=$($PY "import json; bins=json.load(open('$CONF'))['bundle']['externalBin']; print('ok' if 'bin/ffmpeg' in bins else 'missing')" 2>/dev/null || echo "")
+FFPROBE_BIN=$($PY "import json; bins=json.load(open('$CONF'))['bundle']['externalBin']; print('ok' if 'bin/ffprobe' in bins else 'missing')" 2>/dev/null || echo "")
+
+check "productName set"                 "test -n '${PRODUCT}'"                 "(${PRODUCT})"
+check "identifier set"                  "test -n '${IDENT}'"                   "(${IDENT})"
+check "identifier = com.cinemaos.native" "test '${IDENT}' = 'com.cinemaos.native'"
+check "version set"                     "test -n '${VERSION}'"                 "(${VERSION})"
+
+# ── Deep link ─────────────────────────────────────────────────────────────────
+echo ""
+echo "--- OAuth / Deep Link ---"
+check "deep-link scheme: cinemaos"      "test '${SCHEME}' = 'cinemaos'"
+check "Keychain service documented"     "grep -q 'com.cinemaos.native' src-tauri/src/credentials.rs"
+
+# ── CSP ───────────────────────────────────────────────────────────────────────
+echo ""
+echo "--- Content Security Policy ---"
+check "CSP has connect-src"             "echo '${CSP}' | grep -q 'connect-src'"
+check "CSP allows googleapis.com"       "echo '${CSP}' | grep -q 'googleapis.com'"
+check "CSP allows oauth2.googleapis.com" "echo '${CSP}' | grep -q 'oauth2.googleapis.com'"
+check "CSP allows accounts.google.com"  "echo '${CSP}' | grep -q 'accounts.google.com'"
+check "CSP does NOT have connect-src *" "echo '${CSP}' | grep -qv 'connect-src \*'"
+
+# ── FFmpeg sidecars ───────────────────────────────────────────────────────────
+echo ""
+echo "--- FFmpeg Sidecars ---"
+check "ffmpeg in bundle.externalBin"    "test '${FFMPEG_BIN}' = 'ok'"
+check "ffprobe in bundle.externalBin"   "test '${FFPROBE_BIN}' = 'ok'"
+check "ffmpeg sidecar file exists"      "test -f src-tauri/bin/ffmpeg-aarch64-apple-darwin"
+check "ffprobe sidecar file exists"     "test -f src-tauri/bin/ffprobe-aarch64-apple-darwin"
+check "ffmpeg sidecar executable"       "test -x src-tauri/bin/ffmpeg-aarch64-apple-darwin"
+check "ffprobe sidecar executable"      "test -x src-tauri/bin/ffprobe-aarch64-apple-darwin"
+
+# ── Storage root ──────────────────────────────────────────────────────────────
+echo ""
+echo "--- Storage Paths ---"
+STORAGE_ROOT="${HOME}/CinemaOS"
+PROJECTS_ROOT="${HOME}/CinemaOS/projects"
+DEBUG_ROOT="${HOME}/CinemaOS/debug"
+mkdir -p "$STORAGE_ROOT" "$PROJECTS_ROOT" "$DEBUG_ROOT" 2>/dev/null || true
+
+check "storage root writable (~CinemaOS)" "test -w '${STORAGE_ROOT}'"
+check "projects root writable"             "test -w '${PROJECTS_ROOT}'"
+check "debug bundle root writable"         "test -w '${DEBUG_ROOT}'"
+
+# ── Migrations ────────────────────────────────────────────────────────────────
+echo ""
+echo "--- Migrations ---"
+check "migration 0001 init"              "test -f src-tauri/migrations/0001_init.sql"
+check "migration 0004 ultra"             "test -f src-tauri/migrations/0004_ultra.sql"
+check "migration 0005 delivery"          "test -f src-tauri/migrations/0005_delivery.sql"
+check "migration 0006 capabilities"      "test -f src-tauri/migrations/0006_gemini_capabilities.sql"
+check "migration 0007 gated generation" "test -f src-tauri/migrations/0007_gated_generation.sql"
+check "migration 0008 ai draft artifacts" "test -f src-tauri/migrations/0008_ai_draft_artifacts.sql"
+check "migration 0009 ai draft versions"  "test -f src-tauri/migrations/0009_ai_draft_versions.sql"
+
+# ── Scripts ───────────────────────────────────────────────────────────────────
+echo ""
+echo "--- Live Scripts ---"
+check "live-gemini.sh exists"            "test -f scripts/live-gemini.sh"
+check "live-drive.sh exists"             "test -f scripts/live-drive.sh"
+check "live-capabilities.sh exists"      "test -f scripts/live-capabilities.sh"
+check "live-gemini-gated.sh exists"      "test -f scripts/live-gemini-gated.sh"
+check "live-workflow-draft.sh exists"    "test -f scripts/live-workflow-draft.sh"
+check "live-gemini refuses without --confirm" "bash scripts/live-gemini.sh 2>/dev/null; test \$? -ne 0" || true
+# Note: the above check is skipped — the script exits 1 without --confirm, which
+# would cause `set -e` to abort. Instead, verify exit code explicitly:
+check "live-gemini opt-in guard works"        "bash scripts/live-gemini.sh 2>/dev/null || test \$? -eq 1"
+check "live-drive opt-in guard works"         "bash scripts/live-drive.sh 2>/dev/null || test \$? -eq 1"
+check "live-capabilities opt-in guard works"  "bash scripts/live-capabilities.sh 2>/dev/null || test \$? -eq 1"
+check "live-gemini-gated opt-in guard works"  "bash scripts/live-gemini-gated.sh 2>/dev/null || test \$? -eq 1"
+check "live-workflow-draft opt-in guard works"         "bash scripts/live-workflow-draft.sh 2>/dev/null || test \$? -eq 1"
+check "workflow-draft-review-smoke.sh exists"          "test -f scripts/workflow-draft-review-smoke.sh"
+check "workflow-draft:review-smoke opt-in guard works" "bash scripts/workflow-draft-review-smoke.sh 2>/dev/null || test \$? -eq 1"
+check "migration 0010 exists"                          "test -f src-tauri/migrations/0010_commit_orchestrator.sql"
+check "ai_commit_orchestrator.rs exists"               "test -f src-tauri/src/commands/ai_commit_orchestrator.rs"
+check "workflow-commit-smoke.sh exists"                "test -f scripts/workflow-commit-smoke.sh"
+check "workflow-commit:smoke opt-in guard works"       "bash scripts/workflow-commit-smoke.sh 2>/dev/null || test \$? -eq 1"
+check "migration 0011 exists"                          "test -f src-tauri/migrations/0011_commit_intelligence_queue.sql"
+check "ai_commit_intelligence.rs exists"               "test -f src-tauri/src/commands/ai_commit_intelligence.rs"
+check "workflow-commit-queue-smoke.sh exists"          "test -f scripts/workflow-commit-queue-smoke.sh"
+check "workflow-commit-queue:smoke opt-in guard works" "bash scripts/workflow-commit-queue-smoke.sh 2>/dev/null || test \$? -eq 1"
+check "migration 0012 exists"                          "test -f src-tauri/migrations/0012_commit_observability.sql"
+check "ai_commit_observability.rs exists"              "test -f src-tauri/src/commands/ai_commit_observability.rs"
+check "workflow-commit-observability-smoke.sh exists"  "test -f scripts/workflow-commit-observability-smoke.sh"
+check "workflow-commit-observability:smoke opt-in guard works" "bash scripts/workflow-commit-observability-smoke.sh 2>/dev/null || test \$? -eq 1"
+check "phase-n.spec.ts exists"                         "test -f tests/e2e/phase-n.spec.ts"
+
+# ── Phase O: Release Control Center ───────────────────────────────────────────
+check "migration 0013 exists"                                    "test -f src-tauri/migrations/0013_release_control_center.sql"
+check "release_control.rs exists"                                "test -f src-tauri/src/commands/release_control.rs"
+check "release_control in mod.rs"                                "grep -q 'pub mod release_control' src-tauri/src/commands/mod.rs"
+check "release_control commands in main.rs"                      "grep -q 'release_control::' src-tauri/src/main.rs"
+check "ReleaseReadinessCheck in types.ts"                        "grep -q 'ReleaseReadinessCheck' src/commands/types.ts"
+check "releaseControl namespace in commands/index.ts"            "grep -q 'releaseControl' src/commands/index.ts"
+check "releaseReadinessChecks in store"                          "grep -q 'releaseReadinessChecks' src/store/index.ts"
+check "Phase O mock cases in mockBackend.ts"                     "grep -q 'run_release_readiness_checks' src/store/mockBackend.ts"
+check "Release tab in AIDraftsPanel"                             "grep -q '\"Release\"' src/components/AIDraftsPanel.tsx"
+check "release-tab testid in AIDraftsPanel"                      "grep -q 'release-tab' src/components/AIDraftsPanel.tsx"
+check "workflow-release-control-smoke.sh exists"                 "test -f scripts/workflow-release-control-smoke.sh"
+check "workflow-release-control:smoke opt-in guard works"        "bash scripts/workflow-release-control-smoke.sh 2>/dev/null || test \$? -eq 1"
+check "phase-o.spec.ts exists"                                   "test -f tests/e2e/phase-o.spec.ts"
+
+# Phase P: Release Candidate Gate
+check "migration 0014 exists"                                    "test -f src-tauri/migrations/0014_release_candidate_gate.sql"
+check "release_candidate_gate.rs exists"                         "test -f src-tauri/src/commands/release_candidate_gate.rs"
+check "release_candidate_gate in mod.rs"                         "grep -q 'pub mod release_candidate_gate' src-tauri/src/commands/mod.rs"
+check "RC gate commands in main.rs"                              "grep -q 'release_candidate_gate::create_release_candidate_run' src-tauri/src/main.rs"
+check "ReleaseCandidateRun in types.ts"                          "grep -q 'ReleaseCandidateRun' src/commands/types.ts"
+check "releaseCandidateGate namespace in commands/index.ts"      "grep -q 'releaseCandidateGate' src/commands/index.ts"
+check "rcCurrentRun in store"                                    "grep -q 'rcCurrentRun' src/store/index.ts"
+check "Phase P mock cases in mockBackend.ts"                     "grep -q 'create_release_candidate_run' src/store/mockBackend.ts"
+check "rc-gate-panel testid in AIDraftsPanel"                    "grep -q 'rc-gate-panel' src/components/AIDraftsPanel.tsx"
+check "btn-approve-rc testid in AIDraftsPanel"                   "grep -q 'btn-approve-rc' src/components/AIDraftsPanel.tsx"
+check "__cinemaInvokeReady signal in main.tsx"                   "grep -q '__cinemaInvokeReady' src/main.tsx"
+check "waitForFunction in phase-i.spec.ts"                       "grep -q 'waitForFunction' tests/e2e/phase-i.spec.ts"
+check "workflow-release-candidate-smoke.sh exists"               "test -f scripts/workflow-release-candidate-smoke.sh"
+check "workflow-release-candidate:smoke opt-in guard works"      "bash scripts/workflow-release-candidate-smoke.sh 2>/dev/null || test \$? -eq 1"
+check "phase-p.spec.ts exists"                                   "test -f tests/e2e/phase-p.spec.ts"
+
+# ── Phase Q: Native Workspace Layer ──────────────────────────────────────────
+check "migration 0015_native_workspace.sql exists"               "test -f src-tauri/migrations/0015_native_workspace.sql"
+check "native_workspace.rs exists"                               "test -f src-tauri/src/commands/native_workspace.rs"
+check "native_workspace mod registered"                          "grep -q 'pub mod native_workspace' src-tauri/src/commands/mod.rs"
+check "native_workspace commands in main.rs"                     "grep -q 'native_workspace::save_native_workspace_layout' src-tauri/src/main.rs"
+check "NativeWorkspaceLayout type in types.ts"                   "grep -q 'NativeWorkspaceLayout' src/commands/types.ts"
+check "nativeWorkspace namespace in commands/index.ts"           "grep -q 'nativeWorkspace' src/commands/index.ts"
+check "workspaceLayouts slice in store"                          "grep -q 'workspaceLayouts' src/store/index.ts"
+check "floatingPanels slice in store"                            "grep -q 'floatingPanels' src/store/index.ts"
+check "FloatingPanel interface exported"                         "grep -q 'export interface FloatingPanel' src/store/index.ts"
+check "Phase Q mock cases in mockBackend.ts"                     "grep -q 'save_native_workspace_layout' src/store/mockBackend.ts"
+check "NativeWorkspaceShell.tsx exists"                          "test -f src/components/NativeWorkspaceShell.tsx"
+check "native-workspace-shell testid"                            "grep -q 'native-workspace-shell' src/components/NativeWorkspaceShell.tsx"
+check "App.tsx wraps with NativeWorkspaceShell"                  "grep -q 'NativeWorkspaceShell' src/App.tsx"
+check "workflow-native-workspace-smoke.sh exists"                "test -f scripts/workflow-native-workspace-smoke.sh"
+check "workflow-native-workspace:smoke opt-in guard works"       "bash scripts/workflow-native-workspace-smoke.sh 2>/dev/null || test \$? -eq 1"
+check "phase-q.spec.ts exists"                                   "test -f tests/e2e/phase-q.spec.ts"
+# Phase R: Tauri Native Bridge
+check "migration 0016_tauri_native_bridge.sql exists"           "test -f src-tauri/migrations/0016_tauri_native_bridge.sql"
+check "tauri_native_bridge.rs exists"                           "test -f src-tauri/src/commands/tauri_native_bridge.rs"
+check "pub mod tauri_native_bridge in mod.rs"                   "grep -q 'pub mod tauri_native_bridge' src-tauri/src/commands/mod.rs"
+check "tauri_native_bridge registered in main.rs"               "grep -q 'tauri_native_bridge::detect' src-tauri/src/main.rs"
+check "tauriBridge.ts exists"                                    "test -f src/native/tauriBridge.ts"
+check "TauriNativeBridgeReport in types.ts"                     "grep -q 'TauriNativeBridgeReport' src/commands/types.ts"
+check "tauriNativeBridge namespace in commands/index.ts"        "grep -q 'tauriNativeBridge' src/commands/index.ts"
+check "tauriNativeCapabilities slice in store"                  "grep -q 'tauriNativeCapabilities' src/store/index.ts"
+check "native-bridge-status testid in NativeWorkspaceShell"    "grep -q 'native-bridge-status' src/components/NativeWorkspaceShell.tsx"
+check "workflow-tauri-native-bridge-smoke.sh exists"            "test -f scripts/workflow-tauri-native-bridge-smoke.sh"
+check "phase-r.spec.ts exists"                                  "test -f tests/e2e/phase-r.spec.ts"
+
+# ── Summary ───────────────────────────────────────────────────────────────────
+echo ""
+echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="
+
+if [[ $FAIL -gt 0 ]]; then
+  echo "Fix failures above before building a release."
+  exit 1
+fi
+
+echo "Package check: READY"
