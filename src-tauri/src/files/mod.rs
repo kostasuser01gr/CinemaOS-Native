@@ -4,6 +4,10 @@
 //   projects/<id>/
 //     project.json   references/   clips/   clips/norm/
 //     audio/{vo,music,sfx}   captions/   overlays/
+//
+// Several helpers (resolve, write_version_snapshot, dir_size) are reserved
+// for the export/backup and storage-budget features.
+#![allow(dead_code)]
 //     renders/{draft,final,master}   logs/   versions/
 
 use crate::error::AppResult;

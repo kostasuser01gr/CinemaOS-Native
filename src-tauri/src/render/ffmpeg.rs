@@ -1,6 +1,9 @@
 // render::ffmpeg — pure functions that turn a RenderPlan into concrete FFmpeg
 // argument vectors. No I/O here, so the builder is unit-testable and the UI can
 // preview the exact command (Render Engine "FFmpeg Command Strategy" panel).
+//
+// caption_force_style and audio_filtergraph are reserved for the render pipeline.
+#![allow(dead_code)]
 
 use super::{CaptionStyle, Preset, RenderPlan, VideoSeg};
 

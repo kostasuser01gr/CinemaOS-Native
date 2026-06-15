@@ -4,6 +4,7 @@
 //
 // PLANNED: native backend required — flow + endpoints are final; wire the
 // reqwest token exchange and resumable upload in Phase 5.
+#![allow(dead_code)]
 
 use crate::error::{AppError, AppResult};
 use serde::{Deserialize, Serialize};

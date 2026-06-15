@@ -735,7 +735,7 @@ pub async fn plan_ai_draft_commit(
     }
 
     let has_blockers = conflicts.iter().any(|c| c.severity == "blocker");
-    let has_warnings = conflicts.iter().any(|c| c.severity == "warning");
+    let _has_warnings = conflicts.iter().any(|c| c.severity == "warning");
 
     // Build operations (even with blockers, for display purposes)
     let raw_ops = if artifact_type != "qa_suggestions" && artifact_type != "unknown" {

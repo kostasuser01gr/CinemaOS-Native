@@ -8,6 +8,7 @@ use crate::state::AppState;
 use tauri::State;
 
 /// The 20 pipeline node kinds in pipeline order.
+#[allow(dead_code)] // used by workflow graph UI and future node-ordering logic
 const PIPELINE_NODES: &[&str] = &[
     "idea",
     "script",

@@ -1189,7 +1189,6 @@ pub async fn apply_ai_commit_merge_group(
         .format("%Y-%m-%dT%H:%M:%S%.3fZ")
         .to_string();
     let mut plans_applied: i64 = 0;
-    let mut failed_plan: Option<String> = None;
 
     for item in &items {
         match apply_plan_for_merge(db, &item.plan_id, &now).await {
@@ -1197,7 +1196,6 @@ pub async fn apply_ai_commit_merge_group(
                 plans_applied += 1;
             }
             Err(e) => {
-                failed_plan = Some(item.plan_id.clone());
                 sqlx::query("UPDATE ai_commit_merge_groups SET status='draft' WHERE id=?")
                     .bind(&group_id)
                     .execute(db)
@@ -1226,7 +1224,6 @@ pub async fn apply_ai_commit_merge_group(
         .execute(db).await.ok();
     }
 
-    let _ = failed_plan;
     Ok(AICommitMergeApplyResult {
         group_id,
         status: "applied".into(),

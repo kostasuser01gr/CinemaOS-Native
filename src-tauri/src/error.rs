@@ -16,6 +16,7 @@ pub enum AppError {
     Http(#[from] reqwest::Error),
 
     #[error("ffmpeg failed (code {code}): {stderr}")]
+    #[allow(dead_code)] // planned: returned by render pipeline when ffmpeg exits non-zero
     Ffmpeg { code: i32, stderr: String },
 
     /// A Google route exists but the account cannot use it right now.

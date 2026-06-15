@@ -851,7 +851,7 @@ async fn commit_scene_plan(
     db: &sqlx::SqlitePool,
     project_id: &str,
     content: &Value,
-    now: &str,
+    _now: &str,
 ) -> AppResult<i64> {
     let scenes = content
         .pointer("/scenes")
@@ -899,7 +899,7 @@ async fn commit_character_bible(
     db: &sqlx::SqlitePool,
     project_id: &str,
     content: &Value,
-    now: &str,
+    _now: &str,
 ) -> AppResult<i64> {
     let characters = content
         .pointer("/characters")

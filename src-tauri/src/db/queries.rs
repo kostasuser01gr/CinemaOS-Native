@@ -1,5 +1,8 @@
 // db::queries — typed helpers used by command handlers. Kept small and
 // composable; commands orchestrate these inside transactions.
+//
+// Several helpers are reserved for upcoming phases (audit, health, presets).
+#![allow(dead_code)]
 
 use super::models::*;
 use crate::error::AppResult;

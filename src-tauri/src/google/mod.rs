@@ -1,5 +1,8 @@
 // google — the only external network surface. All Gemini-compatible routes use
 // the single user-supplied API key; Google Drive uses separate built-in OAuth.
+//
+// Base URL constants are reserved infrastructure; Drive OAuth wiring is planned.
+#![allow(dead_code)]
 
 pub mod drive;
 pub mod gemini;

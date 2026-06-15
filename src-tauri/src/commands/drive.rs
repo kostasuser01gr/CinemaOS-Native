@@ -62,6 +62,7 @@ pub struct DriveVerifyResult {
 struct TokenResponse {
     access_token: String,
     refresh_token: Option<String>,
+    #[allow(dead_code)] // part of OAuth spec response; reserved for token refresh
     expires_in: Option<i64>,
     scope: Option<String>,
 }

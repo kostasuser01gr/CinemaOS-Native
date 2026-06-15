@@ -36,6 +36,7 @@ pub struct AppState {
     /// Cached availability of each Google route (gemini/image/veo/drive).
     pub routes: Arc<RwLock<RouteStatusMap>>,
     /// Render jobs currently executing, keyed by job id, for progress + cancel.
+    #[allow(dead_code)] // planned: progress tracking and cancel API
     pub renders: Arc<RwLock<HashMap<String, RenderJob>>>,
     /// Drive OAuth in-memory state. Tokens never leave this struct to disk/logs/frontend.
     pub drive_oauth: Arc<RwLock<DriveOAuthState>>,

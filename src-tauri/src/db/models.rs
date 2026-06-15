@@ -1,6 +1,10 @@
 // db::models — row structs shared across commands and serialized to the
 // frontend. These mirror migrations/0001_init.sql and the TS types in
 // src/lib/db/types.ts (keep the two in sync).
+//
+// Many structs are domain models reserved for future command handlers; the
+// allow below keeps the compiler quiet without hiding real issues.
+#![allow(dead_code)]
 
 use serde::{Deserialize, Serialize};
 
