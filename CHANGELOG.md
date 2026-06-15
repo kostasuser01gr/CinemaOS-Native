@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.37.0 — Project Library Design Parity (Phase AL)
+
+- Replaced `Placeholder("ProjectLibrary")` with real `ProjectLibraryStudio` component
+- Read-only dashboard of all project store slices: script, scenes, shots, characters, locations, prompts, queue, assets, review, timeline, captions, render
+- Section cards show label, category, StatusPill, ProgressBar (approved/total ratio), and inline previews (Thumb+RouteTag on the Shots card, SceneTag on the Scenes card)
+- Clicking a card opens an inspector panel with section-specific previews: shot thumbnails (Thumb+RouteTag+StatusPill), SceneTags, character/location names
+- KPI bar: Shots count, Approved shots, Scenes count, Characters count via `MiniKpi`
+- Text search across section label, description, and category
+- Three-option filter: All / Active / Ready
+- Empty state when no sections match search/filter
+- "New Project", "Duplicate", "Archive", "Export", "Sync", "Import", "Publish", "Generate Pack" buttons permanently `disabled`
+- Per-card "Open →" safe nav button calls `setActive(sectionKey)` — no generation, no commit, no gate bypass
+- Phase AB primitives: `MiniKpi`, `ProgressBar`, `RouteTag`, `SceneTag`, `StatusPill`, `Thumb`
+- Security: no paid generation, no auto-commit, no queue execution, no external editor, no gate bypass, no GitHub push
+
 ## 0.36.0 — Prompt Studio Design Parity (Phase AK)
 
 - Replaced `Placeholder("PromptStudio")` with real `PromptStudio` component

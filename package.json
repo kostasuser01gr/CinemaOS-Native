@@ -56,6 +56,7 @@
     "workflow-character-bible:smoke": "bash scripts/workflow-character-bible-smoke.sh",
     "workflow-location-bible:smoke": "bash scripts/workflow-location-bible-smoke.sh",
     "workflow-prompt-studio:smoke": "bash scripts/workflow-prompt-studio-smoke.sh",
+    "workflow-project-library:smoke": "bash scripts/workflow-project-library-smoke.sh",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"
   },

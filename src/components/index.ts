@@ -34,6 +34,7 @@ import { ScenePlannerStudio } from "./ScenePlannerStudio";
 import { CharacterBibleStudio } from "./CharacterBibleStudio";
 import { LocationBibleStudio } from "./LocationBibleStudio";
 import { PromptStudio } from "./PromptStudio";
+import { ProjectLibraryStudio } from "./ProjectLibraryStudio";
 
 // PLANNED ports — implement by lifting each prototype module into a .tsx file:
 //   Timeline, CaptionStudio,
@@ -51,7 +52,7 @@ const Placeholder = (name: string): ComponentType => {
 
 export const MODULES: Record<ModuleKey, ComponentType> = {
   command: CommandCenter,
-  library: Placeholder("ProjectLibrary"),
+  library: ProjectLibraryStudio,
   script: ScriptStudio,
   scenes: ScenePlannerStudio,
   shots: ShotListStudio,
