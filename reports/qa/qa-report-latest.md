@@ -1,6 +1,6 @@
 # CinemaOS Native — QA Report
 
-**Generated:** 2026-06-15 05:37:51 UTC
+**Generated:** 2026-06-15 12:17:01 UTC
 **Mode:** Fast
 **Native build:** No
 
@@ -28,4 +28,4 @@
 - pass DMG artifact present ( 11M)
 
 ---
-*Report saved to: reports/qa/qa-report-20260615-083741.json*
+*Report saved to: reports/qa/qa-report-20260615-151644.json*

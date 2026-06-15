@@ -240,6 +240,22 @@ check "notarization-check.sh checks APPLE_TEAM_ID"     "grep -q 'APPLE_TEAM_ID' 
 check "notarization-check.sh checks notarytool"        "grep -q 'notarytool' scripts/notarization-check.sh"
 check "notarization-check.sh uses env var refs not literals" "grep -q 'APPLE_TEAM_ID' scripts/notarization-check.sh"
 
+# ── Phase AA: Design Parity Ingestion ────────────────────────────────────────
+check "docs/design/ directory exists"                     "test -d docs/design"
+check "CinemaOS-Native-reference.html saved"              "test -f docs/design/CinemaOS-Native-reference.html"
+check "reference.html has cinemaos/styles.css link"       "grep -q 'cinemaos/styles.css' docs/design/CinemaOS-Native-reference.html"
+check "design audit markdown exists"                      "test -f docs/design/CinemaOS-Native-design-audit.md"
+check "audit covers visual layout"                        "grep -q 'Visual Layout' docs/design/CinemaOS-Native-design-audit.md"
+check "audit covers shell/navigation"                     "grep -q 'Shell' docs/design/CinemaOS-Native-design-audit.md"
+check "audit covers design tokens"                        "grep -q 'bg-0' docs/design/CinemaOS-Native-design-audit.md"
+check "audit covers placeholder modules"                  "grep -q 'Placeholder' docs/design/CinemaOS-Native-design-audit.md"
+check "audit has implementation plan"                     "grep -q 'Implementation Plan' docs/design/CinemaOS-Native-design-audit.md"
+check "audit has test plan"                               "grep -q 'Test Plan' docs/design/CinemaOS-Native-design-audit.md"
+check "audit documents conflicts"                         "grep -q 'Conflicts' docs/design/CinemaOS-Native-design-audit.md"
+check "audit covers timeline/editor flow"                 "grep -q 'Timeline' docs/design/CinemaOS-Native-design-audit.md"
+check "audit covers render/export flow"                   "grep -q 'Render' docs/design/CinemaOS-Native-design-audit.md"
+check "audit covers movie creation flow"                  "grep -q 'Creation Flow' docs/design/CinemaOS-Native-design-audit.md"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

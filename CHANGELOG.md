@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.26.0 — Design Parity Ingestion (Phase AA)
+
+- Ingested `CinemaOS Native.html` + `cinemaos/` design source (10 JSX modules, 3 CSS files, store.js, seed.js)
+- Saved reference to `docs/design/CinemaOS-Native-reference.html`
+- Produced `docs/design/CinemaOS-Native-design-audit.md`: 14-section audit covering visual layout, shell/navigation, all panels, typography, color tokens, component vocabulary, movie creation flow, timeline/editor flow, asset/render/export flow, what is implemented, what is missing (15 placeholder modules), architecture conflicts, exact 15-step implementation plan (Phase AA-1 through AA-15), and 40-test test plan (tests 399–438)
+- Updated `scripts/package-check.sh` (+14 Phase AA checks, 170 total)
+- `qa:all --confirm`: 12/12 passed
+
+**Key findings:**
+
+- 15 of 25 modules are Placeholder stubs (no UI)
+- CSS/tokens are fully aligned — same styles.css already in use
+- App shell grid matches design exactly
+- Main conflicts: data layer (localStorage → SQLite), API key storage (plaintext → OS Keychain), capability gates on expensive commands
+- Implementation path: port each prototype mod-*.jsx to .tsx, swapping Store → Zustand + actions.* → Tauri commands
+
 ## 0.25.0 — Apple Distribution Readiness (Phase Z)
 
 - Added `docs/APPLE-DISTRIBUTION.md`: complete guide for code signing, notarization (notarytool), stapling (stapler), and Gatekeeper clearance
