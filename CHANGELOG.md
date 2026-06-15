@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.33.0 — Scene Planner Design Parity (Phase AH)
+
+- Replaced `Placeholder("ScenePlanner")` with real `ScenePlannerStudio` component
+- Three-column card grid ported from `ModScenes` in `mod-develop.jsx`
+- Scene cards: beat colour tag, title, purpose, duration row, shots approved/total, ProgressBar, StatusPill, safe "Shots →" nav
+- Click a card to open an inspector panel showing beat, duration, status, purpose, and related shot list (Thumb + RouteTag + StatusPill per shot)
+- Click the same card again to collapse the inspector
+- KPI bar: Scenes, Total dur, Ready, Shots, Approved counts with `MiniKpi`
+- Text search across scene title, purpose, and beat
+- Status filter: All / Ready / Planning
+- "Rebuild plan" permanently `disabled` — calls `Actions.planScenes()` in prototype (paid/unsafe)
+- "Open Shot List" safely navigates via `setActive("shots")`
+- Per-card "Shots →" button also safely navigates via `setActive("shots")`
+- Phase AB primitives: `StatusPill`, `SceneTag`, `MiniKpi`, `ProgressBar`, `RouteTag`, `Thumb`
+- Security: no generation, no veo, no planScenes execution, no external editor, no auto-commit, no gate bypass
+
 ## 0.32.0 — Script Studio Design Parity (Phase AG)
 
 - Replaced `Placeholder("ScriptStudio")` with real `ScriptStudio` component

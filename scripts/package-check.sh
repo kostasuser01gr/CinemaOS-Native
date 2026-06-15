@@ -353,6 +353,22 @@ check "no file deletion in ScriptStudio"               "! grep -q 'deleteFile\|r
 check "phase-ag.spec.ts exists"                        "test -f tests/e2e/phase-ag.spec.ts"
 check "workflow-script-studio:smoke in package.json"   "grep -q 'workflow-script-studio:smoke' package.json"
 
+# ── Phase AH: Scene Planner ───────────────────────────────────────────────────
+check "ScenePlannerStudio.tsx exists"                  "test -f src/components/ScenePlannerStudio.tsx"
+check "scenes: ScenePlannerStudio in MODULES"          "grep -q 'scenes: ScenePlannerStudio' src/components/index.ts"
+check "ScenePlanner placeholder removed"               "! grep -q 'Placeholder.*ScenePlanner' src/components/index.ts"
+check "scene-planner-studio testid present"            "grep -q 'scene-planner-studio' src/components/ScenePlannerStudio.tsx"
+check "scene-planner-kpis testid present"              "grep -q 'scene-planner-kpis' src/components/ScenePlannerStudio.tsx"
+check "scene-planner-card testid present"              "grep -q 'scene-planner-card' src/components/ScenePlannerStudio.tsx"
+check "scene-planner-inspector testid present"         "grep -q 'scene-planner-inspector' src/components/ScenePlannerStudio.tsx"
+check "scene-planner-related-shot testid present"      "grep -q 'scene-planner-related-shot' src/components/ScenePlannerStudio.tsx"
+check "scene-planner-safe-action testid present"       "grep -q 'scene-planner-safe-action' src/components/ScenePlannerStudio.tsx"
+check "primitives used in ScenePlannerStudio"          "grep -q 'StatusPill\|SceneTag\|MiniKpi\|ProgressBar' src/components/ScenePlannerStudio.tsx"
+check "no generation in ScenePlannerStudio"            "! grep -q 'generateVideo\|image_gen\|runVeo\|queueVeo' src/components/ScenePlannerStudio.tsx"
+check "no planScenes call in ScenePlannerStudio"       "! grep -v '^\s*//' src/components/ScenePlannerStudio.tsx | grep -q 'planScenes\|plan_scenes'; test \$? -ne 0"
+check "phase-ah.spec.ts exists"                        "test -f tests/e2e/phase-ah.spec.ts"
+check "workflow-scene-planner:smoke in package.json"   "grep -q 'workflow-scene-planner:smoke' package.json"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="
