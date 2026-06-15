@@ -335,6 +335,24 @@ check "no file deletion in AssetManagerStudio"            "! grep -q 'deleteFile
 check "phase-af.spec.ts exists"                           "test -f tests/e2e/phase-af.spec.ts"
 check "workflow-asset-manager:smoke in package.json"      "grep -q 'workflow-asset-manager:smoke' package.json"
 
+# ── Phase AG: Script Studio ───────────────────────────────────────────────────
+check "ScriptStudio.tsx exists"                        "test -f src/components/ScriptStudio.tsx"
+check "script: ScriptStudio in MODULES"                "grep -q 'script: ScriptStudio' src/components/index.ts"
+check "ScriptStudio placeholder removed"               "! grep -q 'Placeholder.*ScriptStudio' src/components/index.ts"
+check "script-studio testid present"                   "grep -q 'script-studio' src/components/ScriptStudio.tsx"
+check "script-studio-kpis testid present"              "grep -q 'script-studio-kpis' src/components/ScriptStudio.tsx"
+check "script-studio-scene-card testid present"        "grep -q 'script-studio-scene-card' src/components/ScriptStudio.tsx"
+check "script-studio-scene-list testid present"        "grep -q 'script-studio-scene-list' src/components/ScriptStudio.tsx"
+check "script-studio-dialogue-preview testid present"  "grep -q 'script-studio-dialogue-preview' src/components/ScriptStudio.tsx"
+check "script-studio-action-preview testid present"    "grep -q 'script-studio-action-preview' src/components/ScriptStudio.tsx"
+check "script-studio-safe-action testid present"       "grep -q 'script-studio-safe-action' src/components/ScriptStudio.tsx"
+check "primitives used in ScriptStudio"                "grep -q 'StatusPill\|SceneTag\|MiniKpi\|ProgressBar' src/components/ScriptStudio.tsx"
+check "no generation in ScriptStudio"                  "! grep -q 'generateVideo\|image_gen\|runVeo\|queueVeo' src/components/ScriptStudio.tsx"
+check "no adaptScript in ScriptStudio"                 "! grep -v '^\s*//' src/components/ScriptStudio.tsx | grep -q 'adaptScript\|adapt_script\|rewriteScript'; test \$? -ne 0"
+check "no file deletion in ScriptStudio"               "! grep -q 'deleteFile\|removeAsset\|unlinkAsset\|deleteAsset' src/components/ScriptStudio.tsx"
+check "phase-ag.spec.ts exists"                        "test -f tests/e2e/phase-ag.spec.ts"
+check "workflow-script-studio:smoke in package.json"   "grep -q 'workflow-script-studio:smoke' package.json"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

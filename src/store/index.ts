@@ -255,6 +255,7 @@ interface AppStore {
   // lifecycle
   hydrate: (projectId: string) => Promise<void>;
   loadProject: (id: string) => Promise<void>;
+  loadScenes: () => Promise<void>;
   loadShots: () => Promise<void>;
   loadTimeline: () => Promise<void>;
   loadAssets: () => Promise<void>;
@@ -430,7 +431,7 @@ export const useStore = create<AppStore>((set, get) => ({
     await get().checkHealth();
     await get().loadProject(projectId);
     await Promise.all([
-      get().loadShots(), get().loadTimeline(), get().loadAssets(),
+      get().loadScenes(), get().loadShots(), get().loadTimeline(), get().loadAssets(),
       get().loadCaptions(), get().loadRenderJobs(), get().refreshRoutes(),
       get().loadQA(), get().refreshGemini(),
       get().loadAgentRuns(), get().loadWorkflow(),
@@ -439,6 +440,7 @@ export const useStore = create<AppStore>((set, get) => ({
     set({ logs });
   },
   async loadProject(id) { set({ project: await api.system.loadProject(id) }); },
+  async loadScenes() { const p = get().project; if (p) set({ scenes: (await api.system.loadScenes(p.id)) as Scene[] }); },
   async loadShots() { const p = get().project; if (p) set({ shots: await api.system.loadShots(p.id) }); },
   async loadTimeline() { const p = get().project; if (p) { const t = await api.system.loadTimeline(p.id); set({ timeline: (t.items as TimelineItem[]) }); } },
   async loadAssets() { const p = get().project; if (p) set({ assets: (await api.system.loadAssets(p.id)) as Asset[] }); },

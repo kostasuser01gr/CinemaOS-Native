@@ -29,11 +29,12 @@ import { ShotListStudio } from "./ShotListStudio";
 import { GenerationQueueStudio } from "./GenerationQueueStudio";
 import { ClipReviewBoard } from "./ClipReviewBoard";
 import { AssetManagerStudio } from "./AssetManagerStudio";
+import { ScriptStudio } from "./ScriptStudio";
 
 // PLANNED ports — implement by lifting each prototype module into a .tsx file:
-//   ClipReview, AssetManager, Timeline, CaptionStudio,
+//   Timeline, CaptionStudio,
 //   AudioStudio, VisualLook, RenderEngine, QAEngine, GoogleIntegration,
-//   ScriptStudio, ScenePlanner, CharacterBible, LocationBible, PromptStudio,
+//   ScenePlanner, CharacterBible, LocationBible, PromptStudio,
 //   ProjectLibrary, ProcessNote, SubmissionPack
 const Placeholder = (name: string): ComponentType => {
   const label = name.replace(/([A-Z])/g, " $1").trim();
@@ -47,7 +48,7 @@ const Placeholder = (name: string): ComponentType => {
 export const MODULES: Record<ModuleKey, ComponentType> = {
   command: CommandCenter,
   library: Placeholder("ProjectLibrary"),
-  script: Placeholder("ScriptStudio"),
+  script: ScriptStudio,
   scenes: Placeholder("ScenePlanner"),
   shots: ShotListStudio,
   characters: Placeholder("CharacterBible"),

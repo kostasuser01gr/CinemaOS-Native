@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.32.0 — Script Studio Design Parity (Phase AG)
+
+- Replaced `Placeholder("ScriptStudio")` with real `ScriptStudio` component
+- Two-column layout: scene cards with dialogue on the left, story beats + source script stub on the right
+- Scene cards: beat tag (colour-coded), title, purpose (action preview), dialogue lines, clips progress bar, status pill
+- KPI bar: Scenes, Total dur, Target range, Ready count, Planning count with `MiniKpi`
+- Text search across scene title, purpose, and beat type
+- Status filter: All / Ready / Planning
+- Version selector (v1/v2/v3) — UI-only local state
+- "Re-adapt" button permanently `disabled` — calls `Actions.adaptScript()` in prototype (paid Gemini)
+- "Import" source script permanently `disabled` — no safe file-picker action exists
+- "Open Shot List" safely navigates via `setActive("shots")` — only non-disabled action
+- Phase AB primitives: `StatusPill`, `SceneTag`, `MiniKpi`, `ProgressBar`
+- Story beats sidebar shows all scenes with beat colour tags
+- Security: no Gemini call, no adaptScript, no rewriteScript, no external editor, no deletion, no gate bypass
+
 ## 0.31.0 — Asset Manager Design Parity (Phase AF)
 
 - Replaced `Placeholder("AssetManager")` with real `AssetManagerStudio` component

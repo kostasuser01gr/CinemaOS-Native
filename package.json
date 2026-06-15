@@ -51,6 +51,7 @@
     "workflow-generation-queue:smoke": "bash scripts/workflow-generation-queue-smoke.sh",
     "workflow-clip-review:smoke": "bash scripts/workflow-clip-review-smoke.sh",
     "workflow-asset-manager:smoke": "bash scripts/workflow-asset-manager-smoke.sh",
+    "workflow-script-studio:smoke": "bash scripts/workflow-script-studio-smoke.sh",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"
   },
