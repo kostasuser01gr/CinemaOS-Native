@@ -304,6 +304,22 @@ check "no generation in GenerationQueueStudio"            "! grep -q 'generateVi
 check "phase-ad.spec.ts exists"                           "test -f tests/e2e/phase-ad.spec.ts"
 check "workflow-generation-queue:smoke in package.json"   "grep -q 'workflow-generation-queue:smoke' package.json"
 
+# ── Phase AE: Clip Review Board ──────────────────────────────────────────────
+check "ClipReviewBoard.tsx exists"                        "test -f src/components/ClipReviewBoard.tsx"
+check "review: ClipReviewBoard in MODULES"                "grep -q 'review: ClipReviewBoard' src/components/index.ts"
+check "ClipReview placeholder removed"                    "! grep -q 'Placeholder.*ClipReview' src/components/index.ts"
+check "clip-review-board testid present"                  "grep -q 'clip-review-board' src/components/ClipReviewBoard.tsx"
+check "clip-review-kpis testid present"                   "grep -q 'clip-review-kpis' src/components/ClipReviewBoard.tsx"
+check "clip-review-shot-group testid present"             "grep -q 'clip-review-shot-group' src/components/ClipReviewBoard.tsx"
+check "clip-review-clip-card testid present"              "grep -q 'clip-review-clip-card' src/components/ClipReviewBoard.tsx"
+check "clip-review-reject-toggle testid present"          "grep -q 'clip-review-reject-toggle' src/components/ClipReviewBoard.tsx"
+check "clip-review-reject-reason testid present"          "grep -q 'clip-review-reject-reason' src/components/ClipReviewBoard.tsx"
+check "clip-review-safe-action testid present"            "grep -q 'clip-review-safe-action' src/components/ClipReviewBoard.tsx"
+check "primitives used in ClipReviewBoard"                "grep -q 'StatusPill\|RouteTag\|Stars\|Thumb\|SceneTag\|MiniKpi' src/components/ClipReviewBoard.tsx"
+check "no generation in ClipReviewBoard"                  "! grep -q 'generateVideo\|image_gen\|runVeo\|queueVeo' src/components/ClipReviewBoard.tsx"
+check "phase-ae.spec.ts exists"                           "test -f tests/e2e/phase-ae.spec.ts"
+check "workflow-clip-review:smoke in package.json"        "grep -q 'workflow-clip-review:smoke' package.json"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

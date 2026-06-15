@@ -27,6 +27,7 @@ import { GeminiProductionPanelModule } from "./GeminiProductionPanel";
 import { AIDraftsPanelModule } from "./AIDraftsPanel";
 import { ShotListStudio } from "./ShotListStudio";
 import { GenerationQueueStudio } from "./GenerationQueueStudio";
+import { ClipReviewBoard } from "./ClipReviewBoard";
 
 // PLANNED ports — implement by lifting each prototype module into a .tsx file:
 //   ClipReview, AssetManager, Timeline, CaptionStudio,
@@ -54,7 +55,7 @@ export const MODULES: Record<ModuleKey, ComponentType> = {
   integration: Placeholder("GoogleIntegration"),
   queue: GenerationQueueStudio,
   assets: Placeholder("AssetManager"),
-  review: Placeholder("ClipReview"),
+  review: ClipReviewBoard,
   timeline: TimelineModule,
   captions: CaptionModule,
   audio: Placeholder("AudioStudio"),

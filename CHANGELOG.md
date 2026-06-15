@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.30.0 — Clip Review Board Design Parity (Phase AE)
+
+- Replaced `Placeholder("ClipReview")` with real `ClipReviewBoard` component
+- Clips derived from `assets` filtered to `type === "video"` with `shot_id` set
+- Shot groups expandable/collapsible with `aria-expanded` toggle buttons
+- Clip cards: thumbnail, StatusPill, version/resolution metadata, source/seed info
+- Rating (Stars) and reject (local UI state only — no persisted action wired)
+- Reject panel with 4 pre-set reasons: Continuity break, Warped face/hands, Off-prompt, Lighting mismatch
+- Approve/Assigned and "Open timeline" are safe navigation actions only
+- "Regenerate variant" always `disabled` — capability gate required
+- Phase AB primitives: `StatusPill`, `RouteTag`, `Stars`, `Thumb`, `SceneTag`, `MiniKpi`
+- Filter bar: text search (code/action), status filter (all/generated/approved/rejected)
+- KPI row: shots with clips / awaiting review / approved / credits
+- Empty state when no assets match current filter
+- Security: no generation calls, no Veo/image invocation, no auto-commit, no gate bypass
+
 ## 0.29.0 — Generation Queue Design Parity (Phase AD)
 
 - Replaced `Placeholder("GenerationQueue")` with real `GenerationQueueStudio` component
