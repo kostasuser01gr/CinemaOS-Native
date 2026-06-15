@@ -369,6 +369,24 @@ check "no planScenes call in ScenePlannerStudio"       "! grep -v '^\s*//' src/c
 check "phase-ah.spec.ts exists"                        "test -f tests/e2e/phase-ah.spec.ts"
 check "workflow-scene-planner:smoke in package.json"   "grep -q 'workflow-scene-planner:smoke' package.json"
 
+# ── Phase AI: Character Bible ─────────────────────────────────────────────────
+check "CharacterBibleStudio.tsx exists"                "test -f src/components/CharacterBibleStudio.tsx"
+check "characters: CharacterBibleStudio in MODULES"    "grep -q 'characters: CharacterBibleStudio' src/components/index.ts"
+check "CharacterBible placeholder removed"             "! grep -q 'Placeholder.*CharacterBible' src/components/index.ts"
+check "character-bible-studio testid present"          "grep -q 'character-bible-studio' src/components/CharacterBibleStudio.tsx"
+check "character-bible-kpis testid present"            "grep -q 'character-bible-kpis' src/components/CharacterBibleStudio.tsx"
+check "character-bible-card testid present"            "grep -q 'character-bible-card' src/components/CharacterBibleStudio.tsx"
+check "character-bible-inspector testid present"       "grep -q 'character-bible-inspector' src/components/CharacterBibleStudio.tsx"
+check "character-bible-related-shot testid present"    "grep -q 'character-bible-related-shot' src/components/CharacterBibleStudio.tsx"
+check "character-bible-safe-action testid present"     "grep -q 'character-bible-safe-action' src/components/CharacterBibleStudio.tsx"
+check "primitives used in CharacterBibleStudio"        "grep -q 'StatusPill\|MiniKpi\|RouteTag\|Thumb' src/components/CharacterBibleStudio.tsx"
+check "no generation in CharacterBibleStudio"          "! grep -q 'generateVideo\|image_gen\|runVeo\|queueVeo' src/components/CharacterBibleStudio.tsx"
+check "no generateCharacterBible call"                 "! grep -q 'generateCharacterBible\|generate_character_bible' src/components/CharacterBibleStudio.tsx"
+check "loadCharacters wired in store"                  "grep -q 'loadCharacters.*Promise' src/store/index.ts"
+check "load_characters in mockBackend"                 "grep -q 'load_characters' src/store/mockBackend.ts"
+check "phase-ai.spec.ts exists"                        "test -f tests/e2e/phase-ai.spec.ts"
+check "workflow-character-bible:smoke in package.json" "grep -q 'workflow-character-bible:smoke' package.json"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

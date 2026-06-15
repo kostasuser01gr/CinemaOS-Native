@@ -53,6 +53,7 @@
     "workflow-asset-manager:smoke": "bash scripts/workflow-asset-manager-smoke.sh",
     "workflow-script-studio:smoke": "bash scripts/workflow-script-studio-smoke.sh",
     "workflow-scene-planner:smoke": "bash scripts/workflow-scene-planner-smoke.sh",
+    "workflow-character-bible:smoke": "bash scripts/workflow-character-bible-smoke.sh",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"
   },

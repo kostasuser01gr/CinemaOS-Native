@@ -61,19 +61,28 @@ export function seedDb(): MockDb {
   });
 
   const shots: Shot[] = [
-    S("shot_1", "sc1", "S1-01", 0, 0, 4, "veo", "approved", "clip_S1-01_A", "Wide: lone car under a single lamp, rain sheeting", null, 5),
-    S("shot_2", "sc1", "S1-02", 1, 4, 4, "veo", "approved", "clip_S1-02_A", "Mara waits; phone app glows '1 ride left'", null, 4),
-    S("shot_3", "sc1", "S1-03", 2, 8, 3, "veo", "generated", null, "Her eyes open; she taps Accept", "Mara: One more."),
-    S("shot_4", "sc2", "S2-01", 3, 11, 4, "veo", "approved", "clip_S2-01_A", "A tall figure crosses the lot, duffel in hand", null, 4),
-    S("shot_5", "sc2", "S2-02", 4, 15, 4, "veo", "generated", null, "Dorne slides into the back seat", "Dorne: Pier 9. The old loading row."),
-    S("shot_6", "sc2", "S2-03", 5, 19, 4, "veo", "queued", null, "Mara glances in the mirror, types the address", "Mara: That's... past the depot."),
-    S("shot_7", "sc3", "S3-01", 6, 23, 4, "veo", "approved", "clip_S3-01_A", "Driving; streetlights rake both faces", "Dorne: You work late often?", 5),
-    S("shot_8", "sc3", "S3-02", 7, 27, 3, "image", "approved", "clip_S3-02_A", "Dorne watches the city, gloved hands on the duffel", null, 5),
-    S("shot_9", "sc3", "S3-03", 8, 30, 4, "veo", "planned", null, "Mara studies him in the mirror; jaw tightens", "Mara: Only when the app won't stop."),
-    S("shot_10", "sc4", "S4-01", 9, 34, 4, "veo", "planned", null, "GPS suggests a turn; Dorne corrects toward the docks", "Dorne (o.s.): Left, past the fence."),
-    S("shot_11", "sc5", "S5-01", 10, 38, 4, "veo", "planned", null, "Car stops; Dorne does not move", "Dorne: Wait here. Five minutes."),
-    S("shot_12", "sc7", "S7-03", 11, 42, 2, "image", "planned", null, "Cut to black — title card: LAST FARE", null),
+    S("shot_1",  "sc1", "S1-01", 0,  0,  4, "veo",   "approved",  "clip_S1-01_A", "Wide: lone car under a single lamp, rain sheeting", null, 5),
+    S("shot_2",  "sc1", "S1-02", 1,  4,  4, "veo",   "approved",  "clip_S1-02_A", "Mara waits; phone app glows '1 ride left'", null, 4),
+    S("shot_3",  "sc1", "S1-03", 2,  8,  3, "veo",   "generated", null,            "Her eyes open; she taps Accept", "Mara: One more."),
+    S("shot_4",  "sc2", "S2-01", 3,  11, 4, "veo",   "approved",  "clip_S2-01_A", "A tall figure crosses the lot, duffel in hand", null, 4),
+    S("shot_5",  "sc2", "S2-02", 4,  15, 4, "veo",   "generated", null,            "Dorne slides into the back seat", "Dorne: Pier 9. The old loading row."),
+    S("shot_6",  "sc2", "S2-03", 5,  19, 4, "veo",   "queued",    null,            "Mara glances in the mirror, types the address", "Mara: That's... past the depot."),
+    S("shot_7",  "sc3", "S3-01", 6,  23, 4, "veo",   "approved",  "clip_S3-01_A", "Driving; streetlights rake both faces", "Dorne: You work late often?", 5),
+    S("shot_8",  "sc3", "S3-02", 7,  27, 3, "image", "approved",  "clip_S3-02_A", "Dorne watches the city, gloved hands on the duffel", null, 5),
+    S("shot_9",  "sc3", "S3-03", 8,  30, 4, "veo",   "planned",   null,            "Mara studies him in the mirror; jaw tightens", "Mara: Only when the app won't stop."),
+    S("shot_10", "sc4", "S4-01", 9,  34, 4, "veo",   "planned",   null,            "GPS suggests a turn; Dorne corrects toward the docks", "Dorne (o.s.): Left, past the fence."),
+    S("shot_11", "sc5", "S5-01", 10, 38, 4, "veo",   "planned",   null,            "Car stops; Dorne does not move", "Dorne: Wait here. Five minutes."),
+    S("shot_12", "sc7", "S7-03", 11, 42, 2, "image", "planned",   null,            "Cut to black — title card: LAST FARE", null),
   ];
+
+  // Assign character names to shots so the Character Bible inspector shows linked shots.
+  const charMap: Record<string, string> = {
+    shot_2: '["Mara"]', shot_3: '["Mara"]', shot_6: '["Mara"]',
+    shot_9: '["Mara"]', shot_7: '["Mara","Dorne"]',
+    shot_4: '["Dorne"]', shot_5: '["Dorne"]',
+    shot_8: '["Dorne"]', shot_10: '["Dorne"]', shot_11: '["Dorne"]',
+  };
+  shots.forEach((sh) => { if (charMap[sh.id]) sh.characters = charMap[sh.id]; });
 
   const A = (id: string, shot: string | null, file: string, dur: number, rel: string, source: string): Asset => ({
     id, project_id: project.id, shot_id: shot, filename: file, type: "video", source,

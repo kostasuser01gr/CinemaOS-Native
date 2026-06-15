@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.34.0 — Character Bible Design Parity (Phase AI)
+
+- Replaced `Placeholder("CharacterBible")` with real `CharacterBibleStudio` component
+- Three-column bible-card grid ported from `ModCharacters` in `mod-develop.jsx`
+- Character cards: role colour tag, name, arc, wardrobe row, linked shots count, StatusPill, safe "Shots →" nav
+- Click a card to open an inspector panel showing role, approved status, arc, physical traits, wardrobe, rules, and linked shot list (Thumb + RouteTag + StatusPill per shot)
+- Click the same card again to collapse the inspector; close button also available
+- KPI bar: Characters, Approved, Shots counts with `MiniKpi`
+- Text search across character name, role, and arc
+- Role filter: All / Protagonist / Antagonist / Supporting
+- "Generate Bible" permanently `disabled` — calls paid Gemini AI generation in prototype
+- "Open Shot List" safely navigates via `setActive("shots")`
+- Per-card "Shots →" button also safely navigates via `setActive("shots")`
+- Shot-to-character linking via `characters` JSON string field on Shot (parses `["Mara"]`, `["Dorne"]`, etc.)
+- Mock seed updated to populate `characters` on 10 of 12 shots so inspector shows real linked shots
+- `loadCharacters` wired into store hydrate; `load_characters` command added to commands + mockBackend
+- Phase AB primitives: `StatusPill`, `MiniKpi`, `RouteTag`, `Thumb`
+- Security: no character generation, no paid AI call, no queue execution, no external editor, no auto-commit, no gate bypass
+
 ## 0.33.0 — Scene Planner Design Parity (Phase AH)
 
 - Replaced `Placeholder("ScenePlanner")` with real `ScenePlannerStudio` component
