@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.35.0 — Location Bible Design Parity (Phase AJ)
+
+- Replaced `Placeholder("LocationBible")` with real `LocationBibleStudio` component
+- Three-column location card grid ported from `ModLocations` in `mod-develop.jsx`
+- Each card: thumbnail block with grain overlay + location name, lighting/weather/props/ambience property rows, continuity rules section, image prompt panel
+- Click a card to open an inspector showing all fields + linked scenes (SceneTag) + linked shots (Thumb + RouteTag + StatusPill per shot)
+- Click same card again or close button to collapse inspector
+- KPI bar: Locations, Shots, Scenes counts with `MiniKpi`
+- Text search across location name, lighting, and ambience
+- Weather filter: All / Rainy / N/A
+- "Generate Locations" permanently `disabled` — calls paid AI generation in prototype
+- "Open Shot List" + per-card "Shots →" safely navigate via `setActive("shots")`
+- Shot-to-location linking via `Shot.location` ID field
+- Scene-to-location linking derived from linked shots' `scene_id` values
+- Mock seed updated: each shot now has a location ID (`loc_lot`, `loc_car`, `loc_warehouse`); locations have `rules` and `img_prompt` populated
+- `loadLocations` wired into store hydrate; `load_locations` command added to commands + mockBackend
+- Phase AB primitives: `MiniKpi`, `RouteTag`, `Thumb`, `SceneTag`, `StatusPill`
+- Security: no location generation, no paid AI call, no queue execution, no external editor, no auto-commit, no gate bypass
+
 ## 0.34.0 — Character Bible Design Parity (Phase AI)
 
 - Replaced `Placeholder("CharacterBible")` with real `CharacterBibleStudio` component

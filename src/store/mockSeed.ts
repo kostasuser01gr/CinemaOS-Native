@@ -147,10 +147,18 @@ export function seedDb(): MockDb {
   ];
 
   const locations: Location[] = [
-    { id: "loc_lot",       project_id: project.id, name: "Rideshare Lot",       lighting: "Single lamp, rain-slick asphalt",       weather: "Rainy night", props: "Car, phone app glowing",         ambience: "City hum"       },
-    { id: "loc_car",       project_id: project.id, name: "Car Interior",        lighting: "Dashboard glow, passing streetlights",  weather: "N/A",         props: "Duffel bag, rear-view mirror",   ambience: "Rain on roof"   },
-    { id: "loc_warehouse", project_id: project.id, name: "Warehouse District",  lighting: "Sparse dock lights",                    weather: "Rainy",       props: "Loading row, chain-link fence",  ambience: "Distant foghorn"},
+    { id: "loc_lot",       project_id: project.id, name: "Rideshare Lot",       lighting: "Single lamp, rain-slick asphalt",       weather: "Rainy night", props: "Car, phone app glowing",         ambience: "City hum",        rules: "Rain always present; lamp flickers once per scene", img_prompt: "Empty rideshare lot, single sodium lamp, wet asphalt reflecting light, cinematic night" },
+    { id: "loc_car",       project_id: project.id, name: "Car Interior",        lighting: "Dashboard glow, passing streetlights",  weather: "N/A",         props: "Duffel bag, rear-view mirror",   ambience: "Rain on roof",    rules: "Rear-view mirror always visible; dashboard glow consistent",                               img_prompt: "Rideshare car interior, dashboard glow, rain-streaked windows, cinematic 4:5" },
+    { id: "loc_warehouse", project_id: project.id, name: "Warehouse District",  lighting: "Sparse dock lights",                    weather: "Rainy",       props: "Loading row, chain-link fence",  ambience: "Distant foghorn", rules: "No people visible except principals; foghorn once per act",                                img_prompt: "Dark warehouse district, sparse sodium dock lights, chain-link fence, rain, film noir" },
   ];
+
+  // Assign location IDs to shots so the Location Bible inspector shows linked shots.
+  const locMap: Record<string, string> = {
+    shot_1: "loc_lot", shot_2: "loc_lot", shot_3: "loc_lot", shot_4: "loc_lot",
+    shot_5: "loc_car", shot_6: "loc_car", shot_7: "loc_car", shot_8: "loc_car", shot_9: "loc_car",
+    shot_10: "loc_warehouse", shot_11: "loc_warehouse", shot_12: "loc_warehouse",
+  };
+  shots.forEach((sh) => { if (locMap[sh.id]) sh.location = locMap[sh.id]; });
 
   return { project, scenes, shots, assets, captions, tracks, timeline_items, routes, render_jobs: [], qa: null, logs, delivery_link: null, agentRuns: [], characters, locations, healReports: [], assetHealthRows: [], healthChecks: [], qaAutofixReports: [], securityAudits: [], costAuditLogs: [], deliveryPacks: [], driveOAuthMeta: null };
 }

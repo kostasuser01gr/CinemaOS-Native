@@ -32,6 +32,7 @@ import { AssetManagerStudio } from "./AssetManagerStudio";
 import { ScriptStudio } from "./ScriptStudio";
 import { ScenePlannerStudio } from "./ScenePlannerStudio";
 import { CharacterBibleStudio } from "./CharacterBibleStudio";
+import { LocationBibleStudio } from "./LocationBibleStudio";
 
 // PLANNED ports — implement by lifting each prototype module into a .tsx file:
 //   Timeline, CaptionStudio,
@@ -54,7 +55,7 @@ export const MODULES: Record<ModuleKey, ComponentType> = {
   scenes: ScenePlannerStudio,
   shots: ShotListStudio,
   characters: CharacterBibleStudio,
-  locations: Placeholder("LocationBible"),
+  locations: LocationBibleStudio,
   prompts: Placeholder("PromptStudio"),
   integration: Placeholder("GoogleIntegration"),
   queue: GenerationQueueStudio,

@@ -387,6 +387,26 @@ check "load_characters in mockBackend"                 "grep -q 'load_characters
 check "phase-ai.spec.ts exists"                        "test -f tests/e2e/phase-ai.spec.ts"
 check "workflow-character-bible:smoke in package.json" "grep -q 'workflow-character-bible:smoke' package.json"
 
+# ── Phase AJ: Location Bible ──────────────────────────────────────────────────
+check "LocationBibleStudio.tsx exists"                 "test -f src/components/LocationBibleStudio.tsx"
+check "locations: LocationBibleStudio in MODULES"      "grep -q 'locations: LocationBibleStudio' src/components/index.ts"
+check "LocationBible placeholder removed"              "! grep -q 'Placeholder.*LocationBible' src/components/index.ts"
+check "location-bible-studio testid present"           "grep -q 'location-bible-studio' src/components/LocationBibleStudio.tsx"
+check "location-bible-kpis testid present"             "grep -q 'location-bible-kpis' src/components/LocationBibleStudio.tsx"
+check "location-bible-card testid present"             "grep -q 'location-bible-card' src/components/LocationBibleStudio.tsx"
+check "location-bible-thumb testid present"            "grep -q 'location-bible-thumb' src/components/LocationBibleStudio.tsx"
+check "location-bible-inspector testid present"        "grep -q 'location-bible-inspector' src/components/LocationBibleStudio.tsx"
+check "location-bible-linked-shot testid present"      "grep -q 'location-bible-linked-shot' src/components/LocationBibleStudio.tsx"
+check "location-bible-scene-tag testid present"        "grep -q 'location-bible-scene-tag' src/components/LocationBibleStudio.tsx"
+check "location-bible-safe-action testid present"      "grep -q 'location-bible-safe-action' src/components/LocationBibleStudio.tsx"
+check "primitives used in LocationBibleStudio"         "grep -q 'MiniKpi\|RouteTag\|SceneTag\|Thumb' src/components/LocationBibleStudio.tsx"
+check "no generation in LocationBibleStudio"           "! grep -q 'generateVideo\|image_gen\|runVeo\|queueVeo' src/components/LocationBibleStudio.tsx"
+check "no generateLocations call"                      "! grep -q 'generateLocations\|generate_locations\|createLocationBible' src/components/LocationBibleStudio.tsx"
+check "loadLocations wired in store"                   "grep -q 'loadLocations.*Promise' src/store/index.ts"
+check "load_locations in mockBackend"                  "grep -q 'load_locations' src/store/mockBackend.ts"
+check "phase-aj.spec.ts exists"                        "test -f tests/e2e/phase-aj.spec.ts"
+check "workflow-location-bible:smoke in package.json"  "grep -q 'workflow-location-bible:smoke' package.json"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

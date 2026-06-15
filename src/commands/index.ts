@@ -62,6 +62,7 @@ export const system = {
   loadQa: (project_id: string) => call<QaReport>("load_qa", { projectId: project_id }),
   loadLogs: (project_id: string) => call<unknown[]>("load_logs", { projectId: project_id }),
   loadCharacters: (project_id: string) => call<unknown[]>("load_characters", { projectId: project_id }),
+  loadLocations: (project_id: string) => call<unknown[]>("load_locations", { projectId: project_id }),
   loadRoutes: () => call<unknown[]>("load_routes"),
   loadCredits: (project_id: string) => call<CreditSummary>("load_credits", { projectId: project_id }),
 };

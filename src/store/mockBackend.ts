@@ -170,6 +170,7 @@ export async function mockInvoke<T>(cmd: string, args?: Record<string, unknown>)
     case "db_seed": return r(false);
     case "load_project": return r(args?.id ? { ...db.project, id: args.id as string } : db.project);
     case "load_characters": return r(db.characters);
+    case "load_locations": return r(db.locations);
     case "load_scenes": return r(db.scenes);
     case "load_shots": return r(db.shots);
     case "load_assets": return r(db.assets);
