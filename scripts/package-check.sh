@@ -622,6 +622,19 @@ check "index.ts: all 29 lazy (no static module import)"  "! grep -q '^import { C
 check "App.tsx: Suspense import"                         "grep -q 'Suspense' src/App.tsx"
 check "App.tsx: ModuleFallback testid"                   "grep -q 'module-fallback' src/App.tsx"
 
+# ── Phase AX: Release Candidate Lock ─────────────────────────────────────────
+check "phase-ax.spec.ts exists"                          "test -f tests/e2e/phase-ax.spec.ts"
+check "workflow-release-candidate-smoke.sh exists"       "test -f scripts/workflow-release-candidate-smoke.sh"
+check "workflow-release-candidate:smoke in package.json" "grep -q 'workflow-release-candidate:smoke' package.json"
+check "docs/RELEASE_CANDIDATE.md exists"                 "test -f docs/RELEASE_CANDIDATE.md"
+check "RELEASE_CANDIDATE.md: DO NOT PUSH note"           "grep -qi 'do not push' docs/RELEASE_CANDIDATE.md"
+check "CHANGELOG.md has 0.49.0 entry"                    "grep -q '0.49.0' CHANGELOG.md"
+check "no generateVideo in components"                   "! grep -rq 'generateVideo' src/components/"
+check "no runVeo in components"                          "! grep -rq 'runVeo' src/components/"
+check "no autoCommit in components"                      "! grep -rq 'autoCommit' src/components/"
+check "no AIzaSy hardcoded"                              "! grep -rq 'AIzaSy' src/components/"
+check "no qa-report JSON tracked in git"                 "! git ls-files reports/qa/ | grep -q 'qa-report-.*\.json'"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

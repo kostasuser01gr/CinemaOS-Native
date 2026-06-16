@@ -9,3 +9,5 @@ src-tauri/target/
 *.secret
 .gemini-key
 release/
+reports/qa/qa-report-*.json
+reports/qa/qa-report-latest.md

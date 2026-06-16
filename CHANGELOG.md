@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.49.0 — Release Candidate Lock (Phase AX)
+
+- Added `docs/RELEASE_CANDIDATE.md` — local RC documentation: HEAD/tag, validation command
+  matrix, expected test counts, all smoke scripts, security invariants table, known acceptable
+  skips (2 palette browser-mode skips), local release checklist, rollback checkpoint strategy,
+  "Do not push to GitHub" and "No paid/generation/upload/publish automation" notices.
+- Replaced Phase P RC smoke script with Phase AX `workflow-release-candidate-smoke.sh` —
+  50-check script covering: release docs, Phase AX deliverables, module registry integrity
+  (lazyComp, no Placeholder, 29 lazy entries, Suspense boundary), 21 forbidden-pattern security
+  checks (generateVideo/runVeo/queueVeo/image_gen/autoCommit/autoUpload/autoPublish/autoSync/
+  git push/gh pr create/AIzaSy/sk-/client_secret/access_token/refresh_token/openExternal/
+  shell.open/spawnEditor/bypassGate/forceCapability/skipGate), transient report hygiene, prior
+  phase guards (AV/AW smokes, CommandCenter testid, Phase AU confBarColor, window→globalThis),
+  typecheck, and package:check.
+- Added `tests/e2e/phase-ax.spec.ts` (tests 831–850): app shell + nav group visibility,
+  Command Center pipeline/ring via lazy load, all 7 studio modules reachable, Node Graph +
+  Agent Ecosystem + Capability Center + Render + QA + Caption + Timeline via lazy load,
+  no-placeholder sweep across 5 production modules, unsafe-button disabled sweep across 3
+  modules (Upload to Drive, Generate Video, Run Veo, Auto-commit, Push to GitHub, Generate
+  Voice, Generate Music), full 20-module group navigation sweep, no-console-error sweep,
+  29-nav regression guard.
+- `package-check.sh` extended with 12 Phase AX assertions (505 total checks).
+- Security: no paid generation, no auto-commit, no GitHub push, no gate bypass.
+- All 850 E2E tests defined; 848 pass, 2 skip (palette — browser-mode, unchanged).
+
 ## 0.48.0 — Lazy Module Registry (Phase AW)
 
 - **React.lazy() code splitting**: Converted all 29 module imports in `src/components/index.ts`
