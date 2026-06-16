@@ -6,6 +6,7 @@ async function loadSubmission(page: import("@playwright/test").Page) {
   await page.goto("/");
   await page.waitForFunction(() => (globalThis as Record<string, unknown>).__cinemaInvokeReady === true);
   await page.getByTestId("nav-submission").click();
+  await expect(page.getByTestId("submission-pack-studio")).toBeVisible({ timeout: 5000 });
 }
 
 // 699 — page hydrates on submission navigate

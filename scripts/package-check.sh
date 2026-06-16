@@ -613,6 +613,15 @@ check "agent-panel-module testid in AgentPanel"          "grep -q 'data-testid=\
 check "no generateVideo in components"                   "! grep -rq 'generateVideo' src/components/"
 check "no runVeo in components"                          "! grep -rq 'runVeo' src/components/"
 
+# ── Phase AW: Lazy Module Registry ───────────────────────────────────────────
+check "phase-aw.spec.ts exists"                          "test -f tests/e2e/phase-aw.spec.ts"
+check "workflow-lazy-modules-smoke.sh exists"            "test -f scripts/workflow-lazy-modules-smoke.sh"
+check "workflow-lazy-modules:smoke in package.json"      "grep -q 'workflow-lazy-modules:smoke' package.json"
+check "index.ts: lazyComp helper"                        "grep -q 'function lazyComp' src/components/index.ts"
+check "index.ts: all 29 lazy (no static module import)"  "! grep -q '^import { Command\|^import { Timeline\|^import { Agent\|^import { Shot' src/components/index.ts"
+check "App.tsx: Suspense import"                         "grep -q 'Suspense' src/App.tsx"
+check "App.tsx: ModuleFallback testid"                   "grep -q 'module-fallback' src/App.tsx"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

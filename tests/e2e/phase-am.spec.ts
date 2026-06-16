@@ -6,6 +6,7 @@ async function loadIntegration(page: import("@playwright/test").Page) {
   await page.goto("/");
   await page.waitForFunction(() => (globalThis as Record<string, unknown>).__cinemaInvokeReady === true);
   await page.getByTestId("nav-integration").click();
+  await expect(page.getByTestId("google-integration-studio")).toBeVisible({ timeout: 5000 });
 }
 
 // 619 — page hydrates on integration navigate

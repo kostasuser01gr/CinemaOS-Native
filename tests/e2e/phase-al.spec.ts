@@ -6,6 +6,7 @@ async function loadLibrary(page: import("@playwright/test").Page) {
   await page.goto("/");
   await page.waitForFunction(() => (globalThis as Record<string, unknown>).__cinemaInvokeReady === true);
   await page.getByTestId("nav-library").click();
+  await expect(page.getByTestId("project-library-studio")).toBeVisible({ timeout: 5000 });
 }
 
 // 599 — page hydrates on library navigate

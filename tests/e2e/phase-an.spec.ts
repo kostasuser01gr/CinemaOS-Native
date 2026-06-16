@@ -6,6 +6,7 @@ async function loadAudio(page: import("@playwright/test").Page) {
   await page.goto("/");
   await page.waitForFunction(() => (globalThis as Record<string, unknown>).__cinemaInvokeReady === true);
   await page.getByTestId("nav-audio").click();
+  await expect(page.getByTestId("audio-studio")).toBeVisible({ timeout: 5000 });
 }
 
 // 639 — page hydrates on audio navigate

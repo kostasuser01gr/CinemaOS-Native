@@ -67,6 +67,7 @@
     "workflow-core-modules:smoke": "bash scripts/workflow-core-modules-smoke.sh",
     "workflow-sonar-sweep:smoke": "bash scripts/workflow-sonar-sweep-smoke.sh",
     "workflow-final-completion:smoke": "bash scripts/workflow-final-completion-smoke.sh",
+    "workflow-lazy-modules:smoke": "bash scripts/workflow-lazy-modules-smoke.sh",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"
   },

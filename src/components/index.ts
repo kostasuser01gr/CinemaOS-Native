@@ -1,48 +1,110 @@
-// components/index.ts — the module registry. Each of the 21 modules from the
-// prototype ports to a component here 1:1 (same UI, now reading the typed store
-// and calling action functions instead of the vanilla store).
-//
-// Port status:
-//   ✓ scaffolded here   → App shell, CommandCenter (reference port below)
-//   ◻ port from prototype → the remaining modules. Their markup is identical to
-//     ../../CinemaOS Native.html (cinemaos/mod-*.jsx); only the data source
-//     changes (useStore() hook + actions.* + @commands bindings).
-//
-// This file is the single map the App router uses.
+// components/index.ts — the module registry. Each of the 29 modules is loaded
+// lazily via React.lazy() so only the active module's chunk is fetched on first
+// visit. All 29 modules were eagerly imported before Phase AW; lazy splitting
+// reduces initial parse cost and speeds up first meaningful paint in Tauri.
 
-import { createElement } from "react";
+import { lazy, createElement } from "react";
 import type { ModuleKey } from "@store/index";
 import type { ComponentType } from "react";
 
-import { CommandCenter } from "./CommandCenter";
-import { CaptionModule, QaModule, RenderModule, TimelineModule } from "./CoreModules";
-import { NodeGraphModule } from "./NodeGraph";
-import { AgentPanelModule } from "./AgentPanel";
-import { SelfHealPanelModule } from "./SelfHealPanel";
-import { AuditPanelModule } from "./AuditPanel";
-import { DeliveryPanelModule } from "./DeliveryPanel";
-import { NativeReadinessPanelModule } from "./NativeReadinessPanel";
-import { CapabilityCenterModule } from "./CapabilityCenter";
-import { GeminiProductionPanelModule } from "./GeminiProductionPanel";
-import { AIDraftsPanelModule } from "./AIDraftsPanel";
-import { ShotListStudio } from "./ShotListStudio";
-import { GenerationQueueStudio } from "./GenerationQueueStudio";
-import { ClipReviewBoard } from "./ClipReviewBoard";
-import { AssetManagerStudio } from "./AssetManagerStudio";
-import { ScriptStudio } from "./ScriptStudio";
-import { ScenePlannerStudio } from "./ScenePlannerStudio";
-import { CharacterBibleStudio } from "./CharacterBibleStudio";
-import { LocationBibleStudio } from "./LocationBibleStudio";
-import { PromptStudio } from "./PromptStudio";
-import { ProjectLibraryStudio } from "./ProjectLibraryStudio";
-import { GoogleIntegrationStudio } from "./GoogleIntegrationStudio";
-import { AudioStudio } from "./AudioStudio";
-import { VisualLookStudio } from "./VisualLookStudio";
-import { ProcessNoteStudio } from "./ProcessNoteStudio";
-import { SubmissionPackStudio } from "./SubmissionPackStudio";
+// lazyComp wraps React.lazy + named-export reshape into ComponentType so the
+// MODULES record keeps its typed signature without per-entry casts.
+function lazyComp<T extends ComponentType>(
+  factory: () => Promise<{ default: T }>
+): ComponentType {
+  return lazy(factory) as unknown as ComponentType;
+}
 
-// All prototype modules have been ported — Placeholder is retained for future additions.
-const Placeholder = (name: string): ComponentType => {
+const CommandCenter = lazyComp(() =>
+  import("./CommandCenter").then((m) => ({ default: m.CommandCenter }))
+);
+const TimelineModule = lazyComp(() =>
+  import("./CoreModules").then((m) => ({ default: m.TimelineModule }))
+);
+const RenderModule = lazyComp(() =>
+  import("./CoreModules").then((m) => ({ default: m.RenderModule }))
+);
+const CaptionModule = lazyComp(() =>
+  import("./CoreModules").then((m) => ({ default: m.CaptionModule }))
+);
+const QaModule = lazyComp(() =>
+  import("./CoreModules").then((m) => ({ default: m.QaModule }))
+);
+const NodeGraphModule = lazyComp(() =>
+  import("./NodeGraph").then((m) => ({ default: m.NodeGraphModule }))
+);
+const AgentPanelModule = lazyComp(() =>
+  import("./AgentPanel").then((m) => ({ default: m.AgentPanelModule }))
+);
+const SelfHealPanelModule = lazyComp(() =>
+  import("./SelfHealPanel").then((m) => ({ default: m.SelfHealPanelModule }))
+);
+const AuditPanelModule = lazyComp(() =>
+  import("./AuditPanel").then((m) => ({ default: m.AuditPanelModule }))
+);
+const DeliveryPanelModule = lazyComp(() =>
+  import("./DeliveryPanel").then((m) => ({ default: m.DeliveryPanelModule }))
+);
+const NativeReadinessPanelModule = lazyComp(() =>
+  import("./NativeReadinessPanel").then((m) => ({ default: m.NativeReadinessPanelModule }))
+);
+const CapabilityCenterModule = lazyComp(() =>
+  import("./CapabilityCenter").then((m) => ({ default: m.CapabilityCenterModule }))
+);
+const GeminiProductionPanelModule = lazyComp(() =>
+  import("./GeminiProductionPanel").then((m) => ({ default: m.GeminiProductionPanelModule }))
+);
+const AIDraftsPanelModule = lazyComp(() =>
+  import("./AIDraftsPanel").then((m) => ({ default: m.AIDraftsPanelModule }))
+);
+const ShotListStudio = lazyComp(() =>
+  import("./ShotListStudio").then((m) => ({ default: m.ShotListStudio }))
+);
+const GenerationQueueStudio = lazyComp(() =>
+  import("./GenerationQueueStudio").then((m) => ({ default: m.GenerationQueueStudio }))
+);
+const ClipReviewBoard = lazyComp(() =>
+  import("./ClipReviewBoard").then((m) => ({ default: m.ClipReviewBoard }))
+);
+const AssetManagerStudio = lazyComp(() =>
+  import("./AssetManagerStudio").then((m) => ({ default: m.AssetManagerStudio }))
+);
+const ScriptStudio = lazyComp(() =>
+  import("./ScriptStudio").then((m) => ({ default: m.ScriptStudio }))
+);
+const ScenePlannerStudio = lazyComp(() =>
+  import("./ScenePlannerStudio").then((m) => ({ default: m.ScenePlannerStudio }))
+);
+const CharacterBibleStudio = lazyComp(() =>
+  import("./CharacterBibleStudio").then((m) => ({ default: m.CharacterBibleStudio }))
+);
+const LocationBibleStudio = lazyComp(() =>
+  import("./LocationBibleStudio").then((m) => ({ default: m.LocationBibleStudio }))
+);
+const PromptStudio = lazyComp(() =>
+  import("./PromptStudio").then((m) => ({ default: m.PromptStudio }))
+);
+const ProjectLibraryStudio = lazyComp(() =>
+  import("./ProjectLibraryStudio").then((m) => ({ default: m.ProjectLibraryStudio }))
+);
+const GoogleIntegrationStudio = lazyComp(() =>
+  import("./GoogleIntegrationStudio").then((m) => ({ default: m.GoogleIntegrationStudio }))
+);
+const AudioStudio = lazyComp(() =>
+  import("./AudioStudio").then((m) => ({ default: m.AudioStudio }))
+);
+const VisualLookStudio = lazyComp(() =>
+  import("./VisualLookStudio").then((m) => ({ default: m.VisualLookStudio }))
+);
+const ProcessNoteStudio = lazyComp(() =>
+  import("./ProcessNoteStudio").then((m) => ({ default: m.ProcessNoteStudio }))
+);
+const SubmissionPackStudio = lazyComp(() =>
+  import("./SubmissionPackStudio").then((m) => ({ default: m.SubmissionPackStudio }))
+);
+
+// Retained for future modules; not wired into MODULES.
+export const Placeholder = (name: string): ComponentType => {
   const label = name.replace(/([A-Z])/g, " $1").trim();
   return function P() {
     return createElement("div", { style: { padding: "20px 24px" } },

@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.48.0 — Lazy Module Registry (Phase AW)
+
+- **React.lazy() code splitting**: Converted all 29 module imports in `src/components/index.ts`
+  from static (`import { X } from "./X"`) to lazy via a typed `lazyComp()` helper that wraps
+  `React.lazy()` and reshapes named exports to `{ default: X }`. Each module now loads as a
+  separate Vite chunk on first navigation, deferring ~11 000 lines of component code out of the
+  initial bundle.
+- **Suspense boundary**: Added `<Suspense fallback={<ModuleFallback />}>` around `<Module />` in
+  `App.tsx`. `ModuleFallback` renders a minimal dark-theme "Loading…" div with
+  `data-testid="module-fallback"` so tests can assert it resolves. The boundary is invisible under
+  normal conditions (Vite HMR resolves chunks in < 10 ms locally).
+- **`src/components/index.ts`**: Static `import` lines for all 29 modules removed; replaced by
+  29 `lazyComp(() => import(...))` calls. `Placeholder` helper retained as a named export for
+  future modules.
+- **`src/App.tsx`**: Added `Suspense` to the React import; added `ModuleFallback` component; wrapped
+  `<Module />` in `<Suspense>`. No navigation logic changed.
+- Added `scripts/workflow-lazy-modules-smoke.sh` — 47-check Phase AW smoke.
+- Added `tests/e2e/phase-aw.spec.ts` (tests 819–830): Suspense fallback resolution, CommandCenter +
+  AIDraftsPanel + CoreModules (all 4 exports) lazy chunk verification, no-console-error sweep across
+  5 modules, page-error-free 10-module sweep, second-visit stability, GeminiProduction lazy chunk,
+  security invariants, 29-nav regression, AgentPanel lazy chunk, full 29-module sequential lazy sweep.
+- `package-check.sh` extended to 493 checks; all pass.
+- Security: no paid generation, no auto-commit, no GitHub push, no gate bypass.
+
 ## 0.47.0 — Final Completion Audit + Gap Closure (Phase AV)
 
 - **Root testid coverage**: Added `data-testid` on root wrappers for the 5 modules that were

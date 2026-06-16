@@ -6,6 +6,7 @@ async function loadVisual(page: import("@playwright/test").Page) {
   await page.goto("/");
   await page.waitForFunction(() => (globalThis as Record<string, unknown>).__cinemaInvokeReady === true);
   await page.getByTestId("nav-visual").click();
+  await expect(page.getByTestId("visual-look-studio")).toBeVisible({ timeout: 5000 });
 }
 
 // 659 — page hydrates on visual navigate

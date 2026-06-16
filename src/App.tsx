@@ -1,7 +1,7 @@
 // App.tsx — application shell: sidebar nav, topbar status, command palette,
 // chat dock, and the module router. Mirrors the prototype shell, now typed.
 
-import { useEffect } from "react";
+import { useEffect, Suspense } from "react";
 import { useStore, type ModuleKey, type Mode } from "@store/index";
 import { MODULES } from "@components/index";
 import { CommandChat } from "@components/CommandChat";
@@ -89,10 +89,25 @@ export default function App() {
           </div>
         </div>
       </aside>
-      <main className="main"><Module /></main>
+      <main className="main">
+        <Suspense fallback={<ModuleFallback />}>
+          <Module />
+        </Suspense>
+      </main>
       {chatOpen && <ChatDock />}
     </div>
     </NativeWorkspaceShell>
+  );
+}
+
+function ModuleFallback() {
+  return (
+    <div
+      data-testid="module-fallback"
+      style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#3b4466", fontSize: 13, letterSpacing: "0.04em" }}
+    >
+      Loading…
+    </div>
   );
 }
 

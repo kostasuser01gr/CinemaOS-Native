@@ -6,6 +6,7 @@ async function loadProcess(page: import("@playwright/test").Page) {
   await page.goto("/");
   await page.waitForFunction(() => (globalThis as Record<string, unknown>).__cinemaInvokeReady === true);
   await page.getByTestId("nav-process").click();
+  await expect(page.getByTestId("process-note-studio")).toBeVisible({ timeout: 5000 });
 }
 
 // 679 — page hydrates on process navigate
