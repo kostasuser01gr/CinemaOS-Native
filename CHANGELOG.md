@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.47.0 — Final Completion Audit + Gap Closure (Phase AV)
+
+- **Root testid coverage**: Added `data-testid` on root wrappers for the 5 modules that were
+  missing them — `TimelineModule` (`timeline-module`), `RenderModule` (`render-module`),
+  `CaptionModule` (`caption-module`) in `CoreModules.tsx`; `NodeGraphModule` (`node-graph-module`)
+  in `NodeGraph.tsx`; `AgentPanelModule` (`agent-panel-module`) in `AgentPanel.tsx`.
+  All 29 module registry entries now have a stable, unique root testid.
+- **Completion audit**: Confirmed no `Placeholder()` calls, no "coming soon" / "stub" / "not
+  implemented" text in any registered production module.
+- **Safety audit**: Confirmed all unsafe buttons (Upload to Drive, Publish, Generate Voice/Music/SFX,
+  Auto Mix, OAuth flows) remain permanently `disabled` across `GoogleIntegrationStudio`,
+  `AudioStudio`, `SubmissionPackStudio`, `ProcessNoteStudio`.
+- **Security audit**: Zero violations of forbidden patterns (generateVideo, runVeo, queueVeo,
+  generateImage, autoCommit, git push, AIzaSy, client_secret) across all 27 component files.
+- Added `scripts/workflow-final-completion-smoke.sh` — 56-check Phase AV smoke (all pass).
+- Added `tests/e2e/phase-av.spec.ts` (tests 799–818): full module registry navigation, no-placeholder
+  sweep, CommandCenter pipeline/ring, unsafe-button disabled sweep across 3 modules, NodeGraph +
+  AgentPanel new root testid verification, Capability Center, render presets, QA compliance,
+  caption presets/preview, timeline module testid + 8 items, main sweep no-error, unsafe string
+  guard, sequential 20-module smoke navigation.
+- `package-check.sh` extended to 486 checks; all pass.
+- Security: no paid generation, no auto-commit, no GitHub push, no gate bypass.
+
 ## 0.46.0 — SonarLint Compliance Sweep (Phase AU)
 
 - **S7764 (globalThis)**: Replaced all `window.setTimeout` calls in `CommandChat.tsx` and

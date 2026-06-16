@@ -299,7 +299,7 @@ export function TimelineModule() {
   const selected = timeline.find((item) => item.id === selectedId) ?? null;
 
   return (
-    <div className="modwrap">
+    <div className="modwrap" data-testid="timeline-module">
       <header className="modhead">
         <div>
           <h1>Timeline Editor</h1>
@@ -386,7 +386,7 @@ export function RenderModule() {
   }, [latest, loadRenderJobs]);
 
   return (
-    <div className="modwrap">
+    <div className="modwrap" data-testid="render-module">
       <header className="modhead">
         <div><h1>Render Engine</h1><div className="sub">Local FFmpeg pipeline · persisted jobs and logs</div></div>
         <div className="spacer" />
@@ -508,7 +508,7 @@ export function CaptionModule() {
   const sampleText = captions[0]?.text ?? "Sample caption text";
 
   return (
-    <div className="modwrap">
+    <div className="modwrap" data-testid="caption-module">
       <header className="modhead">
         <div>
           <h1>Caption Studio</h1>

@@ -230,7 +230,7 @@ export function AgentPanelModule() {
   const latest = latestPerAgent(agentRuns);
 
   return (
-    <div style={{
+    <div data-testid="agent-panel-module" style={{
       display: "flex", flexDirection: "column", height: "100%",
       background: "#0f1420", color: "#e8ecf4",
       fontFamily: "system-ui, sans-serif",

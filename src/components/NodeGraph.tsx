@@ -203,7 +203,7 @@ export function NodeGraphModule() {
   const byKind = new Map(workflowNodes.map((n) => [n.kind, n]));
 
   return (
-    <div style={{
+    <div data-testid="node-graph-module" style={{
       display: "flex", flexDirection: "column", height: "100%",
       background: "#0f1420", color: "#e8ecf4",
       fontFamily: "system-ui, sans-serif",

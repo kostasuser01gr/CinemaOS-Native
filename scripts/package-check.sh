@@ -601,6 +601,18 @@ check "NativeWorkspaceShell: palette c.label key"        "grep -q 'key={c.label}
 check "AuditPanel: no bare key={i}"                      "! grep -q 'key={i}' src/components/AuditPanel.tsx"
 check "GeminiProductionPanel: no bare key={i}"           "! grep -q 'key={i}' src/components/GeminiProductionPanel.tsx"
 
+# ── Phase AV: Final Completion Audit ─────────────────────────────────────────
+check "phase-av.spec.ts exists"                          "test -f tests/e2e/phase-av.spec.ts"
+check "workflow-final-completion-smoke.sh exists"        "test -f scripts/workflow-final-completion-smoke.sh"
+check "workflow-final-completion:smoke in package.json"  "grep -q 'workflow-final-completion:smoke' package.json"
+check "timeline-module testid in CoreModules"            "grep -q 'data-testid=\"timeline-module\"' src/components/CoreModules.tsx"
+check "render-module testid in CoreModules"              "grep -q 'data-testid=\"render-module\"' src/components/CoreModules.tsx"
+check "caption-module testid in CoreModules"             "grep -q 'data-testid=\"caption-module\"' src/components/CoreModules.tsx"
+check "node-graph-module testid in NodeGraph"            "grep -q 'data-testid=\"node-graph-module\"' src/components/NodeGraph.tsx"
+check "agent-panel-module testid in AgentPanel"          "grep -q 'data-testid=\"agent-panel-module\"' src/components/AgentPanel.tsx"
+check "no generateVideo in components"                   "! grep -rq 'generateVideo' src/components/"
+check "no runVeo in components"                          "! grep -rq 'runVeo' src/components/"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="
