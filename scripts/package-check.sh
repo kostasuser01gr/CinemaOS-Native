@@ -551,6 +551,23 @@ check "phase-ar.spec.ts exists"                         "test -f tests/e2e/phase
 check "workflow-registry-completion:smoke in package.json" "grep -q 'workflow-registry-completion:smoke' package.json"
 check "registry smoke script exists"                     "test -f scripts/workflow-registry-completion-smoke.sh"
 
+# ── Phase AS: Cross-Module Interaction Integrity ───────────────────────────────
+check "phase-as.spec.ts exists"                          "test -f tests/e2e/phase-as.spec.ts"
+check "cross-module-integrity-smoke.sh exists"           "test -f scripts/workflow-cross-module-integrity-smoke.sh"
+check "workflow-cross-module-integrity:smoke in pkg.json" "grep -q 'workflow-cross-module-integrity:smoke' package.json"
+check "all safe-action testids in AudioStudio"           "grep -q 'audio-studio-safe-action' src/components/AudioStudio.tsx"
+check "all safe-action testids in VisualLookStudio"      "grep -q 'visual-look-safe-action' src/components/VisualLookStudio.tsx"
+check "all safe-action testids in ProcessNoteStudio"     "grep -q 'process-note-safe-action' src/components/ProcessNoteStudio.tsx"
+check "all safe-action testids in SubmissionPackStudio"  "grep -q 'submission-pack-safe-action' src/components/SubmissionPackStudio.tsx"
+check "no generateVideo across all components"           "! grep -rq 'generateVideo' src/components/"
+check "no runVeo across all components"                  "! grep -rq 'runVeo' src/components/"
+check "no uploadToDrive call in components"              "! grep -rq 'uploadToDrive(' src/components/"
+check "no autoCommit in components"                      "! grep -rq 'autoCommit' src/components/"
+check "no access_token in components (Phase AS)"         "! grep -rq 'access_token' src/components/"
+check "no AIzaSy in components"                          "! grep -rq 'AIzaSy' src/components/"
+check "audio onOpen handler"                             "grep -q 'onOpen' src/components/AudioStudio.tsx"
+check "visual onOpen handler"                            "grep -q 'onOpen' src/components/VisualLookStudio.tsx"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

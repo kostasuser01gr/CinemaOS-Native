@@ -63,6 +63,7 @@
     "workflow-process-note:smoke": "bash scripts/workflow-process-note-smoke.sh",
     "workflow-submission-pack:smoke": "bash scripts/workflow-submission-pack-smoke.sh",
     "workflow-registry-completion:smoke": "bash scripts/workflow-registry-completion-smoke.sh",
+    "workflow-cross-module-integrity:smoke": "bash scripts/workflow-cross-module-integrity-smoke.sh",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"
   },

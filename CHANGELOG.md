@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.44.0 — Cross-Module Interaction Integrity + Safe Navigation Hardening (Phase AS)
+
+- Added `scripts/workflow-cross-module-integrity-smoke.sh` — 56-check cross-module integrity smoke:
+  root testids (14), safe-action testids (10), safe `onOpen` handler presence (6),
+  forbidden generation/action patterns absent (13+4), secret/token patterns absent (5),
+  Phase AS deliverables present (3), typecheck
+- Added full cross-module interaction E2E (`tests/e2e/phase-as.spec.ts`, tests 739–758):
+  - 10 safe-action navigation tests (739–748): each module's safe-action navigates away
+  - Search no-match → clear restores cards in 3 modules (749)
+  - Filter cycle in 3 modules does not crash (750)
+  - Inspector opens after search+clear interaction (751)
+  - Generation buttons remain disabled in audio and visual modules (752)
+  - Upload/publish buttons remain disabled in integration and submission modules (753)
+  - No raw secret/token strings visible in rendered UI (754)
+  - No placeholder text in AO/AP/AQ modules (755)
+  - No console errors during safe-action sweep (756)
+  - No page errors during filter/search/inspector sweep (757)
+  - Sequential cross-module sweep across 10 modules completes (758)
+- `package-check.sh` extended with Phase AS assertions
+- Security: no paid generation, no upload automation, no GitHub push, no gate bypass
+
 ## 0.43.0 — Registry Completion Lock + App Hardening Audit (Phase AR)
 
 - All `Placeholder()` modules already eliminated by Phase AQ; this phase locks that state
