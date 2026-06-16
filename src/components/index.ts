@@ -37,12 +37,11 @@ import { PromptStudio } from "./PromptStudio";
 import { ProjectLibraryStudio } from "./ProjectLibraryStudio";
 import { GoogleIntegrationStudio } from "./GoogleIntegrationStudio";
 import { AudioStudio } from "./AudioStudio";
+import { VisualLookStudio } from "./VisualLookStudio";
+import { ProcessNoteStudio } from "./ProcessNoteStudio";
+import { SubmissionPackStudio } from "./SubmissionPackStudio";
 
-// PLANNED ports — implement by lifting each prototype module into a .tsx file:
-//   Timeline, CaptionStudio,
-//   AudioStudio, VisualLook, RenderEngine, QAEngine, GoogleIntegration,
-//   CharacterBible, LocationBible, PromptStudio,
-//   ProjectLibrary, ProcessNote, SubmissionPack
+// All prototype modules have been ported — Placeholder is retained for future additions.
 const Placeholder = (name: string): ComponentType => {
   const label = name.replace(/([A-Z])/g, " $1").trim();
   return function P() {
@@ -68,11 +67,11 @@ export const MODULES: Record<ModuleKey, ComponentType> = {
   timeline: TimelineModule,
   captions: CaptionModule,
   audio: AudioStudio,
-  visual: Placeholder("VisualLook"),
+  visual: VisualLookStudio,
   render: RenderModule,
   qa: QaModule,
-  process: Placeholder("ProcessNote"),
-  submission: Placeholder("SubmissionPack"),
+  process: ProcessNoteStudio,
+  submission: SubmissionPackStudio,
   nodes: NodeGraphModule,
   agents: AgentPanelModule,
   health: SelfHealPanelModule,
