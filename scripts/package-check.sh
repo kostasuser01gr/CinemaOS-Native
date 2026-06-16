@@ -531,6 +531,26 @@ check "phase-aq.spec.ts exists"                         "test -f tests/e2e/phase
 check "workflow-submission-pack:smoke in package.json"   "grep -q 'workflow-submission-pack:smoke' package.json"
 check "no remaining Placeholders"                        "! grep -q 'Placeholder(\"VisualLook\")\\|Placeholder(\"ProcessNote\")\\|Placeholder(\"SubmissionPack\")' src/components/index.ts"
 
+# ── Phase AR: Registry Completion Lock ────────────────────────────────────────
+check "no active Placeholder registrations in index.ts"  "! grep -qE ': Placeholder\(' src/components/index.ts"
+check "no Placeholder( in index.ts at all"               "! grep -q 'Placeholder(' src/components/index.ts"
+check "VisualLookStudio in registry"                     "grep -q 'visual: VisualLookStudio' src/components/index.ts"
+check "ProcessNoteStudio in registry"                    "grep -q 'process: ProcessNoteStudio' src/components/index.ts"
+check "SubmissionPackStudio in registry"                 "grep -q 'submission: SubmissionPackStudio' src/components/index.ts"
+check "AudioStudio in registry"                          "grep -q 'audio: AudioStudio' src/components/index.ts"
+check "ProjectLibraryStudio in registry"                 "grep -q 'library: ProjectLibraryStudio' src/components/index.ts"
+check "GoogleIntegrationStudio in registry"              "grep -q 'integration: GoogleIntegrationStudio' src/components/index.ts"
+check "VisualLookStudio.tsx exists"                      "test -f src/components/VisualLookStudio.tsx"
+check "ProcessNoteStudio.tsx exists"                     "test -f src/components/ProcessNoteStudio.tsx"
+check "SubmissionPackStudio.tsx exists"                  "test -f src/components/SubmissionPackStudio.tsx"
+check "no git push in components"                        "! grep -rq 'git push' src/components/"
+check "no git commit in components"                      "! grep -rq 'git commit' src/components/"
+check "no GitHub workflow creation in src"               "! grep -rq 'gh workflow\|actions/workflows' src/"
+check "no generateVideo in AO AP AQ"                    "! grep -q 'generateVideo' src/components/VisualLookStudio.tsx src/components/ProcessNoteStudio.tsx src/components/SubmissionPackStudio.tsx"
+check "phase-ar.spec.ts exists"                         "test -f tests/e2e/phase-ar.spec.ts"
+check "workflow-registry-completion:smoke in package.json" "grep -q 'workflow-registry-completion:smoke' package.json"
+check "registry smoke script exists"                     "test -f scripts/workflow-registry-completion-smoke.sh"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

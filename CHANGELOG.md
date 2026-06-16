@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.43.0 — Registry Completion Lock + App Hardening Audit (Phase AR)
+
+- All `Placeholder()` modules already eliminated by Phase AQ; this phase locks that state
+- Added `scripts/workflow-registry-completion-smoke.sh` — 72-check registry lock script
+  covering: no active Placeholder registrations, all 27 component files present, all 7 phase
+  E2E specs present, all 7 phase smoke scripts present, all 7 package.json smoke entries,
+  9 security invariant checks (no git push/commit in components, no GitHub workflow creation,
+  no hardcoded tokens, no generation calls in AO/AP/AQ), and typecheck
+- Added full navigation sweep E2E (`tests/e2e/phase-ar.spec.ts`, tests 719–738):
+  - 15 module root-testid visibility checks across all ported components
+  - 3 no-placeholder KPI-bar confirmation tests (AO/AP/AQ)
+  - 1 cross-module disabled-button sweep (AO/AP/AQ unsafe actions)
+  - 1 sequential AL→AM→AN→AO→AP→AQ navigation sweep
+- `package-check.sh` hardened: registry lock assertions, security invariant checks
+- Zero `Placeholder()` modules in registry — enforced by package-check and smoke
+- Security: no paid generation, no GitHub push, no remote workflow creation added
+
 ## 0.42.0 — Submission Pack Design Parity (Phase AQ)
 
 - Replaced `Placeholder("SubmissionPack")` with real `SubmissionPackStudio` component
