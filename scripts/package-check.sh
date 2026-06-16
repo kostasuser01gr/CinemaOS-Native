@@ -497,6 +497,40 @@ check "Generate Voice is disabled"                       "grep -q 'Generate Voic
 check "phase-an.spec.ts exists"                         "test -f tests/e2e/phase-an.spec.ts"
 check "workflow-audio-studio:smoke in package.json"      "grep -q 'workflow-audio-studio:smoke' package.json"
 
+# ── Phase AO: Visual Look Studio ──────────────────────────────────────────────
+check "VisualLookStudio.tsx exists"                      "test -f src/components/VisualLookStudio.tsx"
+check "visual: VisualLookStudio in components/index.ts"  "grep -q 'visual: VisualLookStudio' src/components/index.ts"
+check "visual-look-studio testid present"                "grep -q 'visual-look-studio\"' src/components/VisualLookStudio.tsx"
+check "visual-look-thumb testid present"                 "grep -q 'visual-look-thumb' src/components/VisualLookStudio.tsx"
+check "visual-look-scene-tag testid present"             "grep -q 'visual-look-scene-tag' src/components/VisualLookStudio.tsx"
+check "visual-look-safe-action testid present"           "grep -q 'visual-look-safe-action' src/components/VisualLookStudio.tsx"
+check "no generation in VisualLookStudio"                "! grep -q 'generateVideo\|image_gen\|runVeo' src/components/VisualLookStudio.tsx"
+check "Character approved field used"                    "grep -q 'approved === 1' src/components/VisualLookStudio.tsx"
+check "phase-ao.spec.ts exists"                         "test -f tests/e2e/phase-ao.spec.ts"
+check "workflow-visual-look:smoke in package.json"       "grep -q 'workflow-visual-look:smoke' package.json"
+
+# ── Phase AP: Process Note Studio ─────────────────────────────────────────────
+check "ProcessNoteStudio.tsx exists"                     "test -f src/components/ProcessNoteStudio.tsx"
+check "process: ProcessNoteStudio in components/index.ts" "grep -q 'process: ProcessNoteStudio' src/components/index.ts"
+check "process-note-studio testid present"               "grep -q 'process-note-studio\"' src/components/ProcessNoteStudio.tsx"
+check "process-note-thumb testid present"                "grep -q 'process-note-thumb' src/components/ProcessNoteStudio.tsx"
+check "process-note-safe-action testid present"          "grep -q 'process-note-safe-action' src/components/ProcessNoteStudio.tsx"
+check "no generation in ProcessNoteStudio"               "! grep -q 'generateVideo\|image_gen\|runVeo' src/components/ProcessNoteStudio.tsx"
+check "phase-ap.spec.ts exists"                         "test -f tests/e2e/phase-ap.spec.ts"
+check "workflow-process-note:smoke in package.json"      "grep -q 'workflow-process-note:smoke' package.json"
+
+# ── Phase AQ: Submission Pack Studio ──────────────────────────────────────────
+check "SubmissionPackStudio.tsx exists"                  "test -f src/components/SubmissionPackStudio.tsx"
+check "submission: SubmissionPackStudio in index.ts"     "grep -q 'submission: SubmissionPackStudio' src/components/index.ts"
+check "submission-pack-studio testid present"            "grep -q 'submission-pack-studio\"' src/components/SubmissionPackStudio.tsx"
+check "submission-pack-thumb testid present"             "grep -q 'submission-pack-thumb' src/components/SubmissionPackStudio.tsx"
+check "submission-pack-safe-action testid present"       "grep -q 'submission-pack-safe-action' src/components/SubmissionPackStudio.tsx"
+check "no upload automation"                             "! grep -q 'uploadToDrive\|runUpload' src/components/SubmissionPackStudio.tsx"
+check "no generation in SubmissionPackStudio"            "! grep -q 'generateVideo\|image_gen\|runVeo' src/components/SubmissionPackStudio.tsx"
+check "phase-aq.spec.ts exists"                         "test -f tests/e2e/phase-aq.spec.ts"
+check "workflow-submission-pack:smoke in package.json"   "grep -q 'workflow-submission-pack:smoke' package.json"
+check "no remaining Placeholders"                        "! grep -q 'Placeholder(\"VisualLook\")\\|Placeholder(\"ProcessNote\")\\|Placeholder(\"SubmissionPack\")' src/components/index.ts"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

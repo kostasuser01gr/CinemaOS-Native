@@ -59,6 +59,9 @@
     "workflow-project-library:smoke": "bash scripts/workflow-project-library-smoke.sh",
     "workflow-google-integration:smoke": "bash scripts/workflow-google-integration-smoke.sh",
     "workflow-audio-studio:smoke": "bash scripts/workflow-audio-studio-smoke.sh",
+    "workflow-visual-look:smoke": "bash scripts/workflow-visual-look-smoke.sh",
+    "workflow-process-note:smoke": "bash scripts/workflow-process-note-smoke.sh",
+    "workflow-submission-pack:smoke": "bash scripts/workflow-submission-pack-smoke.sh",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"
   },

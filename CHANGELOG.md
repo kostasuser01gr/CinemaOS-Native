@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.42.0 — Submission Pack Design Parity (Phase AQ)
+
+- Replaced `Placeholder("SubmissionPack")` with real `SubmissionPackStudio` component
+- Seven delivery bundle cards: Script Bundle, Visual Bundle, Audio Bundle, Caption Bundle, Export Assets, Timeline Cut, Pack Manifest
+- Pack Manifest card aggregates approved-item count across shots, renders, captions, and timeline
+- Script Bundle card shows inline Thumb + RouteTag of first approved shot; Visual Bundle card shows SceneTag of first scene
+- Inspector panel shows approved-shot previews with Thumb + RouteTag + StatusPill + SceneTag
+- KPI bar: Approved Shots, Done Renders, Captions, Timeline items
+- All packaging/upload/submit actions (`Build Pack`, `Upload to Drive`, `Submit`, `Sync Pack`, `Export Manifest`, `Publish`) permanently `disabled`
+- Security: no paid generation, no upload automation, no auto-commit, no gate bypass
+
+## 0.41.0 — Process Note Design Parity (Phase AP)
+
+- Replaced `Placeholder("ProcessNote")` with real `ProcessNoteStudio` component
+- Seven production-log section cards: Script Log, Scene Status, Generation Log, Review Log, Caption Log, Timeline Log, Asset Log
+- Script Log card shows inline Thumb + RouteTag of first scripted shot; Scene Status card shows SceneTag of first scene
+- Inspector panel shows shot previews for review-log and script-log sections
+- KPI bar: Scripted shots, Reviewed shots, Done renders, Asset count
+- Three-option filter: All / Active / Done
+- All write actions (`Add Note`, `Export Log`, `Sync Notes`, `Clear Log`, `Publish`) permanently `disabled`
+- Security: no paid generation, no auto-commit, no external editor, no gate bypass
+
+## 0.40.0 — Visual Look Design Parity (Phase AO)
+
+- Replaced `Placeholder("VisualLook")` with real `VisualLookStudio` component
+- Seven visual-development section cards: Color Grade, Shot Framing, Scene Palette, Character Design, Location Atmosphere, Visual Assets, Export Pack
+- Shot Framing card shows inline Thumb + RouteTag of first shot; Scene Palette card shows SceneTag of first scene
+- Inspector panel shows shot-framing previews with Thumb + RouteTag + StatusPill + SceneTag
+- KPI bar: Shots, Approved shots, Graded renders, Visual Assets count
+- `Character.approved === 1` (integer flag) used for character approval state; `Location` has no approval field so all locations treated as complete
+- All visual-generation/grade/export actions (`Generate Stills`, `Apply Grade`, `Generate Style`, `Sync Look`, `Export Pack`, `Publish`) permanently `disabled`
+- Security: no paid generation, no image gen, no auto-commit, no gate bypass
+- Phases AO + AP + AQ complete — zero remaining `Placeholder()` modules in the registry
+
 ## 0.39.0 — Audio Studio Design Parity (Phase AN)
 
 - Replaced `Placeholder("AudioStudio")` with real `AudioStudio` component
