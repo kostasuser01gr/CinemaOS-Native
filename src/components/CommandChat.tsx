@@ -46,7 +46,7 @@ export function CommandChat() {
       setActive(command.target_module as Parameters<typeof setActive>[0]);
       await hydrate(project.id);
       if (command.action === "render.start") {
-        window.setTimeout(() => hydrate(project.id), 2600);
+        globalThis.setTimeout(() => hydrate(project.id), 2600);
       }
     } catch (error) {
       addError(error);

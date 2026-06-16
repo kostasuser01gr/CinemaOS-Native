@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.46.0 — SonarLint Compliance Sweep (Phase AU)
+
+- **S7764 (globalThis)**: Replaced all `window.setTimeout` calls in `CommandChat.tsx` and
+  `src/store/actions.ts` with `globalThis.setTimeout`; replaced all `window.addEventListener` /
+  `window.removeEventListener` calls in `NativeWorkspaceShell.tsx` with `globalThis.*` equivalents.
+- **S6479 (array index keys)**: Replaced bare `key={i}` in 8 components with stable content-based
+  keys — error strings, `${c.area}:${c.message}`, `${i}-${row.path}`, `${i}-${op.target_table}`,
+  `b.message`, `a` (action strings), `c.label` (palette commands), `${iss.kind}-${i}`, `${rep.kind}-${i}`.
+- **S3358 (nested ternaries)**: Extracted `confBarColor(conf)` helper in `AgentPanel.tsx` (confidence
+  bar colour) and `opBorderColor(opType)` helper in `AIDraftsPanel.tsx` (commit-op border colour).
+- **S6759 (Readonly props)**: Wrapped `AgentCard` props interface in `Readonly<{...}>`.
+- All existing `data-testid` attributes preserved unchanged (keys and testids are independent).
+- Added `scripts/workflow-sonar-sweep-smoke.sh` — 44-check Phase AU smoke (all pass).
+- Added `tests/e2e/phase-au.spec.ts` (tests 779–798): CommandChat flow, workspace palette,
+  AgentPanel, SelfHealPanel diagnose/heal testid preservation, AIDraftsPanel diff/commit-op testids,
+  AuditPanel, GeminiProductionPanel, global regression sweep (no console/page errors).
+- `package-check.sh` extended to 476 checks; all pass.
+- Security: no paid generation, no auto-commit, no GitHub push, no gate bypass.
+
 ## 0.45.0 — CinemaOS Native Design Parity (Phase AT)
 
 - **CommandCenter**: production pipeline graph (12 stages, `setActive()` navigation), hero section

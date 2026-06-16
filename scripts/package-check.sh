@@ -581,6 +581,26 @@ check "timeline-inspector testid in CoreModules"         "grep -q 'timeline-insp
 check "no window.confirm in CommandCenter"               "! grep -q 'window.confirm' src/components/CommandCenter.tsx"
 check "no window.setInterval in CoreModules"             "! grep -q 'window.setInterval' src/components/CoreModules.tsx"
 
+# ── Phase AU: SonarLint Compliance Sweep ─────────────────────────────────────
+check "phase-au.spec.ts exists"                          "test -f tests/e2e/phase-au.spec.ts"
+check "workflow-sonar-sweep-smoke.sh exists"             "test -f scripts/workflow-sonar-sweep-smoke.sh"
+check "workflow-sonar-sweep:smoke in package.json"       "grep -q 'workflow-sonar-sweep:smoke' package.json"
+check "CommandChat: globalThis.setTimeout"               "grep -q 'globalThis.setTimeout' src/components/CommandChat.tsx"
+check "CommandChat: no window.setTimeout"                "! grep -q 'window.setTimeout' src/components/CommandChat.tsx"
+check "actions.ts: globalThis.setTimeout"                "grep -q 'globalThis.setTimeout' src/store/actions.ts"
+check "actions.ts: no window.setTimeout"                 "! grep -q 'window.setTimeout' src/store/actions.ts"
+check "NativeWorkspaceShell: globalThis.addEventListener" "grep -q 'globalThis.addEventListener' src/components/NativeWorkspaceShell.tsx"
+check "NativeWorkspaceShell: no window.addEventListener" "! grep -q 'window.addEventListener' src/components/NativeWorkspaceShell.tsx"
+check "AgentPanel: confBarColor helper"                  "grep -q 'function confBarColor' src/components/AgentPanel.tsx"
+check "AgentPanel: Readonly props on AgentCard"          "grep -q 'Readonly<{' src/components/AgentPanel.tsx"
+check "AIDraftsPanel: opBorderColor helper"              "grep -q 'function opBorderColor' src/components/AIDraftsPanel.tsx"
+check "AIDraftsPanel: content-based diff-row key"        "grep -q 'key={\`\${i}-\${row.path}' src/components/AIDraftsPanel.tsx"
+check "SelfHealPanel: kind-i diagnose key"               "grep -q 'key={\`\${iss.kind}-\${i}' src/components/SelfHealPanel.tsx"
+check "SelfHealPanel: kind-i heal key"                   "grep -q 'key={\`\${rep.kind}-\${i}' src/components/SelfHealPanel.tsx"
+check "NativeWorkspaceShell: palette c.label key"        "grep -q 'key={c.label}' src/components/NativeWorkspaceShell.tsx"
+check "AuditPanel: no bare key={i}"                      "! grep -q 'key={i}' src/components/AuditPanel.tsx"
+check "GeminiProductionPanel: no bare key={i}"           "! grep -q 'key={i}' src/components/GeminiProductionPanel.tsx"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

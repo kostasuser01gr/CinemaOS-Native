@@ -149,8 +149,8 @@ export function GeminiProductionPanel() {
             <StatusLine label="Tokens est." value={String(gatedStructuredResult.tokens_estimated)} />
             {gatedStructuredResult.validation_errors.length > 0 && (
               <div data-testid="validation-errors" style={{ marginTop: 6 }}>
-                {gatedStructuredResult.validation_errors.map((err, i) => (
-                  <div key={i} style={{ fontSize: 11, color: "#f0b429" }}>{err}</div>
+                {gatedStructuredResult.validation_errors.map((err) => (
+                  <div key={err} style={{ fontSize: 11, color: "#f0b429" }}>{err}</div>
                 ))}
               </div>
             )}

@@ -65,6 +65,7 @@
     "workflow-registry-completion:smoke": "bash scripts/workflow-registry-completion-smoke.sh",
     "workflow-cross-module-integrity:smoke": "bash scripts/workflow-cross-module-integrity-smoke.sh",
     "workflow-core-modules:smoke": "bash scripts/workflow-core-modules-smoke.sh",
+    "workflow-sonar-sweep:smoke": "bash scripts/workflow-sonar-sweep-smoke.sh",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"
   },

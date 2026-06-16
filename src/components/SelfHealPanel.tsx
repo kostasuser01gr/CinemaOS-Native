@@ -108,7 +108,7 @@ export function SelfHealPanelModule() {
           <ul style={{ margin: "8px 0 0", padding: "0 0 0 16px", fontSize: 12, color: "#9ba8c0" }}>
             {diagResult.issues.map((iss, i) => (
               <li
-                key={i}
+                key={`${iss.kind}-${i}`}
                 data-testid={`diagnose-issue-${iss.kind}-${i}`}
                 style={{ marginBottom: 4 }}
               >
@@ -144,7 +144,7 @@ export function SelfHealPanelModule() {
           <ul style={{ margin: 0, padding: "0 0 0 16px", fontSize: 12, color: "#9ba8c0" }}>
             {healResult.repairs.map((rep, i) => (
               <li
-                key={i}
+                key={`${rep.kind}-${i}`}
                 data-testid={`heal-repair-${rep.kind.replace(/_/g, "-")}`}
                 style={{ marginBottom: 4 }}
               >

@@ -34,9 +34,9 @@ function useDrag(panelId: string, initialX: number, initialY: number) {
       const dy = me.clientY - origin.current.my;
       moveFloatingPanel(panelId, origin.current.px + dx, origin.current.py + dy);
     };
-    const onUp = () => { dragging.current = false; window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
+    const onUp = () => { dragging.current = false; globalThis.removeEventListener("mousemove", onMove); globalThis.removeEventListener("mouseup", onUp); };
+    globalThis.addEventListener("mousemove", onMove);
+    globalThis.addEventListener("mouseup", onUp);
   }, [panelId, initialX, initialY, moveFloatingPanel, bringPanelToFront]);
 
   return onMouseDown;
@@ -250,7 +250,7 @@ function WorkspaceCommandPalette() {
         <div data-testid="palette-results">
           {filtered.map((c, i) => (
             <div
-              key={i}
+              key={c.label}
               data-testid={`palette-cmd-${i}`}
               style={{ padding: "10px 16px", fontSize: 13, color: "#b0b0c0", cursor: "pointer", borderBottom: "1px solid #1e1e26" }}
               onClick={() => { c.action(); setWorkspacePalette(false); }}
@@ -781,8 +781,8 @@ function useWorkspaceShortcuts() {
         setWorkspacePalette(false);
       }
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    globalThis.addEventListener("keydown", handler);
+    return () => globalThis.removeEventListener("keydown", handler);
   }, [setWorkspacePalette, workspacePaletteOpen, openFloatingPanel, setRecoveryPanel]);
 }
 

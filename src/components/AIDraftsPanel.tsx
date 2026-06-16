@@ -20,6 +20,13 @@ const STATUS_COLORS: Record<string, string> = {
 const DETAIL_TABS = ["Content", "Versions", "Timeline", "Diff", "Preview", "Commit", "Queue", "Merge", "Observability", "Release"] as const;
 type DetailTab = typeof DETAIL_TABS[number];
 
+function opBorderColor(opType: string): string {
+  if (opType === "insert") return "#22c55e";
+  if (opType === "update") return "#3b82f6";
+  if (opType === "conflict") return "#ef4444";
+  return "#6e7891";
+}
+
 function Badge({ status }: { status: string }) {
   return (
     <span style={{
@@ -104,7 +111,7 @@ function ContentTab({ draft, onApprove, onReject, onCommit }: {
       {errors.length > 0 && (
         <div data-testid="draft-validation-errors" style={{ background: "#2a1a1a", borderRadius: 6, padding: "8px 12px" }}>
           <div style={{ fontSize: 11, fontWeight: 700, color: "#ef4444", marginBottom: 4 }}>Validation errors</div>
-          {errors.map((e, i) => <div key={i} style={{ fontSize: 11, color: "#f87171" }}>• {e}</div>)}
+          {errors.map((e) => <div key={e} style={{ fontSize: 11, color: "#f87171" }}>• {e}</div>)}
         </div>
       )}
 
@@ -364,7 +371,7 @@ function DiffTab({ versions, draftId, onDiff, diffResult }: {
           ) : (
             <div data-testid="diff-rows" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
               {diffResult.rows.map((row: DiffRow, i) => (
-                <div key={i} data-testid={`diff-row-${i}`} style={{
+                <div key={`${i}-${row.path}`} data-testid={`diff-row-${i}`} style={{
                   background: "#0d0f1a", borderRadius: 5, padding: "6px 10px",
                   borderLeft: `3px solid ${CHANGE_COLORS[row.change_type]}`,
                 }}>
@@ -423,7 +430,7 @@ function CommitPreviewTab({ draftId, preview, onLoad }: {
       {preview.blockers.length > 0 && (
         <div data-testid="commit-preview-blockers" style={{ background: "#2a1a1a", borderRadius: 6, padding: "8px 12px" }}>
           <div style={{ fontSize: 11, fontWeight: 700, color: "#ef4444", marginBottom: 4 }}>Blockers</div>
-          {preview.blockers.map((b, i) => <div key={i} style={{ fontSize: 11, color: "#f87171" }}>• {b}</div>)}
+          {preview.blockers.map((b) => <div key={b} style={{ fontSize: 11, color: "#f87171" }}>• {b}</div>)}
         </div>
       )}
 
@@ -539,8 +546,8 @@ function CommitPlanTab({ draft, plan, onPlan, onApply, onRevert, onExport }: {
           {blockers.length > 0 && (
             <div data-testid="commit-plan-blockers" style={{ background: "#2a1a1a", borderRadius: 6, padding: "8px 12px" }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: "#ef4444", marginBottom: 4 }}>Blockers</div>
-              {blockers.map((c, i) => (
-                <div key={i} style={{ fontSize: 11, color: "#f87171", marginBottom: 2 }}>• [{c.area}] {c.message}</div>
+              {blockers.map((c) => (
+                <div key={`${c.area}:${c.message.slice(0,16)}`} style={{ fontSize: 11, color: "#f87171", marginBottom: 2 }}>• [{c.area}] {c.message}</div>
               ))}
             </div>
           )}
@@ -548,8 +555,8 @@ function CommitPlanTab({ draft, plan, onPlan, onApply, onRevert, onExport }: {
           {warnings.length > 0 && (
             <div data-testid="commit-plan-warnings" style={{ background: "#2a1f0a", borderRadius: 6, padding: "8px 12px" }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: "#f59e0b", marginBottom: 4 }}>Warnings</div>
-              {warnings.map((c, i) => (
-                <div key={i} style={{ fontSize: 11, color: "#fcd34d", marginBottom: 2 }}>• [{c.area}] {c.message}</div>
+              {warnings.map((c) => (
+                <div key={`${c.area}:${c.message.slice(0,16)}`} style={{ fontSize: 11, color: "#fcd34d", marginBottom: 2 }}>• [{c.area}] {c.message}</div>
               ))}
             </div>
           )}
@@ -560,8 +567,8 @@ function CommitPlanTab({ draft, plan, onPlan, onApply, onRevert, onExport }: {
 
           {plan.conflicts.some(c => c.severity === "info") && (
             <div data-testid="commit-plan-infos" style={{ background: "#0d1a2a", borderRadius: 6, padding: "8px 12px" }}>
-              {plan.conflicts.filter(c => c.severity === "info").map((c, i) => (
-                <div key={i} style={{ fontSize: 11, color: "#93c5fd", marginBottom: 2 }}>
+              {plan.conflicts.filter(c => c.severity === "info").map((c) => (
+                <div key={c.message.slice(0,24)} style={{ fontSize: 11, color: "#93c5fd", marginBottom: 2 }}>
                   <span style={{ fontWeight: 700 }}>[info]</span> {c.message}
                 </div>
               ))}
@@ -575,9 +582,9 @@ function CommitPlanTab({ draft, plan, onPlan, onApply, onRevert, onExport }: {
               </div>
               <div data-testid="commit-plan-operations" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 {plan.operations.map((op, i) => (
-                  <div key={i} data-testid={`commit-op-${i}`} style={{
+                  <div key={`${i}-${op.target_table}`} data-testid={`commit-op-${i}`} style={{
                     background: "#0d0f1a", borderRadius: 5, padding: "6px 10px",
-                    borderLeft: `3px solid ${op.operation_type === "insert" ? "#22c55e" : op.operation_type === "update" ? "#3b82f6" : op.operation_type === "conflict" ? "#ef4444" : "#6e7891"}`,
+                    borderLeft: `3px solid ${opBorderColor(op.operation_type)}`,
                     display: "flex", gap: 10, alignItems: "center",
                   }}>
                     <span style={{ fontSize: 10, fontWeight: 700, color: SEVERITY_COLORS[op.operation_type === "conflict" ? "blocker" : "info"] ?? "#8b9fc7", textTransform: "uppercase", minWidth: 50 }}>
@@ -811,8 +818,8 @@ function MergeGroupTab({ mergeGroup, onCreateGroup, onValidate, onApply, onRejec
           {JSON.parse(mergeGroup.group.blockers_json ?? "[]").length > 0 && (
             <div data-testid="merge-group-blockers" style={{ background: "#2a1a1a", borderRadius: 5, padding: "6px 10px", marginBottom: 6 }}>
               <div style={{ fontSize: 10, fontWeight: 700, color: "#ef4444", marginBottom: 2 }}>Blockers</div>
-              {(JSON.parse(mergeGroup.group.blockers_json) as Array<{message: string}>).map((b, i) => (
-                <div key={i} style={{ fontSize: 10, color: "#f87171" }}>• {b.message}</div>
+              {(JSON.parse(mergeGroup.group.blockers_json) as Array<{message: string}>).map((b) => (
+                <div key={b.message} style={{ fontSize: 10, color: "#f87171" }}>• {b.message}</div>
               ))}
             </div>
           )}
@@ -940,8 +947,8 @@ function ObservabilityTab({
         <div data-testid="blocker-explanation" style={{ padding: "8px 10px", borderRadius: 6, background: "#1a2235", border: "1px solid #334155" }}>
           <div style={{ fontSize: 11, fontWeight: 700, color: "#8b9fc7", marginBottom: 4 }}>Blocker Explanation</div>
           <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 6 }}>{blockerExplanation.explanation}</div>
-          {blockerExplanation.recommended_next_actions.map((a, i) => (
-            <div key={i} style={{ fontSize: 10, color: "#64748b", paddingLeft: 8 }}>• {a}</div>
+          {blockerExplanation.recommended_next_actions.map((a) => (
+            <div key={a} style={{ fontSize: 10, color: "#64748b", paddingLeft: 8 }}>• {a}</div>
           ))}
         </div>
       )}
@@ -1131,8 +1138,8 @@ function ReleaseTab({
               {blockerExplanation.can_release_now ? "Release is ready." : `${blockerExplanation.blocker_count} blocker(s) found.`}
             </div>
             <div style={{ fontSize: 11, color: "#94a3b8" }}>{blockerExplanation.explanation}</div>
-            {blockerExplanation.recommended_next_actions.slice(0, 3).map((a, i) => (
-              <div key={i} style={{ fontSize: 11, color: "#64748b", marginTop: 3 }}>→ {a}</div>
+            {blockerExplanation.recommended_next_actions.slice(0, 3).map((a) => (
+              <div key={a} style={{ fontSize: 11, color: "#64748b", marginTop: 3 }}>→ {a}</div>
             ))}
           </>
         ) : <div style={{ fontSize: 12, color: "#64748b" }}>Run readiness checks to see blocker explanation.</div>}
@@ -1184,8 +1191,8 @@ function ReleaseTab({
               <div style={{ fontSize: 12, color: rcBlockerExplanation.can_pass ? "#22c55e" : "#ef4444", marginBottom: 4 }}>
                 {rcBlockerExplanation.can_pass ? "RC ready for approval." : `Not ready: ${rcBlockerExplanation.explanation}`}
               </div>
-              {rcBlockerExplanation.recommended_next_actions.slice(0, 2).map((a, i) => (
-                <div key={i} style={{ fontSize: 11, color: "#64748b" }}>→ {a}</div>
+              {rcBlockerExplanation.recommended_next_actions.slice(0, 2).map((a) => (
+                <div key={a} style={{ fontSize: 11, color: "#64748b" }}>→ {a}</div>
               ))}
             </>
           ) : null}

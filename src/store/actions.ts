@@ -60,7 +60,7 @@ export const actions = {
     const r = await api.render.start(p.id, "Final Submission", confirm);
     log("info", "chat", `Final render started (${r.job_id})`);
     await useStore.getState().loadRenderJobs();
-    window.setTimeout(async () => {
+    globalThis.setTimeout(async () => {
       await useStore.getState().loadRenderJobs();
       await useStore.getState().loadQA();
     }, 2600);
@@ -72,7 +72,7 @@ export const actions = {
     const r = await api.render.start(p.id, "Draft Preview", confirm);
     log("info", "chat", `Draft render started (${r.job_id})`);
     await useStore.getState().loadRenderJobs();
-    window.setTimeout(() => useStore.getState().loadRenderJobs(), 2600);
+    globalThis.setTimeout(() => useStore.getState().loadRenderJobs(), 2600);
     return r;
   },
 

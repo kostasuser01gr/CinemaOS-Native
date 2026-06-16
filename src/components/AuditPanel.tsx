@@ -205,11 +205,11 @@ function CostAuditResultView({ result }: { result: CostAuditResult }) {
           ))}
         </div>
       )}
-      {result.high_risk_actions.map((a, i) => (
-        <div key={i} style={{ fontSize: 11, color: "#f87171", marginBottom: 2 }}>⚠ {a}</div>
+      {result.high_risk_actions.map((a) => (
+        <div key={a} style={{ fontSize: 11, color: "#f87171", marginBottom: 2 }}>⚠ {a}</div>
       ))}
-      {result.recommendations.map((rec, i) => (
-        <div key={i} style={{ fontSize: 11, color: "#8892a4", marginBottom: 2 }}>ℹ {rec}</div>
+      {result.recommendations.map((rec) => (
+        <div key={rec} style={{ fontSize: 11, color: "#8892a4", marginBottom: 2 }}>ℹ {rec}</div>
       ))}
     </div>
   );

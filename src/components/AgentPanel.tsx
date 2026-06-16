@@ -72,6 +72,12 @@ function parseProposed(json: string | null): ProposedAction[] {
   }
 }
 
+function confBarColor(conf: number | null): string {
+  if (conf === null || conf < 50) return "#ff4d4d";
+  if (conf < 80) return "#f5a623";
+  return "#4ade80";
+}
+
 // ---- AgentCard -------------------------------------------------------------
 
 function AgentCard({
@@ -79,12 +85,12 @@ function AgentCard({
   label,
   run: runFn,
   lastRun,
-}: {
+}: Readonly<{
   agentKey: string;
   label: string;
   run: (pid: string) => Promise<AgentRun>;
   lastRun: AgentRun | undefined;
-}) {
+}>) {
   const { project, loadAgentRuns, refreshWorkflow } = useStore();
   const [running, setRunning] = useState(false);
 
@@ -168,7 +174,7 @@ function AgentCard({
             <div style={{
               width: `${Math.min(100, Math.max(0, conf))}%`,
               height: "100%",
-              background: conf >= 80 ? "#4ade80" : conf >= 50 ? "#f5a623" : "#ff4d4d",
+              background: confBarColor(conf),
               borderRadius: 2,
               transition: "width 0.4s",
             }} />
@@ -184,7 +190,7 @@ function AgentCard({
         <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
           {actions.slice(0, 4).map((a, i) => (
             <span
-              key={i}
+              key={a.cmd}
               data-testid={`proposed-action-${i}`}
               title={a.risky ? "⚠ Destructive — requires confirmation" : a.cmd}
               style={{
