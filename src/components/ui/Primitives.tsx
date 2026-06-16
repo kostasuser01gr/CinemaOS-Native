@@ -217,6 +217,42 @@ export function MiniKpi({ lab, val, sub, warn, good, "data-testid": testid }: Mi
 
 // ── DesignPrimitivesShowcase ──────────────────────────────────────────────────
 // Renders one instance of every primitive with testids. Used in Command Center
+// ── ReadinessRing ──────────────────────────────────────────────────────────────
+
+function ringColor(value: number): string {
+  if (value >= 80) return "var(--good)";
+  if (value >= 50) return "var(--ac)";
+  return "var(--warn)";
+}
+
+export function ReadinessRing({ value, size = 116 }: Readonly<{ value: number; size?: number }>) {
+  const r = (size - 14) / 2;
+  const c = 2 * Math.PI * r;
+  return (
+    <div style={{ position: "relative", width: size, height: size, flexShrink: 0 }} data-testid="readiness-ring">
+      <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--bg-3)" strokeWidth={9} />
+        <circle
+          cx={size / 2} cy={size / 2} r={r} fill="none" stroke={ringColor(value)}
+          strokeWidth={9} strokeLinecap="round" strokeDasharray={c}
+          strokeDashoffset={c * (1 - value / 100)}
+          style={{ transition: "stroke-dashoffset .6s ease" }}
+        />
+      </svg>
+      <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", textAlign: "center" }}>
+        <div>
+          <div style={{ fontSize: Math.round(size * 0.26), fontWeight: 760, letterSpacing: "-0.03em", lineHeight: 1 }}>
+            {value}<small style={{ fontSize: Math.round(size * 0.13), color: "var(--tx-2)" }}>%</small>
+          </div>
+          <div style={{ fontSize: 9.5, color: "var(--tx-2)", textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: 700, marginTop: 4 }}>
+            Ready
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // so E2E tests can verify all primitives render without importing the module
 // directly. Styled as a compact "Status Reference" strip.
 

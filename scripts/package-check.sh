@@ -568,6 +568,19 @@ check "no AIzaSy in components"                          "! grep -rq 'AIzaSy' sr
 check "audio onOpen handler"                             "grep -q 'onOpen' src/components/AudioStudio.tsx"
 check "visual onOpen handler"                            "grep -q 'onOpen' src/components/VisualLookStudio.tsx"
 
+# ── Phase AT: CinemaOS Native Design Parity ───────────────────────────────────
+check "phase-at.spec.ts exists"                          "test -f tests/e2e/phase-at.spec.ts"
+check "workflow-core-modules-smoke.sh exists"            "test -f scripts/workflow-core-modules-smoke.sh"
+check "workflow-core-modules:smoke in package.json"      "grep -q 'workflow-core-modules:smoke' package.json"
+check "ReadinessRing exported from Primitives"           "grep -q 'export function ReadinessRing' src/components/ui/Primitives.tsx"
+check "PIPELINE_STAGES in CommandCenter"                 "grep -q 'PIPELINE_STAGES' src/components/CommandCenter.tsx"
+check "CAP_PRESETS in CoreModules"                       "grep -q 'CAP_PRESETS' src/components/CoreModules.tsx"
+check "5 render presets (Captions SRT)"                  "grep -q 'Captions SRT' src/components/CoreModules.tsx"
+check "qa-compliance testid in CoreModules"              "grep -q 'qa-compliance' src/components/CoreModules.tsx"
+check "timeline-inspector testid in CoreModules"         "grep -q 'timeline-inspector' src/components/CoreModules.tsx"
+check "no window.confirm in CommandCenter"               "! grep -q 'window.confirm' src/components/CommandCenter.tsx"
+check "no window.setInterval in CoreModules"             "! grep -q 'window.setInterval' src/components/CoreModules.tsx"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

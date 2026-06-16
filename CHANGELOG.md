@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.45.0 — CinemaOS Native Design Parity (Phase AT)
+
+- **CommandCenter**: production pipeline graph (12 stages, `setActive()` navigation), hero section
+  with `ReadinessRing` + Google integration status rows, Quick Actions grid (6 safe local actions),
+  Activity Log console, 6-KPI row with deadline countdown, `deliveryPack.share_link` deliver-stage check
+- **ReadinessRing**: SVG animated ring exported from `ui/Primitives.tsx` — color thresholds
+  (≥80% good, ≥50% accent, else warn), smooth `stroke-dashoffset` transition, shared by
+  CommandCenter and QaModule
+- **CaptionModule**: 4 style presets (Bold Bottom, Boxed, Center Impact, Lower Third),
+  live 9:16 preview panel (`CapPreview`), preset info display, `cap-preset-chip` testids
+- **TimelineModule**: zoom slider (10–60x), per-clip inspector panel (`InspectorPanel`,
+  8 read-only fields), `TrackRow` sub-component, clip items promoted to `<button>` (a11y)
+- **RenderModule**: 5 render presets (added Archive Master, Audio-only mix, Captions SRT),
+  `isRenderActionable` guard disables render for non-actionable presets, `globalThis.setInterval`
+- **QaModule**: `ReadinessRing` score display, `CheckRowAction` fix-navigation buttons routing
+  to correct modules via `setActive()`, `ComplianceSection` with 4 compliance rows
+- Added `scripts/workflow-core-modules-smoke.sh` — 57-check Phase AT smoke (all pass)
+- Added `tests/e2e/phase-at.spec.ts` (tests 759–778): CommandCenter pipeline/ring/actions/logs/KPIs,
+  CaptionModule presets/preview, TimelineModule zoom/inspector, RenderModule 5 presets, QaModule compliance
+- `package-check.sh` extended to 457 checks; all pass
+- Security: no paid generation, no Veo/image gen, no auto-commit, no GitHub push, no gate bypass
+
 ## 0.44.0 — Cross-Module Interaction Integrity + Safe Navigation Hardening (Phase AS)
 
 - Added `scripts/workflow-cross-module-integrity-smoke.sh` — 56-check cross-module integrity smoke:
