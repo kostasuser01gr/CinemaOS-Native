@@ -647,6 +647,18 @@ check "no runVeo in components (GM)"                     "! grep -rq 'runVeo' sr
 check "no autoCommit in components (GM)"                 "! grep -rq 'autoCommit' src/components/"
 check "no AIzaSy hardcoded (GM)"                         "! grep -rq 'AIzaSy' src/components/"
 
+# ── Phase AZ: Rapid-Switch Stress + Second-Visit Cache Validation ────────────
+check "phase-az.spec.ts exists"                          "test -f tests/e2e/phase-az.spec.ts"
+check "workflow-rapid-switch-smoke.sh exists"            "test -f scripts/workflow-rapid-switch-smoke.sh"
+check "workflow-rapid-switch:smoke in package.json"      "grep -q 'workflow-rapid-switch:smoke' package.json"
+check "CHANGELOG.md has 0.51.0 entry"                    "grep -q '0.51.0' CHANGELOG.md"
+check "App.tsx: Suspense boundary (AZ)"                  "grep -q 'Suspense' src/App.tsx"
+check "index.ts: no Placeholder( (AZ)"                  "! grep -q 'Placeholder(' src/components/index.ts"
+check "no window.addEventListener in components (AZ)"    "! grep -rq 'window\.addEventListener' src/components/"
+check "no window.setTimeout in components (AZ)"          "! grep -rq 'window\.setTimeout' src/components/"
+check "no generateVideo in components (AZ)"              "! grep -rq 'generateVideo' src/components/"
+check "no AIzaSy hardcoded (AZ)"                         "! grep -rq 'AIzaSy' src/components/"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

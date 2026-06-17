@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.51.0 — Rapid-Switch Stress + Second-Visit Cache Validation (Phase AZ)
+
+- Added `tests/e2e/phase-az.spec.ts` (tests 871–890): 3-cycle 29-module rapid sweep,
+  second-visit no-fallback checks for all 5 production modules, 10/15-module sweeps
+  under 50–100ms gaps, unsafe-buttons disabled after stress sweep, no console errors
+  during rapid sweep, no stale root testid from previous module, full 29-nav 3-cycle
+  stress sweep at 25ms gaps, assemble/deliver/develop group cycle sweeps.
+- Added `scripts/workflow-rapid-switch-smoke.sh` — 37-check smoke covering: Phase AZ
+  deliverables, Suspense + lazy registry integrity (lazyComp × 29, no Placeholder,
+  ModuleFallback testid), no shared mutable globals (window.addEventListener/setTimeout/
+  setInterval), 13 forbidden-pattern security checks, prior phase guards (AY/AX/AW specs,
+  GM/RC docs, smoke scripts), artifact hygiene, tsc, and package:check.
+- Updated `package.json` — added `workflow-rapid-switch:smoke` script.
+- Updated `scripts/package-check.sh` — added Phase AZ block (523 checks total).
+
 ## 0.50.0 — Golden Master Packaging Lock (Phase AY)
 
 - Added `docs/GOLDEN_MASTER.md` — comprehensive Golden Master documentation: HEAD/tag, 12-row
