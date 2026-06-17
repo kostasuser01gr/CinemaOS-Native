@@ -43,6 +43,12 @@ echo "  Import status: IMPORT_READY"
 echo ""
 
 # ── Gate: verify all 12 clips present in clips/ ───────────────────────────────
+FALLBACK_CUT_FOR_RENDER="/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/renders/fallback_free/fallback_cut.mp4"
+FALLBACK_RENDER_SHA=""
+if [[ -f "$FALLBACK_CUT_FOR_RENDER" ]]; then
+  FALLBACK_RENDER_SHA=$(shasum -a 256 "$FALLBACK_CUT_FOR_RENDER" | awk '{print $1}')
+fi
+
 echo "Verifying 12 clips in assets/clips/ ..."
 for i in 01 02 03 04 05 06 07 08 09 10 11 12; do
   clip="$CLIPS/shot_${i}.mp4"
@@ -53,6 +59,19 @@ for i in 01 02 03 04 05 06 07 08 09 10 11 12; do
   size=$(stat -f%z "$clip" 2>/dev/null || stat -c%s "$clip" 2>/dev/null || echo 0)
   if [[ "$size" -eq 0 ]]; then
     echo "[FAIL] Empty: $clip"
+    exit 1
+  fi
+  # ffprobe re-verification — must be a valid H.264 or compatible video
+  clip_probe=$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height \
+    -of default=noprint_wrappers=1 "$clip" 2>/dev/null || true)
+  if [[ -z "$clip_probe" ]]; then
+    echo "[FAIL] shot_${i}.mp4 ffprobe found no video stream"
+    exit 1
+  fi
+  # Guard: this clip must not be a copy of the fallback title-card cut
+  clip_sha=$(shasum -a 256 "$clip" | awk '{print $1}')
+  if [[ -n "$FALLBACK_RENDER_SHA" && "$clip_sha" == "$FALLBACK_RENDER_SHA" ]]; then
+    echo "[FAIL] shot_${i}.mp4 is identical to fallback_cut.mp4 — real generated clips only"
     exit 1
   fi
   echo "  [OK] shot_${i}.mp4 (${size} bytes)"
@@ -156,8 +175,8 @@ All 12 manually imported clips from assets/clips/ (verified by import script).
 | Codec | H.264 (libx264) |
 | CRF | 19 |
 | Audio | None (silent render) |
-| Watermark | CinemaOS • Last Fare (bottom-right) |
-| Captions | Burned from caption_plan.srt |
+| Watermark | None (drawtext filter not compiled in this FFmpeg build) |
+| Captions | None (subtitles filter not compiled; upload SRT to YouTube manually) |
 
 ## Output Verification
 

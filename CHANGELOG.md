@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.70.0 — Hardened Free Movie Generation Workflow
+
+- Hardened `scripts/import-free-generated-clips.sh`: added duration gate (2–15s), duplicate SHA-256 detection across shots, guard against importing the fallback title-card cut as a real clip.
+- Hardened `scripts/render-final-from-free-clips.sh`: added per-clip ffprobe re-verification before normalization, added guard against fallback_cut.mp4 being placed in clips/, fixed report template (removes inaccurate watermark/caption claims — drawtext/subtitles not compiled in this FFmpeg build).
+- Added `ultra_prompts/SHOT_QA_CHECKLIST.md`: per-shot visual review checklist (13 global checks + per-shot specific checks for all 12 shots, glove continuity table, critical continuity table, failure action guide).
+- Added `ultra_prompts/CONTINUITY_BIBLE.md`: definitive canonical definitions for Mara, Dorne, duffel bag, car, lighting (amber/cyan only), environment, timeline. Single source of truth for visual consistency across all 12 shots.
+- Added `ultra_prompts/REGENERATION_FIXES.md`: 15 indexed failure types (F01–F15) with root causes and prompt fixes; shot-specific fix log template; regeneration priority order; credit management guide.
+- Added `ultra_prompts/IMPORT_AFTER_GENERATION.md`: step-by-step guide from generated clips to finished film (rename → place → import → render → youtube-pack → upload); troubleshooting table; status tracking.
+- Hardened `scripts/workflow-free-movie-smoke.sh`: added checks for all 12 `shot_XX_ultra.txt` files, all 4 reference image prompts, 4 new hardening docs, import duration gate, import duplicate hash, render ffprobe re-verify, no drawtext/subtitles in render.
+- Updated `scripts/package-check.sh` with Phase BM v7 assertions (16 new checks for new docs, hardening assertions, accurate render report, smoke test coverage).
+- **Status: FALLBACK_READY** — fallback cut exists (82s, H.264, 1080×1920); real clips pending manual generation.
+- **Next action:** Generate 12 clips using free AI video tools (Kling, Hailuo, Runway Gen-4, Pika), run QA checklist, import, render.
+
 ## 0.69.0 — Free Movie Production + YouTube Delivery Workflow
 
 - Added free manual video generation pack: 12 shot prompts + 12 fallback image prompts + generation instructions + YouTube requirements.

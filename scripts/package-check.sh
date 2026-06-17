@@ -956,6 +956,24 @@ check "production plan references free_generation_pack"   "grep -q 'free_generat
 check "render-final gates on IMPORT_READY"                "grep -q 'IMPORT_READY' scripts/render-final-from-free-clips.sh"
 check "import-clips writes JSON report"                   "grep -q 'free_clip_import_report.json' scripts/import-free-generated-clips.sh"
 
+# ── Phase BM v7: Hardened Free Movie Generation Workflow ──────────────────────
+ULTRA_PACK="/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/free_generation_pack"
+check "SHOT_QA_CHECKLIST.md exists"                       "test -f '${ULTRA_PACK}/ultra_prompts/SHOT_QA_CHECKLIST.md'"
+check "CONTINUITY_BIBLE.md exists"                        "test -f '${ULTRA_PACK}/ultra_prompts/CONTINUITY_BIBLE.md'"
+check "REGENERATION_FIXES.md exists"                      "test -f '${ULTRA_PACK}/ultra_prompts/REGENERATION_FIXES.md'"
+check "IMPORT_AFTER_GENERATION.md exists"                 "test -f '${ULTRA_PACK}/ultra_prompts/IMPORT_AFTER_GENERATION.md'"
+check "import-clips has duration gate"                    "grep -q 'DURATION_OUT_OF_RANGE\|dur_int' scripts/import-free-generated-clips.sh"
+check "import-clips has duplicate hash check"             "grep -q 'DUPLICATE_HASH\|HASH_REGISTRY' scripts/import-free-generated-clips.sh"
+check "import-clips guards against fallback_cut"          "grep -q 'IS_FALLBACK_CUT\|FALLBACK_SHA' scripts/import-free-generated-clips.sh"
+check "render-final does not call drawtext filter"         "! grep -q 'drawtext=' scripts/render-final-from-free-clips.sh"
+check "render-final does not call subtitles filter"       "! grep -q 'subtitles=' scripts/render-final-from-free-clips.sh"
+check "render-final report has accurate watermark note"   "! grep -q 'CinemaOS.*Last Fare.*bottom-right' scripts/render-final-from-free-clips.sh"
+check "render-final re-verifies clips via ffprobe"        "grep -q 'clip_probe' scripts/render-final-from-free-clips.sh"
+check "smoke test checks SHOT_QA_CHECKLIST"               "grep -q 'SHOT_QA_CHECKLIST' scripts/workflow-free-movie-smoke.sh"
+check "smoke test checks ultra shot files"                "grep -q 'shot_.*ultra.txt\|ultra.*shot' scripts/workflow-free-movie-smoke.sh"
+check "smoke test checks reference image files"           "grep -q 'REF_MARA_portrait\|REF_DORNE' scripts/workflow-free-movie-smoke.sh"
+check "CHANGELOG.md has 0.70.0 entry"                     "grep -q '0\.70\.0' CHANGELOG.md"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

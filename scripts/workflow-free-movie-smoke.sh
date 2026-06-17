@@ -122,6 +122,37 @@ if [[ -f "$FALLBACK_CUT" ]]; then
   check "fallback_cut.mp4 non-empty"       "test -s '${FALLBACK_CUT}'"
 fi
 
+# ── Ultra prompts pack ────────────────────────────────────────────────────────
+ULTRA="$PACK/ultra_prompts"
+check "ultra_prompts/ directory exists"               "test -d '$ULTRA'"
+check "MASTER_COPY_PASTE_SHEET.md exists"             "test -f '$ULTRA/MASTER_COPY_PASTE_SHEET.md'"
+check "TOOL_QUICK_REFERENCE.md exists"                "test -f '$ULTRA/TOOL_QUICK_REFERENCE.md'"
+check "PRODUCTION_DIRECTOR_BRIEF.md exists"           "test -f '$PACK/PRODUCTION_DIRECTOR_BRIEF.md'"
+check "SHOT_QA_CHECKLIST.md exists"                   "test -f '$ULTRA/SHOT_QA_CHECKLIST.md'"
+check "CONTINUITY_BIBLE.md exists"                    "test -f '$ULTRA/CONTINUITY_BIBLE.md'"
+check "REGENERATION_FIXES.md exists"                  "test -f '$ULTRA/REGENERATION_FIXES.md'"
+check "IMPORT_AFTER_GENERATION.md exists"             "test -f '$ULTRA/IMPORT_AFTER_GENERATION.md'"
+
+for i in 01 02 03 04 05 06 07 08 09 10 11 12; do
+  check "shot_${i}_ultra.txt exists"  "test -f '$ULTRA/shot_${i}_ultra.txt'"
+done
+
+# ── Reference image prompt files ──────────────────────────────────────────────
+REF="$PACK/reference_images"
+check "reference_images/ directory exists"            "test -d '$REF'"
+check "REF_MARA_portrait.txt exists"                  "test -f '$REF/REF_MARA_portrait.txt'"
+check "REF_DORNE_silhouette.txt exists"               "test -f '$REF/REF_DORNE_silhouette.txt'"
+check "REF_DUFFEL_closeup.txt exists"                 "test -f '$REF/REF_DUFFEL_closeup.txt'"
+check "REF_CAR_interior.txt exists"                   "test -f '$REF/REF_CAR_interior.txt'"
+
+# ── Hardening checks ──────────────────────────────────────────────────────────
+check "import-clips has duration gate"                "grep -q 'DURATION_OUT_OF_RANGE\|dur_int' scripts/import-free-generated-clips.sh"
+check "import-clips has duplicate hash check"         "grep -q 'DUPLICATE_HASH\|HASH_REGISTRY' scripts/import-free-generated-clips.sh"
+check "import-clips checks vs fallback_cut"           "grep -q 'IS_FALLBACK_CUT\|FALLBACK_SHA' scripts/import-free-generated-clips.sh"
+check "render-final does not use drawtext filter"     "! grep -q 'drawtext=' scripts/render-final-from-free-clips.sh"
+check "render-final does not use subtitles filter"    "! grep -q 'subtitles=' scripts/render-final-from-free-clips.sh"
+check "render-final clips re-verified via ffprobe"    "grep -q 'ffprobe.*re-verif\|ffprobe re-verif\|clip_probe' scripts/render-final-from-free-clips.sh"
+
 echo ""
 echo "=== Smoke test: $PASS passed, $FAIL failed ==="
 

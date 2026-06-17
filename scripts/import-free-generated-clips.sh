@@ -24,6 +24,15 @@ declare -a PASSED_SHOTS=()
 declare -a FAILED_SHOTS=()
 declare -a MISSING_SHOTS=()
 
+FALLBACK_CUT="/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/renders/fallback_free/fallback_cut.mp4"
+FALLBACK_SHA=""
+if [[ -f "$FALLBACK_CUT" ]]; then
+  FALLBACK_SHA=$(shasum -a 256 "$FALLBACK_CUT" | awk '{print $1}')
+fi
+
+HASH_REGISTRY="/tmp/cinemaos_import_hashes_$$"
+> "$HASH_REGISTRY"
+
 echo "=== CinemaOS Free Clip Import ==="
 echo "Source:  $SRC"
 echo "Target:  $DST"
@@ -89,6 +98,21 @@ else:
 
   echo "  codec=$codec  ${width}x${height}  dur=${dur}s"
 
+  # Duration check (2–15 seconds — reject too-short or excessively long clips)
+  dur_int=$(python3 -c "
+try:
+    v=float('${dur}')
+    print(int(v))
+except Exception:
+    print(0)
+" 2>/dev/null || echo 0)
+  if [[ "$dur_int" -lt 2 || "$dur_int" -gt 15 ]]; then
+    echo "  [FAIL] shot_${i}.mp4 duration ${dur}s out of accepted range (must be 2–15s)"
+    FAIL=$((FAIL + 1))
+    FAILED_SHOTS+=("shot_${i}.mp4:DURATION_OUT_OF_RANGE:${dur}s")
+    continue
+  fi
+
   # Width > 0
   if [[ "$width" -eq 0 ]]; then
     echo "  [FAIL] shot_${i}.mp4 width=0"
@@ -103,9 +127,26 @@ else:
     echo "  [WARN] Importing anyway — verify after render"
   fi
 
-  # Not identical to any seeded clip (check hash against known placeholder)
   sha=$(shasum -a 256 "$src_file" | awk '{print $1}')
   echo "  sha256=$sha"
+
+  # Duplicate hash check across shots
+  if grep -q "^$sha " "$HASH_REGISTRY" 2>/dev/null; then
+    prev_shot=$(grep "^$sha " "$HASH_REGISTRY" | awk '{print $2}')
+    echo "  [FAIL] shot_${i}.mp4 is identical to $prev_shot (DUPLICATE_HASH — same file placed twice)"
+    FAIL=$((FAIL + 1))
+    FAILED_SHOTS+=("shot_${i}.mp4:DUPLICATE_HASH:${prev_shot}")
+    continue
+  fi
+  echo "$sha shot_${i}.mp4" >> "$HASH_REGISTRY"
+
+  # Not identical to the fallback title-card cut (real generated clips only)
+  if [[ -n "$FALLBACK_SHA" && "$sha" == "$FALLBACK_SHA" ]]; then
+    echo "  [FAIL] shot_${i}.mp4 is identical to fallback_cut.mp4 — real AI-generated clips only"
+    FAIL=$((FAIL + 1))
+    FAILED_SHOTS+=("shot_${i}.mp4:IS_FALLBACK_CUT")
+    continue
+  fi
 
   # Copy to clips/
   cp "$src_file" "$dst_file"
