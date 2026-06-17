@@ -789,6 +789,25 @@ check "no AIzaSy hardcoded (BH)"                         "! grep -rq 'AIzaSy' sr
 check "no bypassGate in components (BH)"                 "! grep -rq 'bypassGate' src/components/"
 check "no autoUpload in components (BH)"                 "! grep -rq 'autoUpload' src/components/"
 
+# ── Phase BI: Final Delivery Pack + Post-Ship Verification Lock ──────────────
+check "phase-bi.spec.ts exists"                          "test -f tests/e2e/phase-bi.spec.ts"
+check "workflow-final-delivery-smoke.sh exists"          "test -f scripts/workflow-final-delivery-smoke.sh"
+check "workflow-final-delivery:smoke in package.json"    "grep -q 'workflow-final-delivery:smoke' package.json"
+check "FINAL_DELIVERY_PACK.md exists"                    "test -f docs/FINAL_DELIVERY_PACK.md"
+check "POST_SHIP_VERIFICATION.md exists"                 "test -f docs/POST_SHIP_VERIFICATION.md"
+check "CHANGELOG.md has 0.60.0 entry"                    "grep -q '0.60.0' CHANGELOG.md"
+check "NATIVE_ARTIFACT_INVENTORY.md exists (BI)"         "test -f docs/NATIVE_ARTIFACT_INVENTORY.md"
+check "MOVIE_SHIP_CHECKLIST.md exists (BI)"              "test -f docs/MOVIE_SHIP_CHECKLIST.md"
+check "no tracked qa-report-*.json (BI)"                 "! git ls-files reports/qa/ | grep -q 'qa-report-.*\.json'"
+check "no .github/workflows directory (BI)"              "! test -d .github/workflows"
+check "no tracked .app bundles in git (BI)"              "! git ls-files | grep -q '\.app'"
+check "no tracked .dmg installers in git (BI)"           "! git ls-files | grep -q '\.dmg'"
+check "no generateVideo in components (BI)"              "! grep -rq 'generateVideo' src/components/"
+check "no autoCommit in components (BI)"                 "! grep -rq 'autoCommit' src/components/"
+check "no AIzaSy hardcoded (BI)"                         "! grep -rq 'AIzaSy' src/components/"
+check "no bypassGate in components (BI)"                 "! grep -rq 'bypassGate' src/components/"
+check "no autoUpload in components (BI)"                 "! grep -rq 'autoUpload' src/components/"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

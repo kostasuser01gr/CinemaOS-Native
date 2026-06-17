@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.60.0 — Final Delivery Pack + Post-Ship Verification Lock (Phase BI)
+
+- Added `docs/FINAL_DELIVERY_PACK.md`: complete delivery pack — project identity (HEAD/tag), final movie artifact (`final.mp4` 80s H.264 1080×1920 2.2 MB), SRT captions, app bundle paths (.app 27 MB, .dmg 9.7 MB), QA state (92%), known skips, deferred items, manual delivery instructions, and safety notes.
+- Added `docs/POST_SHIP_VERIFICATION.md`: complete post-ship verification matrix — typecheck, package-check gate, 6-smoke script matrix, E2E phase gate, full E2E suite, qa:all, artifact verification, checksum generation, no-tracked-artifacts check, no .github/workflows check, manual install verification, rollback strategy, and ship/no-ship criteria table.
+- Added `scripts/workflow-final-delivery-smoke.sh` (~54 checks) verifying both new docs, movie artifacts, doc content assertions, package.json registration, prior phase doc existence, lazyComp count, no tracked QA reports, no .github/workflows, 21 security forbidden-pattern checks, tsc, and package:check.
+- Added `tests/e2e/phase-bi.spec.ts` (tests 1051–1070): full final-ship regression sweep — app shell, all 29 navs, command center, project library, delivery, native workspace, capability center, render, unsafe buttons disabled, timeline/captions data counts, QA compliance, script studio, agent studio, topbar pills, command input gating, no placeholder text, scene planner, 12-module no-errors sweep, Google integration, error boundary.
+- Hardened `package-check.sh` with Phase BI assertions (655 total checks).
+- Locked expected E2E count at 1070 with 2 known acceptable browser-mode skips.
+- Preserved local-only, no-remote, no-paid-automation, no-auto-upload security posture.
+
 ## 0.59.0 — Movie Ship Lock (Phase BH)
 
 - Added `docs/NATIVE_ARTIFACT_INVENTORY.md`: comprehensive inventory of all app and movie artifacts — `final.mp4` (80s H.264 1080×1920, 2.2 MB), `.app` (27 MB), `.dmg` (9.7 MB), 12 seed clips, SRT captions, QA 92%.
