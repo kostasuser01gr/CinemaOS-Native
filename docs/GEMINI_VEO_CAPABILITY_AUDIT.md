@@ -53,19 +53,32 @@
 
 ### VIDEO GENERATION (Veo) — BLOCKED ✗
 
-| Model | HTTP | Notes |
-|-------|------|-------|
-| `veo-2.0-generate-001` | 400 | "exclusively available to users with Google Cloud Platform billing enabled" |
-| `veo-3.0-generate-001` | 429 | RESOURCE_EXHAUSTED (no quota) |
-| `veo-3.0-fast-generate-001` | 429 | RESOURCE_EXHAUSTED |
-| `veo-3.1-generate-preview` | 429 | RESOURCE_EXHAUSTED |
-| `veo-3.1-fast-generate-preview` | 429 | RESOURCE_EXHAUSTED |
-| `veo-3.1-lite-generate-preview` | not tested | |
+**Full probe run — 2026-06-17 — all 5 models attempted, all failed:**
 
-**Veo-2.0** is explicit: billing required.  
-**Veo-3.0+** gives 429 (likely also billing-gated; quota is 0 without billing).
+| Model | HTTP | Code | Error summary |
+|-------|------|------|---------------|
+| `veo-3.1-lite-generate-preview` | 429 | RESOURCE_EXHAUSTED | "exceeded current quota, check plan and billing details" |
+| `veo-3.0-fast-generate-001` | 429 | RESOURCE_EXHAUSTED | same |
+| `veo-2.0-generate-001` | **400** | **FAILED_PRECONDITION** | **"exclusively available to users with GCP billing enabled"** |
+| `veo-3.1-fast-generate-preview` | 429 | RESOURCE_EXHAUSTED | same |
+| `veo-3.0-generate-001` | 429 | RESOURCE_EXHAUSTED | same |
+
+Both `duration_seconds=4` and no-duration configs tried per model — same errors.
+
+**Veo-2.0** is unambiguous: billing required (400 FAILED_PRECONDITION).
+**Veo-3.x** quota is 0 without billing (429 RESOURCE_EXHAUSTED with billing message).
 
 **Fix:** Enable GCP billing on the Google Cloud project linked to this API key.
+
+### TEXT GENERATION — BLOCKED (quota exhausted 2026-06-17)
+
+| Model | Status | Notes |
+|-------|--------|-------|
+| `gemini-2.5-flash` | 429 EXHAUSTED | Daily free quota used by prior session |
+| `gemini-2.0-flash` | 429 EXHAUSTED | Same |
+| `gemini-1.5-flash` | 404 NOT_FOUND | Model not available on v1beta |
+
+**Previously confirmed ENABLED** (8 documents generated). Quota reset expected within 24 hours. This does NOT affect Veo unblock path — Veo requires billing regardless.
 
 ---
 

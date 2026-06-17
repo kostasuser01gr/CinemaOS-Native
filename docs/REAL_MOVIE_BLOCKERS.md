@@ -1,8 +1,26 @@
 # Real Movie Generation — Blockers Report
 
-## Status: PARTIAL (Blocker 1 Resolved / Blocker 2 Remains)
+## Status: BLOCKED — Veo Probe Failed (All Models)
 
-**Updated:** 2026-06-17 (capability recheck — Phase BM)
+**Updated:** 2026-06-17 (Phase BM v3 — full probe exhaustion run)
+
+### Veo Probe Run — 2026-06-17 17:21 UTC — HARD STOP
+
+All 5 Veo models attempted. All failed. No probe clip generated.
+
+| Model | HTTP | Code | Error |
+|-------|------|------|-------|
+| `veo-3.1-lite-generate-preview` | 429 | RESOURCE_EXHAUSTED | "exceeded your current quota, check plan and billing details" |
+| `veo-3.0-fast-generate-001` | 429 | RESOURCE_EXHAUSTED | same |
+| `veo-2.0-generate-001` | 400 | FAILED_PRECONDITION | **"exclusively available to users with GCP billing enabled"** |
+| `veo-3.1-fast-generate-preview` | 429 | RESOURCE_EXHAUSTED | same |
+| `veo-3.0-generate-001` | 429 | RESOURCE_EXHAUSTED | same |
+
+Text generation also failing: `gemini-2.5-flash` and `gemini-2.0-flash` both returning 429 (daily quota exhausted from prior session).
+
+**Root cause:** GCP billing not enabled on the Google Cloud project linked to this API key. All Veo calls require billing. Text quota also exhausted.
+
+---
 
 ---
 

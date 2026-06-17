@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.67.0 — Real Movie Veo Probe: BLOCKED — GCP Billing Required (Phase BM v4)
+
+- Ran full Veo probe against all 5 available models (`veo-3.1-lite`, `veo-3.0-fast`, `veo-2.0`, `veo-3.1-fast`, `veo-3.0`), both `duration_seconds=4` and no-duration configs.
+- All models failed: Veo 2.0 → 400 FAILED_PRECONDITION (explicit GCP billing message); Veo 3.x → 429 RESOURCE_EXHAUSTED (quota=0, billing gate).
+- Text models also 429 (daily free-tier quota exhausted from prior session; resets within 24h — irrelevant to Veo block).
+- `probe_01.mp4` does NOT exist. Zero bytes generated. No fake success.
+- Updated `docs/REAL_MOVIE_BLOCKERS.md`: status BLOCKED, full error table per model.
+- Updated `docs/GEMINI_VEO_CAPABILITY_AUDIT.md`: Veo section now shows all 5 model results with exact HTTP codes; text section shows quota exhaustion.
+- Updated `docs/REAL_DELIVERY_HANDOFF_FOR_REVIEWER.md`: honest BLOCKED status, probe run summary, required next action.
+- Updated `docs/REAL_MOVIE_BUDGET_GATE.md`: status STOP — GCP BILLING REQUIRED, exact error log for all 5 models.
+- **Final status: BLOCKED.** Singular unblock: enable GCP billing at console.cloud.google.com/billing, then re-run `python3 scripts/veo-probe-budget-gate.py --confirm`.
+
 ## 0.66.0 — Real Movie Budget Gate + One-Clip Veo Probe Lock (Phase BM v3)
 
 - Added `docs/REAL_MOVIE_BUDGET_GATE.md`: hard €50 budget cap gate with current status (PROBE_PENDING), key presence (no exposure), gate checklist, pricing table with confidence levels, and hard-stop rules for billing/quota/quality/budget failures.

@@ -1,8 +1,22 @@
-# Real Delivery Handoff for Reviewer — Phase BM (Updated)
+# Real Delivery Handoff for Reviewer — Phase BM v3 (Updated)
 
-## Honest Status: PARTIAL
+## Honest Status: BLOCKED
 
-Real AI-generated text production materials exist. The final movie does not exist yet because Veo video generation requires GCP billing.
+Real AI-generated text production materials exist. The final movie does not exist.
+
+### Phase BM v3 Probe Results — 2026-06-17
+
+A full Veo probe was attempted (all 5 available models, both `duration_seconds=4` and no-duration configs). Every model failed:
+
+- Veo 3.x (lite/fast/standard/3.1-fast): HTTP 429 RESOURCE_EXHAUSTED — "exceeded your current quota, please check your plan and billing details"
+- Veo 2.0: HTTP 400 FAILED_PRECONDITION — "exclusively available to users with GCP billing enabled"
+- Text models (gemini-2.5-flash, gemini-2.0-flash): HTTP 429 — daily free-tier quota exhausted from prior session
+
+**probe_01.mp4 does NOT exist. Zero bytes generated.**
+
+Root cause is singular: **GCP billing is not enabled.** All Veo models require billing. Text quota will reset within 24h but is irrelevant to the video block.
+
+**No fake success. No placeholder video. No workaround available without billing.**
 
 ---
 
@@ -61,7 +75,7 @@ This file was not touched. It is preserved as-is.
 
 ## Steps to Complete the Movie
 
-### Step 1 — Enable GCP Billing (5 minutes)
+### Step 1 — Enable GCP Billing (REQUIRED — nothing works without this)
 
 Visit the Google Cloud Console billing page and link billing to the project associated with this API key. This unlocks both Imagen and Veo.
 
