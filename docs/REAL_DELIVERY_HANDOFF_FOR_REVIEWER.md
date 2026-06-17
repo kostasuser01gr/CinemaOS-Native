@@ -1,166 +1,76 @@
-# Real Delivery Handoff for Reviewer — Phase BM v3 (Updated)
+# Real Delivery Handoff for Reviewer — Last Fare Episode 1
 
-## Honest Status: BLOCKED
+## Honest Status: FALLBACK_READY
 
-Real AI-generated text production materials exist. The final movie does not exist.
+Real AI-generated text production materials exist. The fallback cut exists and is uploadable
+as a proof-of-concept. The real AI video film does not exist yet.
 
-### Phase BM v3 Probe Results — 2026-06-17
-
-A full Veo probe was attempted (all 5 available models, both `duration_seconds=4` and no-duration configs). Every model failed:
-
-- Veo 3.x (lite/fast/standard/3.1-fast): HTTP 429 RESOURCE_EXHAUSTED — "exceeded your current quota, please check your plan and billing details"
-- Veo 2.0: HTTP 400 FAILED_PRECONDITION — "exclusively available to users with GCP billing enabled"
-- Text models (gemini-2.5-flash, gemini-2.0-flash): HTTP 429 — daily free-tier quota exhausted from prior session
-
-**probe_01.mp4 does NOT exist. Zero bytes generated.**
-
-Root cause is singular: **GCP billing is not enabled.** All Veo models require billing. Text quota will reset within 24h but is irrelevant to the video block.
-
-**No fake success. No placeholder video. No workaround available without billing.**
+**Updated:** 2026-06-17
+**Commit:** 8d755d6 (tag: free-movie-generation-workflow-hardened)
 
 ---
 
-## What Changed Since Phase BL
+## Why Paid Veo API Is Blocked
 
-Phase BL documented the seeded `final.mp4` as "READY." That was incorrect — the file is an FFmpeg concat of 12 solid-colour placeholder clips with no real AI content.
+All 5 Veo models were probed (Phase BM). Every model failed:
 
-In Phase BM:
-1. The Gemini API key was stored in the Keychain (service: `com.cinemaos.native`, account: `gemini-api-key`)
-2. The key was verified live — HTTP 200, 50 models available
-3. Text generation was confirmed working: `gemini-2.5-flash` responded successfully
-4. Image generation was tested: BLOCKED (paid plan required)
-5. Veo video generation was tested (all 6 models): BLOCKED (GCP billing required)
-6. All text production materials were generated via real Gemini API calls
+- Veo 3.x: HTTP 429 RESOURCE_EXHAUSTED (quota, billing required)
+- Veo 2.0: HTTP 400 FAILED_PRECONDITION (GCP billing not enabled)
+
+**Root cause:** GCP billing not enabled. No paid calls will be attempted.
 
 ---
 
-## What Is on Disk Now
+## What Exists
 
-### Real AI-Generated Content (NEW — produced this session)
+### Real AI-Generated Text Materials
 
-```
-/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/
-  brief/scene_plan.md             8,275 bytes  — Gemini 2.5 Flash
-  brief/audio_plan.md            11,570 bytes  — Gemini 2.5 Flash
-  brief/render_assembly_plan.md  12,508 bytes  — Gemini 2.5 Flash
-  shots/shot_list.md             16,305 bytes  — Gemini 2.5 Flash
-  prompts/veo_prompts.md         10,870 bytes  — Gemini 2.5 Flash
-  prompts/image_prompts.md        9,221 bytes  — Gemini 2.5 Flash
-  captions/caption_plan.srt       2,662 bytes  — Gemini 2.5 Flash
-  qa/production_readiness.md     10,520 bytes  — Gemini 2.5 Flash
-```
+| File | Status |
+|------|--------|
+| Scene plan | `real_delivery/brief/scene_plan.md` — DELIVERED |
+| Shot list | `real_delivery/shots/shot_list.md` — DELIVERED |
+| Veo prompts | `real_delivery/prompts/veo_prompts.md` — DELIVERED |
+| Caption plan | `real_delivery/captions/caption_plan.srt` — DELIVERED |
+| Audio plan | `real_delivery/brief/audio_plan.md` — DELIVERED |
 
-Total: 8 files, ~81,931 bytes of real AI-generated production content.
+### Free Manual Generation Pack
 
-### Seeded Placeholder (UNCHANGED — NOT a deliverable)
+- 12 shot prompts, 12 ultra-quality prompts (3 tool variants each)
+- 4 reference image prompts (Mara, Dorne, Duffel, Car)
+- SHOT_QA_CHECKLIST.md, CONTINUITY_BIBLE.md, REGENERATION_FIXES.md, IMPORT_AFTER_GENERATION.md
+- MASTER_COPY_PASTE_SHEET.md, TOOL_QUICK_REFERENCE.md, PRODUCTION_DIRECTOR_BRIEF.md
 
-```
-/Users/user/CinemaOS/projects/last_fare_ep1/renders/final/final.mp4
-  SHA-256: 84c7ac0fea7455ba31ded269c450af19c4d0d12f2f32b29ba34f9be2996dda3c
-  Content: 12 FFmpeg-concatenated solid-colour placeholder clips
-  AI content: NONE
-```
+### Video Files
 
-This file was not touched. It is preserved as-is.
+| File | Status |
+|------|--------|
+| `renders/fallback_free/fallback_cut.mp4` | EXISTS — H.264, 1080x1920, 82s, 224K |
+| `renders/final_real/final.mp4` | DOES NOT EXIST |
+| `youtube_delivery_pack/Last_Fare_Episode_1_FINAL.mp4` | EXISTS (fallback source) |
 
-### Missing (Blocked)
+### Scripts (all hardened — 801 package checks, 106 smoke checks pass)
 
-```
-/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/assets/reference_frames/  — 0 files (billing blocked)
-/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/assets/clips/             — 0 files (billing blocked)
-/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/renders/final_real/       — 0 files (no clips yet)
-```
+- import: duration gate, duplicate SHA, fallback guard
+- render: per-clip ffprobe, fallback guard, accurate report
+- smoke: 106 checks covering ultra prompts, refs, hardening
 
 ---
 
-## Steps to Complete the Movie
+## Fallback Cut
 
-### Step 1 — Enable GCP Billing (REQUIRED — nothing works without this)
+Python/Pillow title cards per shot → FFmpeg assembly. H.264. Proves pipeline.
+NOT the real AI video film. SHA-256: 29b82c3ae18ac4207af2006f3cdbe569f8478aac30f3c015797b870b8020cb22
 
-Visit the Google Cloud Console billing page and link billing to the project associated with this API key. This unlocks both Imagen and Veo.
-
-```bash
-# After billing is enabled, verify:
-python3 -c "
-import subprocess, google.genai as genai
-key = subprocess.check_output(['security','find-generic-password','-s','com.cinemaos.native','-a','gemini-api-key','-w'],text=True).strip()
-client = genai.Client(api_key=key)
-op = client.models.generate_videos(model='veo-3.0-fast-generate-001', prompt='test', config={'aspect_ratio':'9:16'})
-print('Veo operation started:', op.name[:40])
-"
-```
-
-### Step 2 — Generate 12 Video Clips (~30-60 minutes)
-
-The Veo prompts are ready at:
-```
-real_delivery/prompts/veo_prompts.md
-```
-
-Each prompt specifies model, positive/negative prompt, duration, continuity anchor, and output path. Generate each clip and save to:
-```
-real_delivery/assets/clips/shot_01.mp4
-real_delivery/assets/clips/shot_02.mp4
-...
-real_delivery/assets/clips/shot_12.mp4
-```
-
-Verify each clip:
-```bash
-ffprobe -v error -show_entries format=duration -of csv=p=0 real_delivery/assets/clips/shot_01.mp4
-```
-
-### Step 3 — Render Final Movie
-
-Run the FFmpeg assembly commands from:
-```
-real_delivery/brief/render_assembly_plan.md
-```
-
-Output target:
-```
-real_delivery/renders/final_real/final.mp4
-```
-
-The render plan includes:
-- Concat all 12 clips
-- Add watermark "CinemaOS • Last Fare" bottom-right
-- Burn-in captions
-- Encode: H.264 CRF 18, AAC 192k, 1080x1920, 24fps
-
-### Step 4 — Verify Final Delivery
-
-```bash
-ffprobe real_delivery/renders/final_real/final.mp4
-shasum -a 256 real_delivery/renders/final_real/final.mp4
-```
-
-Check: codec H.264, 1080x1920, ~90s, audio present, watermark visible, no placeholder markers.
+Note: drawtext/subtitles FFmpeg filters not compiled in this build — no watermark, no burned captions.
 
 ---
 
-## How the App Handles This State
+## Next Step (Manual)
 
-The CinemaOS capability gate (`src/lib/capabilities.ts`) correctly shows all generation routes as DISABLED when the key has no Veo quota. The UI safely prevents any generation attempt. No unsafe automation exists.
-
-Once billing is enabled:
-1. Open CinemaOS Native (`npm run tauri:dev`)
-2. Navigate to Capability Center — capability discovery will update automatically
-3. Navigate to Generation Queue
-4. Queue Veo shots with confirmation (18 credits per shot)
-5. Navigate to Render Module → render final output
-
----
-
-## Review Checklist
-
-- [ ] `real_delivery/brief/scene_plan.md` readable and production-quality
-- [ ] `real_delivery/shots/shot_list.md` has 12 shots with full technical specs
-- [ ] `real_delivery/prompts/veo_prompts.md` has 12 ready-to-queue Veo prompts
-- [ ] `real_delivery/captions/caption_plan.srt` has correct SRT format with timecodes
-- [ ] GCP billing enabled on account
-- [ ] 12 real Veo clips generated and verified
-- [ ] Final render produced at `real_delivery/renders/final_real/final.mp4`
-- [ ] ffprobe confirms 9:16, H.264, ~90s, audio present
-- [ ] Watermark visible in playback
-- [ ] No HeyGen used at any stage
+To produce real final film:
+1. Generate 12 clips: Kling / Hailuo / Runway Gen-4 / Pika (free tier)
+   See: `free_generation_pack/ultra_prompts/MASTER_COPY_PASTE_SHEET.md`
+2. QA each: `free_generation_pack/ultra_prompts/SHOT_QA_CHECKLIST.md`
+3. Place as shot_01.mp4...shot_12.mp4 in `assets/manual_imports/`
+4. Run: `npm run free-movie:import-clips && npm run free-movie:render-final && npm run free-movie:youtube-pack`
+5. Upload via: `docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md`

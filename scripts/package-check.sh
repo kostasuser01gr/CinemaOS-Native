@@ -872,7 +872,7 @@ check "GEMINI_VEO_CAPABILITY_AUDIT.md exists"             "test -f docs/GEMINI_V
 check "REAL_MOVIE_DELIVERY_MANIFEST.md exists"            "test -f docs/REAL_MOVIE_DELIVERY_MANIFEST.md"
 check "REAL_DELIVERY_HANDOFF_FOR_REVIEWER.md exists"      "test -f docs/REAL_DELIVERY_HANDOFF_FOR_REVIEWER.md"
 check "REAL_MOVIE_BLOCKERS: blocker documented"           "grep -qE 'BLOCKED|ACTIVE|RESOLVED' docs/REAL_MOVIE_BLOCKERS.md"
-check "REAL_MOVIE_DELIVERY_MANIFEST: BLOCKED status"      "grep -q 'BLOCKED' docs/REAL_MOVIE_DELIVERY_MANIFEST.md"
+check "REAL_MOVIE_DELIVERY_MANIFEST: non-READY status"    "grep -qE 'BLOCKED|FALLBACK_READY|PARTIAL' docs/REAL_MOVIE_DELIVERY_MANIFEST.md"
 check "GEMINI_VEO_CAPABILITY_AUDIT: BLOCKED status"       "grep -q 'BLOCKED' docs/GEMINI_VEO_CAPABILITY_AUDIT.md"
 check "CHANGELOG.md has 0.64.0 entry"                     "grep -q '0.64.0' CHANGELOG.md"
 check "no AIzaSy hardcoded (BM)"                          "! grep -rq 'AIzaSy' src/components/"
@@ -883,7 +883,7 @@ check "REAL_PRODUCTION_MATERIALS_MANIFEST.md exists"      "test -f docs/REAL_PRO
 check "REAL_PRODUCTION_MATERIALS_MANIFEST: PARTIAL"       "grep -q 'PARTIAL' docs/REAL_PRODUCTION_MATERIALS_MANIFEST.md"
 check "REAL_MOVIE_BLOCKERS: Blocker 1 RESOLVED"           "grep -q 'RESOLVED' docs/REAL_MOVIE_BLOCKERS.md"
 check "REAL_MOVIE_BLOCKERS: Blocker 2 ACTIVE"             "grep -q 'ACTIVE' docs/REAL_MOVIE_BLOCKERS.md"
-check "REAL_MOVIE_DELIVERY_MANIFEST: PARTIAL"             "grep -q 'PARTIAL' docs/REAL_MOVIE_DELIVERY_MANIFEST.md"
+check "REAL_MOVIE_DELIVERY_MANIFEST: delivery note"       "grep -qE 'NOT DELIVERED|DELIVERED|FALLBACK_READY' docs/REAL_MOVIE_DELIVERY_MANIFEST.md"
 check "GEMINI_VEO_CAPABILITY_AUDIT: PARTIAL"              "grep -q 'PARTIAL' docs/GEMINI_VEO_CAPABILITY_AUDIT.md"
 check "GEMINI_VEO_CAPABILITY_AUDIT: Text ENABLED"         "grep -q 'ENABLED' docs/GEMINI_VEO_CAPABILITY_AUDIT.md"
 check "scene_plan.md on disk"                             "test -f '/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/brief/scene_plan.md'"
@@ -973,6 +973,17 @@ check "smoke test checks SHOT_QA_CHECKLIST"               "grep -q 'SHOT_QA_CHEC
 check "smoke test checks ultra shot files"                "grep -q 'shot_.*ultra.txt\|ultra.*shot' scripts/workflow-free-movie-smoke.sh"
 check "smoke test checks reference image files"           "grep -q 'REF_MARA_portrait\|REF_DORNE' scripts/workflow-free-movie-smoke.sh"
 check "CHANGELOG.md has 0.70.0 entry"                     "grep -q '0\.70\.0' CHANGELOG.md"
+
+# ── Phase BM v8: YouTube Delivery Finalization ────────────────────────────────
+check "YOUTUBE_UPLOAD_OPERATOR_GUIDE.md exists"           "test -f docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md"
+check "operator guide has manual upload steps"            "grep -q 'studio.youtube.com\|Upload videos' docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md"
+check "operator guide has FALLBACK_READY status"          "grep -q 'FALLBACK_READY' docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md"
+check "operator guide has no auto-publish"                "grep -q 'DO NOT auto-publish\|DO NOT use YouTube API' docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md"
+check "submission_note has no watermark claim"            "! grep -q 'Watermark.*CinemaOS.*Last Fare' '/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/submission_note_to_foxelli.txt'"
+check "submission_note has no captions burned claim"      "! grep -q 'Captions: 3 dialogue lines burned in' '/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/submission_note_to_foxelli.txt'"
+check "submission_note discloses fallback status"         "grep -q 'FALLBACK\|proof-of-concept' '/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/submission_note_to_foxelli.txt'"
+check "pinned_comment has no aistudio.google.com"         "! grep -q 'aistudio.google.com' '/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/pinned_comment.txt'"
+check "CHANGELOG.md has 0.71.0 entry"                     "grep -q '0\.71\.0' CHANGELOG.md"
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""

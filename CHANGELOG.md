@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.71.0 — YouTube Delivery Finalization (Fallback Route)
+
+- Created `docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md`: step-by-step manual upload instructions, exact file paths, title/description/tags sources, thumbnail prompt path, post-upload pinned comment step, Foxelli submission step, upgrade path to real final film.
+- Updated `docs/FREE_MOVIE_DELIVERY_STATUS.md`: reflects FALLBACK_READY, accurate fallback metadata (SHA, codec, duration), YouTube pack file table, script commands reference.
+- Updated `docs/REAL_MOVIE_DELIVERY_MANIFEST.md`: accurate FALLBACK_READY status, corrected delivery table, no false claims about watermark or captions.
+- Updated `docs/REAL_DELIVERY_HANDOFF_FOR_REVIEWER.md`: accurate FALLBACK_READY status, corrects previous BLOCKED label, full upgrade path.
+- Fixed `youtube_delivery_pack/submission_note_to_foxelli.txt`: removed inaccurate "Watermark: CinemaOS" and "Captions: 3 dialogue lines burned in" claims (drawtext/subtitles not compiled in this FFmpeg build).
+- Fixed `youtube_delivery_pack/pinned_comment.txt`: removed inaccurate reference to aistudio.google.com and "caption burn/watermark" pipeline; now accurately describes Python/Pillow + FFmpeg assembly.
+- **Status: FALLBACK_READY** — proof-of-concept fallback cut ready to upload; real AI clips pending manual generation.
+- **Next action:** Upload `youtube_delivery_pack/Last_Fare_Episode_1_FINAL.mp4` manually to YouTube Studio per `docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md`.
+
 ## 0.70.0 — Hardened Free Movie Generation Workflow
 
 - Hardened `scripts/import-free-generated-clips.sh`: added duration gate (2–15s), duplicate SHA-256 detection across shots, guard against importing the fallback title-card cut as a real clip.
