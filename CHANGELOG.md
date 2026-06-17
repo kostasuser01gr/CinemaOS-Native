@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.64.0 — Real Movie Generation: BLOCKED (Phase BM)
+
+- CRITICAL CORRECTION: Prior phases (BK/BL) documented a seeded/demo render as delivery. That file (`final.mp4`, SHA-256: `84c7ac0fea…`) is FFmpeg concatenation of 12 local placeholder clips — NOT real AI-generated video.
+- Added `docs/REAL_CREATIVE_BRIEF.md`: complete client brief with all constraints — 9:16 portrait, no HeyGen, Veo generation required, watermark, "Last Fare" logline, 7 scenes, 2 characters (Mara/Dorne), 3 locations, visual style, audio.
+- Added `docs/REAL_MOVIE_BLOCKERS.md`: precise blocker report — Blocker 1: No Gemini API key in macOS Keychain (`com.cinemaos.native` / `gemini-api-key` — not found); Blocker 2: Veo requires Google Cloud Vertex AI access (not standard Gemini API — restricted beta); Blocker 3: existing final.mp4 is seeded placeholder (informational).
+- Added `docs/GEMINI_VEO_CAPABILITY_AUDIT.md`: technical audit of capability gate state — Keychain key absent (confirmed via `security find-generic-password`), all capability gates DISABLED, Veo not available on standard API, Vertex AI + approval required.
+- Added `docs/REAL_MOVIE_DELIVERY_MANIFEST.md`: delivery manifest — status BLOCKED, current seeded file documented (NOT real delivery), intended delivery documented for post-unblock.
+- Added `docs/REAL_DELIVERY_HANDOFF_FOR_REVIEWER.md`: honest reviewer briefing — exactly what is on disk (seeded placeholder), why the real movie was not made (no key + no Veo access), precise step-by-step unblock procedure.
+- Added `scripts/workflow-real-movie-generation-smoke.sh` (~55 checks): all 5 BM docs, BLOCKED status in all docs, creative brief content, prior-phase docs, E2E registration, no key exposure in docs/scripts, capability gate integrity, safety invariants, tsc, package:check.
+- Added `tests/e2e/phase-real-movie-generation.spec.ts` (tests 1131–1150): full 29-module stability sweep, generation queue reachable, capability center reachable, render module unsafe buttons disabled, no placeholder text, no console errors.
+- Hardened `package-check.sh` with Phase BM assertions (716 total checks).
+- **Final delivery status: BLOCKED** — no real AI-generated movie can be produced until operator adds Gemini key and obtains Vertex AI Veo access.
+
 ## 0.63.0 — Full-Scale Movie Delivery Execution Lock (Phase BL)
 
 - Added `docs/REQUEST_SOURCE_AUDIT.md`: formal audit of where the request was found (FoxelliGroup PDF → mockSeed.ts → existing artifacts), completeness assessment, PROCEED decision.

@@ -862,6 +862,22 @@ check "no generateVideo in components (BL)"               "! grep -rq 'generateV
 check "no autoCommit in components (BL)"                  "! grep -rq 'autoCommit' src/components/"
 check "no AIzaSy hardcoded (BL)"                          "! grep -rq 'AIzaSy' src/components/"
 
+# ── Phase BM: Real Movie Generation — BLOCKED ─────────────────────────────────
+check "phase-real-movie-generation.spec.ts exists"        "test -f tests/e2e/phase-real-movie-generation.spec.ts"
+check "workflow-real-movie-generation-smoke.sh exists"    "test -f scripts/workflow-real-movie-generation-smoke.sh"
+check "workflow-real-movie-generation:smoke in pkg"       "grep -q 'workflow-real-movie-generation:smoke' package.json"
+check "REAL_CREATIVE_BRIEF.md exists"                     "test -f docs/REAL_CREATIVE_BRIEF.md"
+check "REAL_MOVIE_BLOCKERS.md exists"                     "test -f docs/REAL_MOVIE_BLOCKERS.md"
+check "GEMINI_VEO_CAPABILITY_AUDIT.md exists"             "test -f docs/GEMINI_VEO_CAPABILITY_AUDIT.md"
+check "REAL_MOVIE_DELIVERY_MANIFEST.md exists"            "test -f docs/REAL_MOVIE_DELIVERY_MANIFEST.md"
+check "REAL_DELIVERY_HANDOFF_FOR_REVIEWER.md exists"      "test -f docs/REAL_DELIVERY_HANDOFF_FOR_REVIEWER.md"
+check "REAL_MOVIE_BLOCKERS: BLOCKED status"               "grep -q 'BLOCKED' docs/REAL_MOVIE_BLOCKERS.md"
+check "REAL_MOVIE_DELIVERY_MANIFEST: BLOCKED status"      "grep -q 'BLOCKED' docs/REAL_MOVIE_DELIVERY_MANIFEST.md"
+check "GEMINI_VEO_CAPABILITY_AUDIT: BLOCKED status"       "grep -q 'BLOCKED' docs/GEMINI_VEO_CAPABILITY_AUDIT.md"
+check "CHANGELOG.md has 0.64.0 entry"                     "grep -q '0.64.0' CHANGELOG.md"
+check "no AIzaSy hardcoded (BM)"                          "! grep -rq 'AIzaSy' src/components/"
+check "no generateVideo in components (BM)"               "! grep -rq 'generateVideo' src/components/"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="
