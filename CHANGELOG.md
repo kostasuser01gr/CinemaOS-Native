@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.74.0 — External Ultra-Free Video Pipeline (Wan 2.1 T2V + Node Discovery)
+
+- **ComfyUI-VideoHelperSuite** installed at `custom_nodes/ComfyUI-VideoHelperSuite/` — adds `VHS_VideoCombine` with native `video/h264-mp4` export (no ffmpeg workaround needed).
+- **Node discovery** (`local-video-nodecheck.sh`): queries ComfyUI 0.25.0 `object_info`, checks all Wan 2.1 T2V and LTX-Video required node classes, writes MD+JSON report; outputs `NODE_READY` / `NODE_PARTIAL` / `LOCAL_GENERATION_BLOCKED`. Result: **NODE_READY** (8/8 Wan, 9/9 LTX-Video nodes confirmed in live ComfyUI).
+- **Workflow builder rewritten** for ComfyUI 0.25.0 node names: `UNETLoader` (replaces `LTXVLoader`), `VAEDecode` (replaces `LTXVDecoder`), `CLIPLoader(type=wan)`, `WanImageToVideo` pipeline, `DualCLIPLoader(type=ltxv)` for LTX-Video. Adds `build_wan_t2v_workflow()`, `build_wan_test_clip_workflow()`, `--test-clip` flag, `--model wan` option, `MP4_FORMAT` constant.
+- **Wan 2.1 T2V 1.3B** selected as primary local model (Apache 2.0, `kijai/WanVideo_comfy`): UNet 2.7GB + VAE bf16 + umt5-xxl-enc fp8 6.4GB — all downloading to `AI_LOCAL_VIDEO/ComfyUI/models/`.
+- **Hybrid plan** (`HYBRID_ULTRA_FREE_GENERATION_PLAN.md`): Track A+B = local ComfyUI for shots 02–04, 07–09, 11–12; Track C = Runway Gen-4 manual for face shots 01, 05, 06, 10. Full workflow diagram, per-shot frame counts, fallback routing.
+- **1 new npm script**: `local-video:nodecheck`.
+- **Package check Phase BM v11** (24 new checks) — 890 total, 0 failures.
+- **Status: LOCAL_GENERATION_BLOCKED** (models downloading ~9GB). Unblocks to `LOCAL_DRAFT_READY` once UNet + encoder + VAE are on disk.
+- **Next action:** Wait for downloads → `npm run local-video:test` → `npm run local-video:generate-all`.
+
 ## 0.73.0 — Ultra Free Local Video Brain + ComfyUI Generation Bridge
 
 - **ComfyUI installed** at `/Volumes/CORSAIR/Workspace/AI_LOCAL_VIDEO/ComfyUI` (outside repo); venv created with torch 2.12 + MPS available (Apple Silicon GPU acceleration confirmed).
