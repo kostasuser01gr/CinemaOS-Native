@@ -79,6 +79,7 @@
     "workflow-native-artifact:smoke": "bash scripts/workflow-native-artifact-smoke.sh",
     "workflow-movie-ship:smoke": "bash scripts/workflow-movie-ship-smoke.sh",
     "workflow-final-delivery:smoke": "bash scripts/workflow-final-delivery-smoke.sh",
+    "workflow-creator-brief:smoke": "bash scripts/workflow-creator-brief-smoke.sh",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"
   },

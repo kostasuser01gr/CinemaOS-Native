@@ -103,6 +103,10 @@ const SubmissionPackStudio = lazyComp(() =>
   import("./SubmissionPackStudio").then((m) => ({ default: m.SubmissionPackStudio }))
 );
 
+// Phase BJ: Creator Brief — named export, integrated into CommandCenter as a section.
+// Not in MODULES (no new ModuleKey added — all 29 slots occupied).
+export { CreatorBriefStudio } from "./CreatorBriefStudio";
+
 // Retained for future modules; not wired into MODULES.
 export const Placeholder = (name: string): ComponentType => {
   const label = name.replace(/([A-Z])/g, " $1").trim();

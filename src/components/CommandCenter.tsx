@@ -11,6 +11,7 @@ import { actions } from "@store/actions";
 import api from "@commands/index";
 import { select } from "@lib/db/index";
 import { ReadinessRing, DesignPrimitivesShowcase } from "./ui/Primitives";
+import { CreatorBriefStudio } from "./CreatorBriefStudio";
 
 // ── Pipeline definition ────────────────────────────────────────────────────────
 
@@ -350,6 +351,9 @@ export function CommandCenter() {
         </section>
 
         <DesignPrimitivesShowcase />
+
+        {/* Phase BJ: Creator Brief — movie builder mode, always rendered below dashboard */}
+        <CreatorBriefStudio />
       </div>
     </div>
   );

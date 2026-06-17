@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.61.0 — Creator Brief / Movie Builder Mode (Phase BJ)
+
+- Added `src/components/CreatorBriefStudio.tsx`: operator-facing movie brief builder — form fields (title, logline, genre, tone, duration, format, style, characters, locations, scene ideas, audio, constraints), brief completion KPI (0–100%), plan preview with 8-card checklist (scene-plan, shot-list, characters, locations, prompts, audio, render, submission), safe action buttons routing to existing modules, disabled unsafe buttons (Generate Movie, Generate Scenes, Generate Shots, Generate Prompts, Generate Voice, Send to Queue, Publish, Upload, Sync), no backend persistence (local state only), no paid generation calls.
+- Integrated `CreatorBriefStudio` into `CommandCenter` as an always-visible section below the dashboard — not a new module slot (all 29 occupied).
+- Added named export `CreatorBriefStudio` from `src/components/index.ts` — `lazyComp` count remains 29.
+- Added `tests/e2e/phase-bj.spec.ts` (tests 1071–1090): app shell, creator-brief-studio reachable via `nav-command`, form field interactions (title, logline, genre, tone, duration, style, characters, locations, scenes, audio, constraints), plan preview + checklist cards, StatusPill/ProgressBar render, safe-action navigation, disabled-action enforcement, no raw API key patterns, no console errors.
+- Added `scripts/workflow-creator-brief-smoke.sh` (~60 checks) verifying file existence, all testids, UI primitives (MiniKpi lab/val, ProgressBar, StatusPill), store integration (useStore, setActive, ModuleKey), no paid/auto generation, security invariants, tsc, package:check.
+- Hardened `package-check.sh` with Phase BJ assertions (671 total checks).
+- Preserved local-only, no-remote, no-paid-automation, no-auto-upload security posture.
+
 ## 0.60.0 — Final Delivery Pack + Post-Ship Verification Lock (Phase BI)
 
 - Added `docs/FINAL_DELIVERY_PACK.md`: complete delivery pack — project identity (HEAD/tag), final movie artifact (`final.mp4` 80s H.264 1080×1920 2.2 MB), SRT captions, app bundle paths (.app 27 MB, .dmg 9.7 MB), QA state (92%), known skips, deferred items, manual delivery instructions, and safety notes.

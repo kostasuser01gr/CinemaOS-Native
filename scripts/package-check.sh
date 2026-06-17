@@ -808,6 +808,25 @@ check "no AIzaSy hardcoded (BI)"                         "! grep -rq 'AIzaSy' sr
 check "no bypassGate in components (BI)"                 "! grep -rq 'bypassGate' src/components/"
 check "no autoUpload in components (BI)"                 "! grep -rq 'autoUpload' src/components/"
 
+# ── Phase BJ: Creator Brief / Movie Builder Mode ─────────────────────────────
+check "phase-bj.spec.ts exists"                          "test -f tests/e2e/phase-bj.spec.ts"
+check "workflow-creator-brief-smoke.sh exists"           "test -f scripts/workflow-creator-brief-smoke.sh"
+check "workflow-creator-brief:smoke in package.json"     "grep -q 'workflow-creator-brief:smoke' package.json"
+check "CreatorBriefStudio.tsx exists"                    "test -f src/components/CreatorBriefStudio.tsx"
+check "CreatorBriefStudio: creator-brief-studio testid"  "grep -q 'creator-brief-studio' src/components/CreatorBriefStudio.tsx"
+check "CreatorBriefStudio: creator-brief-form testid"    "grep -q 'creator-brief-form' src/components/CreatorBriefStudio.tsx"
+check "CreatorBriefStudio: creator-brief-kpis testid"    "grep -q 'creator-brief-kpis' src/components/CreatorBriefStudio.tsx"
+check "CreatorBriefStudio: creator-brief-progress testid" "grep -q 'creator-brief-progress' src/components/CreatorBriefStudio.tsx"
+check "CreatorBriefStudio: creator-brief-safe-action"    "grep -q 'creator-brief-safe-action' src/components/CreatorBriefStudio.tsx"
+check "CreatorBriefStudio: creator-brief-disabled-action" "grep -q 'creator-brief-disabled-action' src/components/CreatorBriefStudio.tsx"
+check "CreatorBriefStudio: uses useStore"                "grep -q 'useStore' src/components/CreatorBriefStudio.tsx"
+check "CreatorBriefStudio: uses setActive"               "grep -q 'setActive' src/components/CreatorBriefStudio.tsx"
+check "CommandCenter imports CreatorBriefStudio"         "grep -q 'CreatorBriefStudio' src/components/CommandCenter.tsx"
+check "index.ts exports CreatorBriefStudio"              "grep -q 'export.*CreatorBriefStudio' src/components/index.ts"
+check "CHANGELOG.md has 0.61.0 entry"                    "grep -q '0.61.0' CHANGELOG.md"
+check "no generateVideo in components (BJ)"              "! grep -rq 'generateVideo' src/components/"
+check "no AIzaSy hardcoded (BJ)"                         "! grep -rq 'AIzaSy' src/components/"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="
