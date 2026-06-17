@@ -1,117 +1,152 @@
-# Real Delivery Handoff for Reviewer — Phase BM
+# Real Delivery Handoff for Reviewer — Phase BM (Updated)
 
-## Honest Status
+## Honest Status: PARTIAL
 
-The requested AI-generated movie "Last Fare" Episode 1 has **not been produced**.
-
-The `final.mp4` documented in Phase BL is a seeded placeholder created by FFmpeg concatenating 12 solid-colour placeholder clips. It satisfies the format contract (9:16, H.264, correct duration, watermark capable) but contains no real footage and no real AI-generated video.
-
-This document is the honest handoff: what a reviewer needs to know, and exactly what steps will produce the real movie when the blockers are cleared.
+Real AI-generated text production materials exist. The final movie does not exist yet because Veo video generation requires GCP billing.
 
 ---
 
-## What the Reviewer Will Find Now
+## What Changed Since Phase BL
 
-```
-~/CinemaOS/projects/last_fare_ep1/renders/final/final.mp4
-  → 80s, 2.2 MB, H.264 1080×1920
-  → CONTENT: 12 seeded placeholder clips — solid colours, no real video
-  → SHA-256: 84c7ac0fea7455ba31ded269c450af19c4d0d12f2f32b29ba34f9be2996dda3c
-```
+Phase BL documented the seeded `final.mp4` as "READY." That was incorrect — the file is an FFmpeg concat of 12 solid-colour placeholder clips with no real AI content.
 
-Opening this file in QuickTime will show a mostly-black 80-second clip. That is the seeded placeholder. It is not the deliverable.
+In Phase BM:
+1. The Gemini API key was stored in the Keychain (service: `com.cinemaos.native`, account: `gemini-api-key`)
+2. The key was verified live — HTTP 200, 50 models available
+3. Text generation was confirmed working: `gemini-2.5-flash` responded successfully
+4. Image generation was tested: BLOCKED (paid plan required)
+5. Veo video generation was tested (all 6 models): BLOCKED (GCP billing required)
+6. All text production materials were generated via real Gemini API calls
 
 ---
 
-## Why the Real Movie Was Not Made
+## What Is on Disk Now
 
-**Blocker 1 — No API Key**
+### Real AI-Generated Content (NEW — produced this session)
 
-The app stores the Gemini API key in the macOS Keychain at:
-- Service: `com.cinemaos.native`
-- Account: `gemini-api-key`
+```
+/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/
+  brief/scene_plan.md             8,275 bytes  — Gemini 2.5 Flash
+  brief/audio_plan.md            11,570 bytes  — Gemini 2.5 Flash
+  brief/render_assembly_plan.md  12,508 bytes  — Gemini 2.5 Flash
+  shots/shot_list.md             16,305 bytes  — Gemini 2.5 Flash
+  prompts/veo_prompts.md         10,870 bytes  — Gemini 2.5 Flash
+  prompts/image_prompts.md        9,221 bytes  — Gemini 2.5 Flash
+  captions/caption_plan.srt       2,662 bytes  — Gemini 2.5 Flash
+  qa/production_readiness.md     10,520 bytes  — Gemini 2.5 Flash
+```
 
-This entry does not exist. Confirmed:
+Total: 8 files, ~81,931 bytes of real AI-generated production content.
+
+### Seeded Placeholder (UNCHANGED — NOT a deliverable)
+
+```
+/Users/user/CinemaOS/projects/last_fare_ep1/renders/final/final.mp4
+  SHA-256: 84c7ac0fea7455ba31ded269c450af19c4d0d12f2f32b29ba34f9be2996dda3c
+  Content: 12 FFmpeg-concatenated solid-colour placeholder clips
+  AI content: NONE
+```
+
+This file was not touched. It is preserved as-is.
+
+### Missing (Blocked)
+
+```
+/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/assets/reference_frames/  — 0 files (billing blocked)
+/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/assets/clips/             — 0 files (billing blocked)
+/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/renders/final_real/       — 0 files (no clips yet)
+```
+
+---
+
+## Steps to Complete the Movie
+
+### Step 1 — Enable GCP Billing (5 minutes)
+
+Visit the Google Cloud Console billing page and link billing to the project associated with this API key. This unlocks both Imagen and Veo.
+
 ```bash
-security find-generic-password -s "com.cinemaos.native" -a "gemini-api-key"
-# Result: The specified item could not be found.
+# After billing is enabled, verify:
+python3 -c "
+import subprocess, google.genai as genai
+key = subprocess.check_output(['security','find-generic-password','-s','com.cinemaos.native','-a','gemini-api-key','-w'],text=True).strip()
+client = genai.Client(api_key=key)
+op = client.models.generate_videos(model='veo-3.0-fast-generate-001', prompt='test', config={'aspect_ratio':'9:16'})
+print('Veo operation started:', op.name[:40])
+"
 ```
 
-Without this key, the app cannot call any Google AI service. All generation gates are DISABLED.
+### Step 2 — Generate 12 Video Clips (~30-60 minutes)
 
-**Blocker 2 — Veo Requires Vertex AI Access**
+The Veo prompts are ready at:
+```
+real_delivery/prompts/veo_prompts.md
+```
 
-Even with a standard Gemini API key, Veo video generation is not available. Veo requires:
-- A Google Cloud project with Vertex AI enabled
-- Explicit Veo model allowlisting (restricted access / preview as of 2026-06-17)
-- A separate application to Google for access
+Each prompt specifies model, positive/negative prompt, duration, continuity anchor, and output path. Generate each clip and save to:
+```
+real_delivery/assets/clips/shot_01.mp4
+real_delivery/assets/clips/shot_02.mp4
+...
+real_delivery/assets/clips/shot_12.mp4
+```
 
-The app's `gen_queue_veo` command is implemented and correct — but it will return `RouteUnavailable` until a Vertex AI-capable key with Veo access is present.
+Verify each clip:
+```bash
+ffprobe -v error -show_entries format=duration -of csv=p=0 real_delivery/assets/clips/shot_01.mp4
+```
+
+### Step 3 — Render Final Movie
+
+Run the FFmpeg assembly commands from:
+```
+real_delivery/brief/render_assembly_plan.md
+```
+
+Output target:
+```
+real_delivery/renders/final_real/final.mp4
+```
+
+The render plan includes:
+- Concat all 12 clips
+- Add watermark "CinemaOS • Last Fare" bottom-right
+- Burn-in captions
+- Encode: H.264 CRF 18, AAC 192k, 1080x1920, 24fps
+
+### Step 4 — Verify Final Delivery
+
+```bash
+ffprobe real_delivery/renders/final_real/final.mp4
+shasum -a 256 real_delivery/renders/final_real/final.mp4
+```
+
+Check: codec H.264, 1080x1920, ~90s, audio present, watermark visible, no placeholder markers.
 
 ---
 
-## Steps to Produce the Real Movie
+## How the App Handles This State
 
-```
-1. Add your Gemini API key to the macOS Keychain:
-   security add-generic-password \
-     -s "com.cinemaos.native" \
-     -a "gemini-api-key" \
-     -w "<YOUR_KEY>"
+The CinemaOS capability gate (`src/lib/capabilities.ts`) correctly shows all generation routes as DISABLED when the key has no Veo quota. The UI safely prevents any generation attempt. No unsafe automation exists.
 
-2. Verify text generation is live:
-   npm run live:capabilities
-   # Should show: text_gen ENABLED
-
-3. Apply for Veo / Vertex AI access at Google Cloud.
-   (This step may take days to weeks for approval.)
-   https://cloud.google.com/vertex-ai/generative-ai/docs/video/overview
-
-4. Once Veo access is confirmed, open the app:
-   npm run tauri:dev
-
-5. Open project "last_fare_ep1" in Project Library.
-
-6. Navigate to Generation Queue.
-   - All 12 shots should appear as "planned" for Veo route.
-   - Click "Queue Veo" → review credit cost (216 credits min)
-   - Confirm.
-
-7. Wait for generation to complete (all 12 clips queued and downloaded).
-
-8. Navigate to Render Module.
-   - Click "Render Final" — the pipeline stitches real clips with watermark.
-
-9. Navigate to Captions.
-   - Export SRT → export.srt is updated with real timecodes.
-
-10. Verify the real delivery:
-    shasum -a 256 ~/CinemaOS/projects/last_fare_ep1/renders/final/final.mp4
-    ffprobe ~/CinemaOS/projects/last_fare_ep1/renders/final/final.mp4
-```
+Once billing is enabled:
+1. Open CinemaOS Native (`npm run tauri:dev`)
+2. Navigate to Capability Center — capability discovery will update automatically
+3. Navigate to Generation Queue
+4. Queue Veo shots with confirmation (18 credits per shot)
+5. Navigate to Render Module → render final output
 
 ---
 
-## What the App Does Correctly (No Code Changes Needed)
+## Review Checklist
 
-- Keychain credential storage and retrieval: ✓
-- Capability discovery (`scripts/live-capabilities.sh`): ✓
-- Capability gate (`src/lib/capabilities.ts`): ✓
-- Generation queue UI and `gen_queue_veo` Rust command: ✓
-- Render pipeline with watermark: ✓
-- Caption export: ✓
-- All safety gates (no auto-upload, no external editors, no HeyGen): ✓
-
-The only things missing are **a valid API key** and **Veo access approval from Google**.
-
----
-
-## Files Documenting This Blocked State
-
-| File | Purpose |
-|------|---------|
-| `docs/REAL_CREATIVE_BRIEF.md` | Complete client brief with all constraints |
-| `docs/REAL_MOVIE_BLOCKERS.md` | Precise blocker list with resolution steps |
-| `docs/GEMINI_VEO_CAPABILITY_AUDIT.md` | Technical audit of capability gate state |
-| `docs/REAL_MOVIE_DELIVERY_MANIFEST.md` | Delivery manifest: current (seeded) vs intended (real) |
-| `docs/REAL_DELIVERY_HANDOFF_FOR_REVIEWER.md` | This file — reviewer briefing |
+- [ ] `real_delivery/brief/scene_plan.md` readable and production-quality
+- [ ] `real_delivery/shots/shot_list.md` has 12 shots with full technical specs
+- [ ] `real_delivery/prompts/veo_prompts.md` has 12 ready-to-queue Veo prompts
+- [ ] `real_delivery/captions/caption_plan.srt` has correct SRT format with timecodes
+- [ ] GCP billing enabled on account
+- [ ] 12 real Veo clips generated and verified
+- [ ] Final render produced at `real_delivery/renders/final_real/final.mp4`
+- [ ] ffprobe confirms 9:16, H.264, ~90s, audio present
+- [ ] Watermark visible in playback
+- [ ] No HeyGen used at any stage

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.65.0 — Real Movie Generation Capability Recheck (Phase BM)
+
+- Stored real Gemini API key in macOS Keychain (`com.cinemaos.native` / `gemini-api-key`); verified HTTP 200 against live API.
+- Confirmed 50 models available including text, Imagen 4, and Veo 2/3/3.1.
+- Text generation: **ENABLED** — `gemini-2.5-flash` working with retries.
+- Image generation: **BLOCKED** — Imagen 4 returns 400 "paid plans only".
+- Veo video generation: **BLOCKED** — Veo-2.0 requires GCP billing; Veo-3.x returns 429 quota 0.
+- Generated 8 real AI production documents via live Gemini API (not placeholder): scene plan, 12-shot list, 12 Veo prompts, 12 Imagen prompts, SRT caption plan, audio/SFX plan, FFmpeg render assembly commands, QA readiness assessment (~81,931 bytes total, all in `real_delivery/`).
+- Updated `docs/GEMINI_VEO_CAPABILITY_AUDIT.md`: status PARTIAL, exact API errors documented, unblock steps listed.
+- Updated `docs/REAL_MOVIE_BLOCKERS.md`: Blocker 1 RESOLVED (key stored), Blocker 2 ACTIVE (billing required for image+video).
+- Updated `docs/REAL_MOVIE_DELIVERY_MANIFEST.md`: status PARTIAL — real text materials listed, seeded placeholder correctly NOT listed as delivery.
+- Updated `docs/REAL_DELIVERY_HANDOFF_FOR_REVIEWER.md`: exact reviewer instructions with step-by-step unblock procedure.
+- Added `docs/REAL_PRODUCTION_MATERIALS_MANIFEST.md`: file manifest of all real-generated content with sizes, paths, generation method.
+- Updated `scripts/workflow-real-movie-generation-smoke.sh` (~60 checks): all 6 BM docs, PARTIAL/BLOCKED status honesty, 8 production materials on disk with size > 0, no key exposure (AIzaSy, AQ.Ab8, sk-), capability gate integrity, seeded placeholder not overwritten, tsc, package:check.
+- Hardened `package-check.sh` with Phase BM v2 assertions (730 total checks, 0 failures).
+- **Final status: PARTIAL** — all text production materials delivered; real video blocked pending GCP billing.
+
 ## 0.64.0 — Real Movie Generation: BLOCKED (Phase BM)
 
 - CRITICAL CORRECTION: Prior phases (BK/BL) documented a seeded/demo render as delivery. That file (`final.mp4`, SHA-256: `84c7ac0fea…`) is FFmpeg concatenation of 12 local placeholder clips — NOT real AI-generated video.
