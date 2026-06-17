@@ -827,6 +827,25 @@ check "CHANGELOG.md has 0.61.0 entry"                    "grep -q '0.61.0' CHANG
 check "no generateVideo in components (BJ)"              "! grep -rq 'generateVideo' src/components/"
 check "no AIzaSy hardcoded (BJ)"                         "! grep -rq 'AIzaSy' src/components/"
 
+# ── Phase BK: Full-Scale App Operator Execution + Requested Delivery Lock ─────
+check "phase-bk.spec.ts exists"                           "test -f tests/e2e/phase-bk.spec.ts"
+check "workflow-request-delivery-smoke.sh exists"         "test -f scripts/workflow-request-delivery-smoke.sh"
+check "workflow-request-delivery:smoke in package.json"   "grep -q 'workflow-request-delivery:smoke' package.json"
+check "REQUEST_EXECUTION_REPORT.md exists"                "test -f docs/REQUEST_EXECUTION_REPORT.md"
+check "CREATIVE_DELIVERY_BRIEF.md exists"                 "test -f docs/CREATIVE_DELIVERY_BRIEF.md"
+check "FINAL_PROJECT_OUTPUT.md exists"                    "test -f docs/FINAL_PROJECT_OUTPUT.md"
+check "FULL_SCALE_APP_USAGE_REPORT.md exists"             "test -f docs/FULL_SCALE_APP_USAGE_REPORT.md"
+check "DELIVERY_HANDOFF_FOR_REVIEWER.md exists"           "test -f docs/DELIVERY_HANDOFF_FOR_REVIEWER.md"
+check "REQUEST_EXECUTION_REPORT: last_fare_ep1"           "grep -q 'last_fare_ep1' docs/REQUEST_EXECUTION_REPORT.md"
+check "CREATIVE_DELIVERY_BRIEF: 9:16 format"              "grep -q '9:16' docs/CREATIVE_DELIVERY_BRIEF.md"
+check "CREATIVE_DELIVERY_BRIEF: no HeyGen"                "grep -qi 'heygen' docs/CREATIVE_DELIVERY_BRIEF.md"
+check "CHANGELOG.md has 0.62.0 entry"                     "grep -q '0.62.0' CHANGELOG.md"
+check "no tracked qa-report-*.json (BK)"                  "! git ls-files reports/qa/ | grep -q 'qa-report-.*\.json'"
+check "no .github/workflows directory (BK)"               "! test -d .github/workflows"
+check "no generateVideo in components (BK)"               "! grep -rq 'generateVideo' src/components/"
+check "no autoCommit in components (BK)"                  "! grep -rq 'autoCommit' src/components/"
+check "no AIzaSy hardcoded (BK)"                          "! grep -rq 'AIzaSy' src/components/"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

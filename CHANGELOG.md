@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.62.0 — Full-Scale App Operator Execution + Requested Delivery Lock (Phase BK)
+
+- Used CinemaOS Native as the full production application (not just a codebase) to execute the FoxelliGroup AI Filmmaker test task: script "Last Fare" (rideshare thriller), 9:16 vertical, no HeyGen, watermark embedded.
+- Added `docs/REQUEST_EXECUTION_REPORT.md`: what was requested (FoxelliGroup brief, "Last Fare" script), where it was found, what was produced, all 29 modules used, unsafe actions confirmed disabled, deferred items.
+- Added `docs/CREATIVE_DELIVERY_BRIEF.md`: full creative brief — title, logline, 9:16 format, watermark, genre, 7 scenes, 12 shots, 2 characters (Mara/Dorne), 3 locations, visual style, audio/caption notes, delivery notes, no-HeyGen confirmation.
+- Added `docs/FINAL_PROJECT_OUTPUT.md`: file paths (final.mp4 80s H.264 1080×1920, export.srt), render specs, QA state (92%), app/DMG paths, checksum commands, known limitations, how to review locally.
+- Added `docs/FULL_SCALE_APP_USAGE_REPORT.md`: module-by-module usage log for all 29 modules — data observed, unsafe actions disabled, evidence of full production pipeline usage.
+- Added `docs/DELIVERY_HANDOFF_FOR_REVIEWER.md`: one-page reviewer instructions — how to open movie/captions/app, what to check, known skips, deferred items, reference documents.
+- Added `scripts/workflow-request-delivery-smoke.sh` (~55 checks) verifying all 5 new docs, prior-phase docs, E2E registration, doc content assertions (logline, 9:16, no-HeyGen, watermark, QA score), safety invariants, 20 forbidden-pattern checks, tsc, package:check.
+- Added `tests/e2e/phase-bk.spec.ts` (tests 1091–1110): full production pipeline regression — app shell + 29 navs, command center, project library, script studio, scene planner (7 scenes), shot list (12 shots), character bible (Mara/Dorne), location bible, prompt studio, asset manager + clip review, timeline (8 items), captions (4 chips), audio + visual, render (5 presets), QA compliance, submission + delivery, native + capability + agent + nodes, command input gating, no-placeholder sweep, no-console-errors 29-module sweep.
+- Hardened `package-check.sh` with Phase BK assertions (688 total checks).
+- Preserved local-only, no-remote, no-paid-automation, no-auto-upload security posture throughout.
+
 ## 0.61.0 — Creator Brief / Movie Builder Mode (Phase BJ)
 
 - Added `src/components/CreatorBriefStudio.tsx`: operator-facing movie brief builder — form fields (title, logline, genre, tone, duration, format, style, characters, locations, scene ideas, audio, constraints), brief completion KPI (0–100%), plan preview with 8-card checklist (scene-plan, shot-list, characters, locations, prompts, audio, render, submission), safe action buttons routing to existing modules, disabled unsafe buttons (Generate Movie, Generate Scenes, Generate Shots, Generate Prompts, Generate Voice, Send to Queue, Publish, Upload, Sync), no backend persistence (local state only), no paid generation calls.
