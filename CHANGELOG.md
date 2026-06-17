@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.50.0 — Golden Master Packaging Lock (Phase AY)
+
+- Added `docs/GOLDEN_MASTER.md` — comprehensive Golden Master documentation: HEAD/tag, 12-row
+  security invariants table, 10-command validation matrix, expected test counts table, all 8
+  smoke scripts table, 19-item build/package readiness checklist, artifact hygiene rules table,
+  known acceptable skips (tests 782–783 palette browser-mode), full 29-module registry with
+  lazy-load status and root testids, rollback checkpoint strategy, 5-step local distribution
+  checklist, phase completion log, and "Do Not" list (no push / no paid automation / no gate bypass).
+- Added `scripts/workflow-golden-master-smoke.sh` — 54-check Golden Master smoke covering:
+  GM docs existence/content (10), Phase AY deliverables (4), module registry integrity (5),
+  21 forbidden-pattern security checks (same set as Phase AX), release doc completeness (4),
+  prior smoke scripts presence (4), artifact hygiene (4), tsc --noEmit, and package:check.
+- Added `tests/e2e/phase-ay.spec.ts` (tests 851–870): app shell + nav groups visible, Command
+  Center pipeline/ring via lazy load, all 14 primary modules reachable (library, integration,
+  audio, visual, process, submission, nodes, agents, capability, render, QA, captions, timeline),
+  lazy fallback non-blocking, no Placeholder text in 6 production modules, unsafe buttons
+  disabled across integration/audio/submission, no console errors during 10-module GM sweep,
+  sequential Golden Master sweep across all 29 nav entries.
+- Updated `package.json` — added `workflow-golden-master:smoke` script.
+- Updated `scripts/package-check.sh` — added Phase AY block (10 checks, total 513).
+
 ## 0.49.0 — Release Candidate Lock (Phase AX)
 
 - Added `docs/RELEASE_CANDIDATE.md` — local RC documentation: HEAD/tag, validation command

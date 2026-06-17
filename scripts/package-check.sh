@@ -635,6 +635,18 @@ check "no autoCommit in components"                      "! grep -rq 'autoCommit
 check "no AIzaSy hardcoded"                              "! grep -rq 'AIzaSy' src/components/"
 check "no qa-report JSON tracked in git"                 "! git ls-files reports/qa/ | grep -q 'qa-report-.*\.json'"
 
+# ── Phase AY: Golden Master Packaging Lock ───────────────────────────────────
+check "phase-ay.spec.ts exists"                          "test -f tests/e2e/phase-ay.spec.ts"
+check "workflow-golden-master-smoke.sh exists"           "test -f scripts/workflow-golden-master-smoke.sh"
+check "workflow-golden-master:smoke in package.json"     "grep -q 'workflow-golden-master:smoke' package.json"
+check "docs/GOLDEN_MASTER.md exists"                     "test -f docs/GOLDEN_MASTER.md"
+check "GOLDEN_MASTER.md: DO NOT PUSH note"               "grep -qi 'do not push' docs/GOLDEN_MASTER.md"
+check "CHANGELOG.md has 0.50.0 entry"                    "grep -q '0.50.0' CHANGELOG.md"
+check "no generateVideo in components (GM)"              "! grep -rq 'generateVideo' src/components/"
+check "no runVeo in components (GM)"                     "! grep -rq 'runVeo' src/components/"
+check "no autoCommit in components (GM)"                 "! grep -rq 'autoCommit' src/components/"
+check "no AIzaSy hardcoded (GM)"                         "! grep -rq 'AIzaSy' src/components/"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="
