@@ -83,6 +83,7 @@
     "workflow-request-delivery:smoke": "bash scripts/workflow-request-delivery-smoke.sh",
     "workflow-full-scale-movie-delivery:smoke": "bash scripts/workflow-full-scale-movie-delivery-smoke.sh",
     "workflow-real-movie-generation:smoke": "bash scripts/workflow-real-movie-generation-smoke.sh",
+    "workflow-veo-probe-budget-gate:smoke": "bash scripts/workflow-veo-probe-budget-gate-smoke.sh --confirm",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"
   },

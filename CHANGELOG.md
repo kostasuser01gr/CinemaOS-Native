@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.66.0 — Real Movie Budget Gate + One-Clip Veo Probe Lock (Phase BM v3)
+
+- Added `docs/REAL_MOVIE_BUDGET_GATE.md`: hard €50 budget cap gate with current status (PROBE_PENDING), key presence (no exposure), gate checklist, pricing table with confidence levels, and hard-stop rules for billing/quota/quality/budget failures.
+- Added `scripts/veo-probe-budget-gate.py`: single-clip Veo probe script with `--confirm` guard, Keychain-only key access, model priority (veo-3.1-lite → veo-3.0-fast → veo-2.0), hard stops on billing/quota/budget violations, ffprobe verification, SHA-256 checksum, cost estimation, updates `REAL_MOVIE_BUDGET_GATE.md` and writes `veo_probe_result.json`.
+- Added `scripts/workflow-veo-probe-budget-gate-smoke.sh`: 42-check smoke covering file presence, gate doc content, probe script content, no key exposure, safety invariants, conditional probe result checks (PASSED/FAILED/PENDING), tsc, package:check.
+- Added `"workflow-veo-probe-budget-gate:smoke"` to `package.json`.
+- Hardened `package-check.sh` with Phase BM v3 assertions (744 total checks, 0 failures).
+- **Current gate status: PROBE_PENDING** — probe must be run with `python3 scripts/veo-probe-budget-gate.py --confirm` after GCP billing is activated.
+
 ## 0.65.0 — Real Movie Generation Capability Recheck (Phase BM)
 
 - Stored real Gemini API key in macOS Keychain (`com.cinemaos.native` / `gemini-api-key`); verified HTTP 200 against live API.

@@ -894,6 +894,26 @@ check "no AQ.Ab8 literal key in docs"                     "! grep -rq 'AQ\.Ab8RN
 check "no AQ.Ab8 literal key in scripts"                  "! grep -rlq 'AQ\.Ab8RN6' scripts/ | grep -qv 'package-check\|real-movie-generation-smoke'"
 check "CHANGELOG.md has 0.65.0 entry"                     "grep -q '0.65.0' CHANGELOG.md"
 
+# ── Phase BM v3: Real Movie Budget Gate + One-Clip Veo Probe Lock ─────────────
+check "REAL_MOVIE_BUDGET_GATE.md exists"                  "test -f docs/REAL_MOVIE_BUDGET_GATE.md"
+check "veo-probe-budget-gate.py exists"                   "test -f scripts/veo-probe-budget-gate.py"
+check "workflow-veo-probe-budget-gate-smoke.sh exists"    "test -f scripts/workflow-veo-probe-budget-gate-smoke.sh"
+check "workflow-veo-probe-budget-gate:smoke in pkg"       "grep -q 'workflow-veo-probe-budget-gate:smoke' package.json"
+check "CHANGELOG.md has 0.66.0 entry"                     "grep -q '0.66.0' CHANGELOG.md"
+check "gate doc: €50 budget cap"                          "grep -q '€50' docs/REAL_MOVIE_BUDGET_GATE.md"
+check "gate doc: probe output path documented"            "grep -q 'probe_01.mp4' docs/REAL_MOVIE_BUDGET_GATE.md"
+check "gate doc: hard stop rules present"                 "grep -qi 'hard stop\|HARD STOP' docs/REAL_MOVIE_BUDGET_GATE.md"
+check "gate doc: status field present"                    "grep -qE 'PROBE_PENDING|PROBE_PASSED|STOP|PROCEED' docs/REAL_MOVIE_BUDGET_GATE.md"
+check "probe: --confirm required"                         "grep -q '\-\-confirm' scripts/veo-probe-budget-gate.py"
+check "probe: Keychain key only"                          "grep -q 'com.cinemaos.native' scripts/veo-probe-budget-gate.py"
+check "probe: key redacted in output"                     "grep -q 'REDACTED\|redact' scripts/veo-probe-budget-gate.py"
+check "probe: number_of_videos = 1"                       "grep -q 'number_of_videos.*1' scripts/veo-probe-budget-gate.py"
+check "probe: BILLING_REQUIRED hard stop"                 "grep -q 'BILLING_REQUIRED' scripts/veo-probe-budget-gate.py"
+check "probe: BUDGET_EXCEEDED hard stop"                  "grep -q 'BUDGET_EXCEEDED' scripts/veo-probe-budget-gate.py"
+check "probe: no AQ.Ab8RN6 literal key"                   "! grep -q 'AQ\.Ab8RN6' scripts/veo-probe-budget-gate.py"
+check "probe: no AIzaSy literal key"                      "! grep -qE 'AIzaSy[A-Za-z0-9_-]{20,}' scripts/veo-probe-budget-gate.py"
+check "gate doc: no AQ.Ab8RN6 literal key"               "! grep -q 'AQ\.Ab8RN6' docs/REAL_MOVIE_BUDGET_GATE.md"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="
