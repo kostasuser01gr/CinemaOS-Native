@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.53.0 — Topbar + Mode Toggle Integrity (Phase BB)
+
+- Updated `src/App.tsx` — added `data-testid="topbar-chat-btn"` to the Chat button for
+  deterministic E2E chat dock open/close testing.
+- Added `tests/e2e/phase-bb.spec.ts` (tests 911–930): topbar status indicators (db/ffmpeg/qa),
+  mode pill with 3 buttons, single-active-mode invariant, mode toggle doesn't change active
+  module, mode pill persists across navigation, chat dock opens/closes on button click, chat
+  dock closed by default, topbar elements persist after 10/29-module sweeps, no console/page
+  errors during interleaved mode+nav stress, all shell elements intact in regression guard.
+- Added `scripts/workflow-topbar-mode-smoke.sh` — 33-check smoke covering: BB deliverables,
+  App.tsx topbar testids (db/ffmpeg/qa/cinema-mode-pill/3 mode buttons/topbar-chat-btn),
+  CommandChat testids, error boundary still present, 8 security invariants, prior phase
+  guards (BA/AZ specs, error-boundary smoke), artifact hygiene, tsc, package:check.
+- Updated `package.json` — added `workflow-topbar-mode:smoke` script.
+- Updated `scripts/package-check.sh` — added Phase BB block (544 checks total).
+
 ## 0.52.0 — Error Boundary Coverage (Phase BA)
 
 - Added `src/components/ModuleErrorBoundary.tsx` — React class-component error boundary

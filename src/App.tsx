@@ -125,7 +125,7 @@ function Topbar() {
       <div className="tb-stat" data-testid="db-status"><span className={`dot ${health?.db_connected ? "dot-ok" : "dot-err"}`} />DB</div>
       <div className="tb-stat" data-testid="ffmpeg-status"><span className={`dot ${health?.ffmpeg.found ? "dot-ok" : "dot-warn"}`} />FFmpeg{health?.ffmpeg.found ? "" : " (sim)"}</div>
       <div className="tb-stat" data-testid="qa-status">QA <b>{qa?.score ?? 0}%</b></div>
-      <button className="btn sm pri" onClick={toggleChat}>Chat</button>
+      <button className="btn sm pri" data-testid="topbar-chat-btn" onClick={toggleChat}>Chat</button>
     </div>
   );
 }

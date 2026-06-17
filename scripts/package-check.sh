@@ -672,6 +672,18 @@ check "CHANGELOG.md has 0.52.0 entry"                    "grep -q '0.52.0' CHANG
 check "no generateVideo in components (BA)"              "! grep -rq 'generateVideo' src/components/"
 check "no AIzaSy hardcoded (BA)"                         "! grep -rq 'AIzaSy' src/components/"
 
+# ── Phase BB: Topbar + Mode Toggle Integrity ─────────────────────────────────
+check "phase-bb.spec.ts exists"                          "test -f tests/e2e/phase-bb.spec.ts"
+check "workflow-topbar-mode-smoke.sh exists"             "test -f scripts/workflow-topbar-mode-smoke.sh"
+check "workflow-topbar-mode:smoke in package.json"       "grep -q 'workflow-topbar-mode:smoke' package.json"
+check "App.tsx: topbar-chat-btn testid"                  "grep -q 'topbar-chat-btn' src/App.tsx"
+check "App.tsx: cinema-mode-pill testid"                 "grep -q 'cinema-mode-pill' src/App.tsx"
+check "App.tsx: db-status testid"                        "grep -q 'db-status' src/App.tsx"
+check "App.tsx: ffmpeg-status testid"                    "grep -q 'ffmpeg-status' src/App.tsx"
+check "App.tsx: qa-status testid"                        "grep -q 'qa-status' src/App.tsx"
+check "CHANGELOG.md has 0.53.0 entry"                    "grep -q '0.53.0' CHANGELOG.md"
+check "no generateVideo in components (BB)"              "! grep -rq 'generateVideo' src/components/"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

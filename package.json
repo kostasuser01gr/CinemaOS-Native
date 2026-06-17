@@ -71,6 +71,7 @@
     "workflow-golden-master:smoke": "bash scripts/workflow-golden-master-smoke.sh",
     "workflow-rapid-switch:smoke": "bash scripts/workflow-rapid-switch-smoke.sh",
     "workflow-error-boundary:smoke": "bash scripts/workflow-error-boundary-smoke.sh",
+    "workflow-topbar-mode:smoke": "bash scripts/workflow-topbar-mode-smoke.sh",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"
   },
