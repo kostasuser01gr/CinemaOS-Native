@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.54.0 — CommandChat Deep Coverage (Phase BC)
+
+- Added `tests/e2e/phase-bc.spec.ts` (tests 931–950): command-input visible on load
+  (chatOpen=true by default), run-command disabled when empty, typing enables run-command,
+  clearing re-disables it, multi-word input accepted, placeholder verified, input survives
+  5/10-module sweeps, visible simultaneously with active module, functional after mode toggle,
+  empty on load (no pre-filled secrets), run-command not auto-submitted, confirmation card
+  absent before submission, dock close/reopen restores input, BC regression guard.
+- Added `scripts/workflow-command-chat-smoke.sh` — 33-check smoke covering: BC deliverables,
+  CommandChat testids (command-input/run-command/disabled logic/command-confirmation/
+  confirm-command/placeholder), App.tsx chat integration (topbar-chat-btn/chatOpen/toggleChat),
+  store fields, no auto-submission patterns (no autoSubmit/setInterval/setTimeout in chat),
+  8 security invariants, prior phase guards (BB/BA specs, ModuleErrorBoundary, smoke scripts),
+  artifact hygiene, tsc, package:check.
+- Updated `package.json` — added `workflow-command-chat:smoke` script.
+- Updated `scripts/package-check.sh` — added Phase BC block (554 checks total).
+
 ## 0.53.0 — Topbar + Mode Toggle Integrity (Phase BB)
 
 - Updated `src/App.tsx` — added `data-testid="topbar-chat-btn"` to the Chat button for

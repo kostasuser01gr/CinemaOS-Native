@@ -684,6 +684,18 @@ check "App.tsx: qa-status testid"                        "grep -q 'qa-status' sr
 check "CHANGELOG.md has 0.53.0 entry"                    "grep -q '0.53.0' CHANGELOG.md"
 check "no generateVideo in components (BB)"              "! grep -rq 'generateVideo' src/components/"
 
+# ── Phase BC: CommandChat Deep Coverage ──────────────────────────────────────
+check "phase-bc.spec.ts exists"                          "test -f tests/e2e/phase-bc.spec.ts"
+check "workflow-command-chat-smoke.sh exists"            "test -f scripts/workflow-command-chat-smoke.sh"
+check "workflow-command-chat:smoke in package.json"      "grep -q 'workflow-command-chat:smoke' package.json"
+check "CommandChat: command-input testid"                "grep -q 'command-input' src/components/CommandChat.tsx"
+check "CommandChat: run-command disabled when empty"     "grep -q 'disabled={!input.trim' src/components/CommandChat.tsx"
+check "CommandChat: no setInterval auto-run"             "! grep -q 'setInterval' src/components/CommandChat.tsx"
+check "App.tsx: topbar-chat-btn testid (BC)"             "grep -q 'topbar-chat-btn' src/App.tsx"
+check "CHANGELOG.md has 0.54.0 entry"                    "grep -q '0.54.0' CHANGELOG.md"
+check "no autoCommit in components (BC)"                 "! grep -rq 'autoCommit' src/components/"
+check "no AIzaSy hardcoded (BC)"                         "! grep -rq 'AIzaSy' src/components/"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="
