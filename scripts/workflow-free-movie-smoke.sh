@@ -153,6 +153,20 @@ check "render-final does not use drawtext filter"     "! grep -q 'drawtext=' scr
 check "render-final does not use subtitles filter"    "! grep -q 'subtitles=' scripts/render-final-from-free-clips.sh"
 check "render-final clips re-verified via ffprobe"    "grep -q 'ffprobe.*re-verif\|ffprobe re-verif\|clip_probe' scripts/render-final-from-free-clips.sh"
 
+# ── Real-only gate checks ─────────────────────────────────────────────────────
+check "finalize-real-movie-only.sh exists"            "test -f scripts/finalize-real-movie-only.sh"
+check "finalize-real-only requires --confirm"         "grep -q '\-\-confirm' scripts/finalize-real-movie-only.sh"
+check "finalize-real-only gates on 12 clips"          "grep -q 'NOT_READY_FOR_FINAL_UPLOAD\|MISSING_CLIPS' scripts/finalize-real-movie-only.sh"
+check "finalize-real-only gates on IMPORT_READY"      "grep -q 'IMPORT_READY' scripts/finalize-real-movie-only.sh"
+check "finalize-real-only checks vs fallback SHA"     "grep -q 'fallback_sha\|FALLBACK_CUT' scripts/finalize-real-movie-only.sh"
+check "finalize-real-only in package.json"            "grep -q 'free-movie:finalize-real-only' package.json"
+check "REAL_CLIP_GENERATION_TODO.md exists"           "test -f docs/REAL_CLIP_GENERATION_TODO.md"
+check "TODO doc has all 12 shots"                     "grep -c 'shot_.*\.mp4' docs/REAL_CLIP_GENERATION_TODO.md | grep -qE '^(12|[2-9][0-9])'"
+check "delivery status shows NOT_READY or BLOCKED"    "grep -qE 'NOT_READY_FOR_FINAL_UPLOAD|BLOCKED' docs/FREE_MOVIE_DELIVERY_STATUS.md"
+check "youtube pack no FINAL.mp4 (must be renamed)"   "! test -f '/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/Last_Fare_Episode_1_FINAL.mp4'"
+check "youtube pack has FALLBACK_PROOF_OF_CONCEPT.mp4" "test -f '/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/Last_Fare_Episode_1_FALLBACK_PROOF_OF_CONCEPT.mp4'"
+check "submission_note says NOT_READY"                "grep -q 'NOT READY FOR FINAL SUBMISSION\|NOT_READY\|FALLBACK PROOF-OF-CONCEPT' '/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/submission_note_to_foxelli.txt'"
+
 echo ""
 echo "=== Smoke test: $PASS passed, $FAIL failed ==="
 

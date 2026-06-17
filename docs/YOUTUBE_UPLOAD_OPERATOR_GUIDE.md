@@ -1,140 +1,105 @@
 # YouTube Upload Operator Guide — Last Fare Episode 1
 
-**Current Status: FALLBACK_READY**
-**Updated:** 2026-06-17
+## Current Status: NOT_READY_FOR_FINAL_UPLOAD
+
+**0 / 12 real AI-generated clips exist.**
+The real final film cannot be uploaded until all 12 clips are generated, imported, and rendered.
 
 ---
 
-## What You Are Uploading
+## ⚠️ WHAT NOT TO UPLOAD ⚠️
 
-This guide covers uploading the **free fallback / proof-of-concept cut**.
-
-This is NOT the final real AI-generated film. It is a scene-card cut built from
-Python/Pillow title cards assembled with FFmpeg. Real AI video clips (Kling, Hailuo,
-Runway Gen-4, Pika) are pending manual generation.
-
-If Foxelli accepts a proof-of-concept upload, use this guide.
-If Foxelli requires the real AI video film, generate the 12 clips first (see bottom of doc).
+`Last_Fare_Episode_1_FALLBACK_PROOF_OF_CONCEPT.mp4` is in the youtube_delivery_pack/.
+**Do NOT upload this as the real final film.**
+It is a scene-card placeholder built from Python/Pillow title images. It has zero real AI video content.
+If you upload it, disclose it to Foxelli explicitly as a proof-of-concept.
 
 ---
 
-## Video File to Upload
+## Path A — Upload the REAL Final Film (READY)
 
-**File:** `/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/Last_Fare_Episode_1_FINAL.mp4`
+This path is BLOCKED until you generate all 12 real clips.
 
-| Spec | Value |
-|------|-------|
-| Duration | 82 seconds (~1:22) |
-| Codec | H.264 |
-| Resolution | 1080x1920 (9:16 vertical) |
-| SHA-256 | 29b82c3ae18ac4207af2006f3cdbe569f8478aac30f3c015797b870b8020cb22 |
-| Type | FREE FALLBACK / PROOF-OF-CONCEPT CUT |
+### Step 1 — Generate 12 AI video clips
 
----
+| Shot | Filename | Duration | Tool |
+|------|----------|----------|------|
+| 01 — Mara's Decision | shot_01.mp4 | 7s | Runway Gen-4 / Kling |
+| 02 — Dorne Approaches | shot_02.mp4 | 7s | Kling |
+| 03 — Dorne Enters | shot_03.mp4 | 6s | Kling |
+| 04 — Dashboard Route | shot_04.mp4 | 8s | Kling / Hailuo |
+| 05 — Rearview Suspicion | shot_05.mp4 | 7s | Runway Gen-4 / Kling |
+| 06 — Mara Reacts | shot_06.mp4 | 6s | Runway Gen-4 / Kling |
+| 07 — Pier 9 Arrival | shot_07.mp4 | 9s | Kling / Luma |
+| 08 — Dorne Exits | shot_08.mp4 | 8s | Kling |
+| 09 — Duffel Alone | shot_09.mp4 | 6s | Kling / Pika |
+| 10 — Mara's Internal Battle | shot_10.mp4 | 7s | Runway Gen-4 / Kling |
+| 11 — Zipper Touch | shot_11.mp4 | 6s | Pika / Kling |
+| 12 — Cliffhanger Glimpse | shot_12.mp4 | 4s | Pika / Kling |
 
-## Exact Manual Upload Steps
+Prompts: `free_generation_pack/ultra_prompts/MASTER_COPY_PASTE_SHEET.md`
+QA: `free_generation_pack/ultra_prompts/SHOT_QA_CHECKLIST.md`
+Full task list: `docs/REAL_CLIP_GENERATION_TODO.md`
 
-### Step 1 — Open YouTube Studio
-Open https://studio.youtube.com in your browser.
-Sign in with your YouTube account.
+### Step 2 — QA each clip before import
 
-### Step 2 — Start Upload
-Click **Create** (top right) → **Upload videos**
+Use `SHOT_QA_CHECKLIST.md`. A single failing check = regenerate the shot.
+Do not import failing clips.
 
-### Step 3 — Select File
-Click **SELECT FILES** and navigate to:
+### Step 3 — Place all 12 clips in manual_imports/
+
 ```
-/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/Last_Fare_Episode_1_FINAL.mp4
+/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/assets/manual_imports/shot_01.mp4
+...
+/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/assets/manual_imports/shot_12.mp4
 ```
 
-### Step 4 — Set Title
-Copy from: `youtube_delivery_pack/upload_title.txt`
+### Step 4 — Finalize
 
-Title: `Last Fare — Episode 1 | AI Short Film`
+```bash
+cd /Volumes/CORSAIR/Workspace/Projects/CinemaOS/cinemaos-native/project/cinemaos-native
+npm run free-movie:finalize-real-only -- --confirm
+```
 
-### Step 5 — Set Description
-Copy the full text from: `youtube_delivery_pack/upload_description.txt`
+This script:
+- Verifies all 12 clips exist
+- Runs import verification (duration, SHA, codec checks)
+- Gates on IMPORT_READY status
+- Renders `final_real/final.mp4`
+- Verifies output with ffprobe
+- Creates the real YouTube delivery pack
 
-The description already contains the proof-of-concept disclosure and hashtags.
+### Step 5 — Upload the REAL pack
 
-### Step 6 — Add Tags
-Copy from: `youtube_delivery_pack/upload_tags.txt`
+Once finalize-real-movie-only.sh succeeds:
 
-Tags: `AI short film, vertical short film, neo noir, thriller, AI filmmaking, CinemaOS, Last Fare, AI film 2026, short film challenge, vertical video, FoxelliGroup, rideshare thriller`
-
-### Step 7 — Upload Thumbnail (Optional)
-A thumbnail generation prompt is at: `youtube_delivery_pack/thumbnail_prompt.txt`
-
-Use any free image generator (e.g., Ideogram, Adobe Firefly free tier, Stable Diffusion) to generate the thumbnail. Upload it via **Upload thumbnail** in the YouTube upload dialog.
-
-### Step 8 — Set Visibility
-Set visibility per FoxelliGroup's instructions.
-- If submitting as a proof-of-concept, **Unlisted** is appropriate.
-- If submitting publicly, choose **Public**.
-- Do NOT set to Private if Foxelli needs to view it.
-
-### Step 9 — Publish
-Click **Save** or **Publish**.
-Wait for YouTube to finish processing (may take 5–15 minutes for 1080p).
-
-### Step 10 — Copy YouTube URL
-After upload is complete, copy the video URL (e.g., `https://youtu.be/xxxxxxxxx`).
-
-### Step 11 — Post Pinned Comment
-Open the uploaded video.
-Post a comment using the text from: `youtube_delivery_pack/pinned_comment.txt`
-Pin the comment after posting.
-
-### Step 12 — Submit to Foxelli
-Submit the YouTube URL to FoxelliGroup's submission station.
+1. Open https://studio.youtube.com
+2. Click **Create → Upload videos**
+3. Select: `youtube_delivery_pack/Last_Fare_Episode_1_FINAL.mp4`
+4. Title: copy from `upload_title.txt`
+5. Description: copy from `upload_description.txt`
+6. Tags: copy from `upload_tags.txt`
+7. Upload thumbnail (generate from `thumbnail_prompt.txt`)
+8. Set visibility per Foxelli's instructions
+9. Publish
+10. Copy YouTube URL
+11. Post pinned comment from `pinned_comment.txt`
+12. Submit YouTube URL to FoxelliGroup
 
 ---
 
-## Status Warnings
+## Path B — Upload Fallback Proof-of-Concept (FALLBACK_PROOF_ONLY)
 
-**FALLBACK_READY — DO NOT claim this is the real AI film.**
+Only if Foxelli explicitly accepts a proof-of-concept placeholder.
 
-The upload_description.txt already contains this disclosure:
-> "This is a free fallback/proof-of-concept cut. It is NOT the final AI-generated film."
+File: `youtube_delivery_pack/Last_Fare_Episode_1_FALLBACK_PROOF_OF_CONCEPT.mp4`
 
-The submission_note_to_foxelli.txt also clearly states this. Do not remove or hide these disclosures.
-
----
-
-## Source Files Summary
-
-| File | Path |
-|------|------|
-| Video to upload | `youtube_delivery_pack/Last_Fare_Episode_1_FINAL.mp4` |
-| Title | `youtube_delivery_pack/upload_title.txt` |
-| Description | `youtube_delivery_pack/upload_description.txt` |
-| Tags | `youtube_delivery_pack/upload_tags.txt` |
-| Pinned comment | `youtube_delivery_pack/pinned_comment.txt` |
-| Thumbnail prompt | `youtube_delivery_pack/thumbnail_prompt.txt` |
-| Submission note | `youtube_delivery_pack/submission_note_to_foxelli.txt` |
-| Full checklist | `youtube_delivery_pack/upload_checklist.md` |
-
-All files are at: `/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/`
-
----
-
-## To Upgrade to Real Final Film (READY)
-
-When you have generated all 12 real AI video clips:
-
-1. Generate using free tools: Kling (klingai.com), Hailuo (hailuoai.com), Runway Gen-4 (runwayml.com), Pika (pika.art)
-2. See prompts: `free_generation_pack/ultra_prompts/MASTER_COPY_PASTE_SHEET.md`
-3. QA each clip: `free_generation_pack/ultra_prompts/SHOT_QA_CHECKLIST.md`
-4. Rename as `shot_01.mp4` through `shot_12.mp4`
-5. Place in: `/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/assets/manual_imports/`
-6. Run:
-   ```bash
-   cd /Volumes/CORSAIR/Workspace/Projects/CinemaOS/cinemaos-native/project/cinemaos-native
-   npm run free-movie:import-clips -- --confirm
-   npm run free-movie:render-final -- --confirm
-   npm run free-movie:youtube-pack -- --confirm
-   ```
-7. Repeat upload steps above with the new FINAL pack (status will be READY).
+This file contains zero real AI video. It is scene title cards only.
+If you upload it:
+- Use `upload_title.txt` (already labeled "Proof of Concept")
+- Use `upload_description.txt` (already contains ⚠️ warning at the top)
+- Set visibility to **Unlisted** — not Public
+- Disclose to Foxelli: "This is a fallback proof-of-concept, not the real AI film."
 
 ---
 
@@ -142,6 +107,5 @@ When you have generated all 12 real AI video clips:
 
 - DO NOT use YouTube API
 - DO NOT auto-publish
-- DO NOT use GitHub Actions or webhooks for upload
-- DO NOT represent the fallback cut as the real AI video film to Foxelli without disclosure
-- DO NOT upload without reviewing the description for the proof-of-concept disclosure
+- DO NOT submit the fallback as the real final film without disclosure
+- DO NOT call a title-card cut "the AI film"

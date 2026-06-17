@@ -1,8 +1,8 @@
 # Free Movie Delivery Status — Last Fare Episode 1
 
-**Status: FALLBACK_READY**
+**Status: NOT_READY_FOR_FINAL_UPLOAD**
 **Updated:** 2026-06-17
-**Commit:** 8d755d6 (tag: free-movie-generation-workflow-hardened)
+**Commit:** 6388d91 (tag: free-movie-youtube-delivery-finalized)
 
 ---
 
@@ -10,48 +10,52 @@
 
 | Component | Status | Path |
 |-----------|--------|------|
-| Free generation pack | COMPLETE | `free_generation_pack/` |
-| Ultra-quality prompts (12 shots) | COMPLETE | `free_generation_pack/ultra_prompts/` |
+| Free generation pack (12 prompts) | COMPLETE | `free_generation_pack/` |
+| Ultra-quality prompts (12 shots x 3 tools) | COMPLETE | `free_generation_pack/ultra_prompts/` |
 | Reference image prompts (4) | COMPLETE | `free_generation_pack/reference_images/` |
-| Hardening docs (QA, Continuity, Fixes, Import) | COMPLETE | `free_generation_pack/ultra_prompts/` |
-| Manual clip imports (0/12) | **PENDING** | `assets/manual_imports/` — generate clips manually |
-| Verified clips (0/12) | **NOT RUN** | `assets/clips/` |
-| Import report | **NOT RUN** | `qa/free_clip_import_report.md` |
-| Free fallback cut | **FALLBACK_READY** | `renders/fallback_free/fallback_cut.mp4` |
+| Hardening docs | COMPLETE | `free_generation_pack/ultra_prompts/SHOT_QA_CHECKLIST.md` etc. |
+| Real clip generation TODO | COMPLETE | `docs/REAL_CLIP_GENERATION_TODO.md` |
+| Manual clip imports | **0 / 12 MISSING** | `assets/manual_imports/` — generate clips manually |
+| Verified clips | **NOT RUN** | `assets/clips/` |
+| Free fallback cut | FALLBACK_PROOF_ONLY | `renders/fallback_free/fallback_cut.mp4` (82s, title cards) |
 | Final real render | **DOES NOT EXIST** | `renders/final_real/final.mp4` |
-| YouTube delivery pack | **FALLBACK_READY** | `youtube_delivery_pack/Last_Fare_Episode_1_FINAL.mp4` |
+| YouTube pack (fallback) | FALLBACK_PROOF_ONLY | `youtube_delivery_pack/Last_Fare_Episode_1_FALLBACK_PROOF_OF_CONCEPT.mp4` |
 
 ---
 
-## Fallback Cut Verification
+## Missing Clips (12 / 12)
+
+| Shot | Filename | Duration |
+|------|----------|----------|
+| 01 — Mara's Decision | shot_01.mp4 | 7s |
+| 02 — Dorne Approaches | shot_02.mp4 | 7s |
+| 03 — Dorne Enters | shot_03.mp4 | 6s |
+| 04 — Dashboard Route | shot_04.mp4 | 8s |
+| 05 — Rearview Suspicion | shot_05.mp4 | 7s |
+| 06 — Mara Reacts | shot_06.mp4 | 6s |
+| 07 — Pier 9 Arrival | shot_07.mp4 | 9s |
+| 08 — Dorne Exits | shot_08.mp4 | 8s |
+| 09 — Duffel Alone | shot_09.mp4 | 6s |
+| 10 — Mara's Internal Battle | shot_10.mp4 | 7s |
+| 11 — Zipper Touch | shot_11.mp4 | 6s |
+| 12 — Cliffhanger Glimpse | shot_12.mp4 | 4s |
+
+---
+
+## Fallback Cut (NOT uploadable as final)
 
 | Spec | Value |
 |------|-------|
 | File | `renders/fallback_free/fallback_cut.mp4` |
 | Codec | h264 |
-| Resolution | 1080×1920 (9:16 vertical) |
-| Duration | 82.0 seconds |
-| File size | 224K |
+| Resolution | 1080x1920 |
+| Duration | 82s |
+| Type | Python/Pillow title cards — NOT real AI video |
 | SHA-256 | 29b82c3ae18ac4207af2006f3cdbe569f8478aac30f3c015797b870b8020cb22 |
-| ffprobe | PASS |
-| Type | FREE FALLBACK (Python/Pillow title cards, NOT real AI video) |
 
----
-
-## YouTube Pack (Fallback Source)
-
-| File | Status |
-|------|--------|
-| `Last_Fare_Episode_1_FINAL.mp4` | Present (fallback source, 224K) |
-| `upload_title.txt` | Present |
-| `upload_description.txt` | Present (clearly labeled as proof-of-concept) |
-| `upload_tags.txt` | Present |
-| `pinned_comment.txt` | Present (accurate — no aistudio.google.com reference) |
-| `thumbnail_prompt.txt` | Present |
-| `submission_note_to_foxelli.txt` | Present (accurate — no watermark/captions claims) |
-| `upload_checklist.md` | Present |
-
-SHA of packed video matches fallback_cut.mp4: **CONFIRMED**
+The fallback cut is a PROOF-OF-CONCEPT ONLY. Its YouTube pack file is named
+`Last_Fare_Episode_1_FALLBACK_PROOF_OF_CONCEPT.mp4` (not FINAL) to prevent
+accidental upload as the real deliverable.
 
 ---
 
@@ -59,45 +63,31 @@ SHA of packed video matches fallback_cut.mp4: **CONFIRMED**
 
 | Status | Meaning |
 |--------|---------|
-| `READY` | `final_real/final.mp4` exists, ffprobe passes, built from 12 real imported clips |
-| `FALLBACK_READY` | `fallback_free/fallback_cut.mp4` exists and passes ffprobe; real clips not available |
-| `PARTIAL_IMPORT` | 1–11 real clips exist, import partial, real render blocked |
-| `PARTIAL` | Scripts/packs exist, no video |
-| `BLOCKED` | No real clips, no fallback, no free path continues |
+| `READY` | `final_real/final.mp4` exists, passes ffprobe, built from 12 real imported clips |
+| `FALLBACK_PROOF_ONLY` | Fallback title-card cut exists; NOT the real AI film; must be disclosed if uploaded |
+| `NOT_READY_FOR_FINAL_UPLOAD` | Real clips missing; cannot produce final film |
+| `PARTIAL_IMPORT` | 1-11 real clips exist; import partial; render blocked |
+| `BLOCKED` | No path forward (scripts/tools missing) |
 
 ---
 
-## Next Manual Actions
+## Next Action (Required Before Final Upload)
 
-### To upgrade to READY (real final film):
-
-1. Generate 12 AI video clips using free tools (Kling, Hailuo, Runway Gen-4, Pika)
-   - Reference: `free_generation_pack/ultra_prompts/` for all prompts
+1. Generate 12 real AI video clips:
+   - Tools: Kling (klingai.com), Hailuo (hailuoai.com), Runway Gen-4 (runwayml.com), Pika (pika.art)
+   - Prompts: `free_generation_pack/ultra_prompts/MASTER_COPY_PASTE_SHEET.md`
    - QA each clip: `free_generation_pack/ultra_prompts/SHOT_QA_CHECKLIST.md`
-2. Rename to `shot_01.mp4` through `shot_12.mp4`
-3. Place all 12 in: `assets/manual_imports/`
-4. Run:
+   - Full task list: `docs/REAL_CLIP_GENERATION_TODO.md`
+
+2. Rename each to `shot_01.mp4` through `shot_12.mp4`
+
+3. Place all 12 in:
+   `/Users/user/CinemaOS/projects/last_fare_ep1/real_delivery/assets/manual_imports/`
+
+4. Run the real-only finalization script:
    ```bash
-   npm run free-movie:import-clips
-   npm run free-movie:render-final
-   npm run free-movie:youtube-pack
+   cd /Volumes/CORSAIR/Workspace/Projects/CinemaOS/cinemaos-native/project/cinemaos-native
+   npm run free-movie:finalize-real-only -- --confirm
    ```
 
-### To upload fallback as proof-of-concept now:
-
-See `docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md` for exact steps.
-Upload: `youtube_delivery_pack/Last_Fare_Episode_1_FINAL.mp4`
-Clearly disclose to Foxelli this is a fallback/proof-of-concept, not the real AI film.
-
----
-
-## Script Commands Reference
-
-```bash
-npm run free-movie:export-pack        # Regenerate generation pack
-npm run free-movie:import-clips       # Import real clips from manual_imports/
-npm run free-movie:fallback-cut       # Rebuild fallback cut
-npm run free-movie:render-final       # Render final real film (requires IMPORT_READY)
-npm run free-movie:youtube-pack       # Build YouTube delivery pack
-npm run workflow-free-movie:smoke     # Run smoke tests (106 checks)
-```
+5. Upload per: `docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md`

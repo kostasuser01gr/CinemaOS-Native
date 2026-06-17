@@ -977,13 +977,27 @@ check "CHANGELOG.md has 0.70.0 entry"                     "grep -q '0\.70\.0' CH
 # ── Phase BM v8: YouTube Delivery Finalization ────────────────────────────────
 check "YOUTUBE_UPLOAD_OPERATOR_GUIDE.md exists"           "test -f docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md"
 check "operator guide has manual upload steps"            "grep -q 'studio.youtube.com\|Upload videos' docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md"
-check "operator guide has FALLBACK_READY status"          "grep -q 'FALLBACK_READY' docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md"
+check "operator guide has honest status"                  "grep -qE 'NOT_READY_FOR_FINAL_UPLOAD|FALLBACK_READY|BLOCKED' docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md"
 check "operator guide has no auto-publish"                "grep -q 'DO NOT auto-publish\|DO NOT use YouTube API' docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md"
 check "submission_note has no watermark claim"            "! grep -q 'Watermark.*CinemaOS.*Last Fare' '/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/submission_note_to_foxelli.txt'"
 check "submission_note has no captions burned claim"      "! grep -q 'Captions: 3 dialogue lines burned in' '/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/submission_note_to_foxelli.txt'"
 check "submission_note discloses fallback status"         "grep -q 'FALLBACK\|proof-of-concept' '/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/submission_note_to_foxelli.txt'"
 check "pinned_comment has no aistudio.google.com"         "! grep -q 'aistudio.google.com' '/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/pinned_comment.txt'"
 check "CHANGELOG.md has 0.71.0 entry"                     "grep -q '0\.71\.0' CHANGELOG.md"
+
+# ── Phase BM v9: Real-Only Upload Gate ────────────────────────────────────────
+check "finalize-real-movie-only.sh exists"             "test -f scripts/finalize-real-movie-only.sh"
+check "finalize-real-only gates on 12 clips"           "grep -q 'NOT_READY_FOR_FINAL_UPLOAD' scripts/finalize-real-movie-only.sh"
+check "finalize-real-only gates on IMPORT_READY"       "grep -q 'IMPORT_READY' scripts/finalize-real-movie-only.sh"
+check "finalize-real-only checks vs fallback SHA"      "grep -q 'fallback_sha\|fallback_cut' scripts/finalize-real-movie-only.sh"
+check "finalize-real-only in package.json"             "grep -q 'free-movie:finalize-real-only' package.json"
+check "REAL_CLIP_GENERATION_TODO.md exists"            "test -f docs/REAL_CLIP_GENERATION_TODO.md"
+check "TODO doc lists all 12 shots"                    "grep -c 'shot_.*\.mp4' docs/REAL_CLIP_GENERATION_TODO.md | grep -qE '^(12|[2-9][0-9])'"
+check "delivery status is NOT_READY or BLOCKED"        "grep -qE 'NOT_READY_FOR_FINAL_UPLOAD|BLOCKED' docs/FREE_MOVIE_DELIVERY_STATUS.md"
+check "youtube pack has no FINAL.mp4"                  "! test -f '/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/Last_Fare_Episode_1_FINAL.mp4'"
+check "youtube pack has FALLBACK_PROOF_OF_CONCEPT.mp4" "test -f '/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/Last_Fare_Episode_1_FALLBACK_PROOF_OF_CONCEPT.mp4'"
+check "upload_title has Proof of Concept label"        "grep -qi 'proof.of.concept\|fallback' '/Users/user/CinemaOS/projects/last_fare_ep1/youtube_delivery_pack/upload_title.txt'"
+check "CHANGELOG.md has 0.72.0 entry"                  "grep -q '0\.72\.0' CHANGELOG.md"
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""

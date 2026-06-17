@@ -89,6 +89,7 @@
     "free-movie:fallback-cut": "bash scripts/create-free-fallback-cut.sh --confirm",
     "free-movie:render-final": "bash scripts/render-final-from-free-clips.sh --confirm",
     "free-movie:youtube-pack": "bash scripts/create-youtube-delivery-pack.sh --confirm",
+    "free-movie:finalize-real-only": "bash scripts/finalize-real-movie-only.sh --confirm",
     "workflow-free-movie:smoke": "bash scripts/workflow-free-movie-smoke.sh --confirm",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"

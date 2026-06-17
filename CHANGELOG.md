@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.72.0 — Real-Only Upload Gate (Enforce Honest Status)
+
+- Renamed `youtube_delivery_pack/Last_Fare_Episode_1_FINAL.mp4` → `Last_Fare_Episode_1_FALLBACK_PROOF_OF_CONCEPT.mp4` to prevent accidental submission of title-card cut as real AI film.
+- Updated `upload_title.txt`, `upload_description.txt`, `submission_note_to_foxelli.txt`, `upload_checklist.md`: all now carry explicit ⚠️ "NOT READY FOR FINAL UPLOAD / FALLBACK PROOF-OF-CONCEPT" labeling.
+- Created `scripts/finalize-real-movie-only.sh`: gated pipeline that requires all 12 real clips → import IMPORT_READY → render → ffprobe → SHA guard vs fallback → youtube-pack. Refuses to proceed and exits `NOT_READY_FOR_FINAL_UPLOAD` if any gate fails. Added as `free-movie:finalize-real-only` in package.json.
+- Created `docs/REAL_CLIP_GENERATION_TODO.md`: full 12-shot task list with filename, duration, recommended tool, prompt path, QA notes, and status (all MISSING).
+- Updated `docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md`: rewritten around two paths — Path A (BLOCKED until 12 real clips exist) and Path B (fallback proof-of-concept, Unlisted only, with disclosure requirements).
+- Updated `docs/FREE_MOVIE_DELIVERY_STATUS.md`: status is `NOT_READY_FOR_FINAL_UPLOAD`; lists all 12 missing clips; fallback correctly labeled as FALLBACK_PROOF_ONLY.
+- Added smoke test checks (11 new): finalize-real-only existence, gates, package.json entry, TODO doc, no FINAL.mp4 in pack, FALLBACK_PROOF_OF_CONCEPT.mp4 presence, submission_note honest label.
+- Added package-check Phase BM v9 (12 new checks) — 822 total, 0 failures.
+- **Status: NOT_READY_FOR_FINAL_UPLOAD** — 0/12 real clips. Generate clips first.
+- **Next action:** Generate 12 clips (Kling/Hailuo/Runway Gen-4/Pika), then run `npm run free-movie:finalize-real-only -- --confirm`.
+
 ## 0.71.0 — YouTube Delivery Finalization (Fallback Route)
 
 - Created `docs/YOUTUBE_UPLOAD_OPERATOR_GUIDE.md`: step-by-step manual upload instructions, exact file paths, title/description/tags sources, thumbnail prompt path, post-upload pinned comment step, Foxelli submission step, upgrade path to real final film.
