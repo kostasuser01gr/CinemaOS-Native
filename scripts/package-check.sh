@@ -770,6 +770,25 @@ check "no AIzaSy hardcoded (BG)"                         "! grep -rq 'AIzaSy' sr
 check "no bypassGate in components (BG)"                 "! grep -rq 'bypassGate' src/components/"
 check "no autoUpload in components (BG)"                 "! grep -rq 'autoUpload' src/components/"
 
+# ── Phase BH: Movie Ship Lock ─────────────────────────────────────────────────
+check "phase-bh.spec.ts exists"                          "test -f tests/e2e/phase-bh.spec.ts"
+check "workflow-movie-ship-smoke.sh exists"              "test -f scripts/workflow-movie-ship-smoke.sh"
+check "workflow-movie-ship:smoke in package.json"        "grep -q 'workflow-movie-ship:smoke' package.json"
+check "NATIVE_ARTIFACT_INVENTORY.md exists"              "test -f docs/NATIVE_ARTIFACT_INVENTORY.md"
+check "MOVIE_SHIP_CHECKLIST.md exists"                   "test -f docs/MOVIE_SHIP_CHECKLIST.md"
+check "OPERATOR_HANDOFF.md exists (BH)"                  "test -f docs/OPERATOR_HANDOFF.md"
+check "FINAL_PACKAGE_MANIFEST.md exists (BH)"            "test -f docs/FINAL_PACKAGE_MANIFEST.md"
+check "CHANGELOG.md has 0.59.0 entry"                    "grep -q '0.59.0' CHANGELOG.md"
+check "no tracked qa-report-*.json (BH)"                 "! git ls-files reports/qa/ | grep -q 'qa-report-.*\.json'"
+check "no .github/workflows directory (BH)"              "! test -d .github/workflows"
+check "no tracked .app bundles in git (BH)"              "! git ls-files | grep -q '\.app'"
+check "no tracked .dmg installers in git (BH)"           "! git ls-files | grep -q '\.dmg'"
+check "no generateVideo in components (BH)"              "! grep -rq 'generateVideo' src/components/"
+check "no autoCommit in components (BH)"                 "! grep -rq 'autoCommit' src/components/"
+check "no AIzaSy hardcoded (BH)"                         "! grep -rq 'AIzaSy' src/components/"
+check "no bypassGate in components (BH)"                 "! grep -rq 'bypassGate' src/components/"
+check "no autoUpload in components (BH)"                 "! grep -rq 'autoUpload' src/components/"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

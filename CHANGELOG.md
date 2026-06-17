@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.59.0 — Movie Ship Lock (Phase BH)
+
+- Added `docs/NATIVE_ARTIFACT_INVENTORY.md`: comprehensive inventory of all app and movie artifacts — `final.mp4` (80s H.264 1080×1920, 2.2 MB), `.app` (27 MB), `.dmg` (9.7 MB), 12 seed clips, SRT captions, QA 92%.
+- Added `docs/MOVIE_SHIP_CHECKLIST.md`: complete movie shipping checklist covering project, media, timeline, render, QA, delivery, security, and handoff.
+- Added `scripts/workflow-movie-ship-smoke.sh` (~55 checks) verifying movie artifacts, FFmpeg availability, final render existence, and all security invariants.
+- Added `tests/e2e/phase-bh.spec.ts` (tests 1031–1050): full deliver-group sweep, project library card count, command chat safety, unsafe button disable, all 29 nav buttons.
+- Hardened `package-check.sh` with Phase BH assertions.
+- Verified `final.mp4` (real FFmpeg render, not placeholder), `export.srt` (3 dialogue captions), and 12 seed clips all present.
+- Preserved local-only, no-remote, no-paid-automation security posture.
+- Locked expected E2E count at 1050 with 2 known acceptable browser-mode skips.
+
 ## 0.58.0 — Native Artifact Inventory + Local Build Execution Lock (Phase BG)
 
 - Added build artifact inventory (`docs/BUILD_ARTIFACT_INVENTORY.md`) documenting `.app` (27 MB), `.dmg` (9.7 MB), frontend dist (2.4 MB), and release binary (27 MB).
