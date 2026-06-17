@@ -748,6 +748,28 @@ check "no AIzaSy hardcoded (BF)"                         "! grep -rq 'AIzaSy' sr
 check "no bypassGate in components (BF)"                 "! grep -rq 'bypassGate' src/components/"
 check "no autoUpload in components (BF)"                 "! grep -rq 'autoUpload' src/components/"
 
+# ── Phase BG: Native Artifact Inventory + Local Build Execution Lock ──────────
+check "phase-bg.spec.ts exists"                          "test -f tests/e2e/phase-bg.spec.ts"
+check "workflow-native-artifact-smoke.sh exists"         "test -f scripts/workflow-native-artifact-smoke.sh"
+check "workflow-native-artifact:smoke in package.json"   "grep -q 'workflow-native-artifact:smoke' package.json"
+check "BUILD_ARTIFACT_INVENTORY.md exists"               "test -f docs/BUILD_ARTIFACT_INVENTORY.md"
+check "NATIVE_BUILD_MANIFEST.md exists (BG)"             "test -f docs/NATIVE_BUILD_MANIFEST.md"
+check "LOCAL_INSTALL_CHECKLIST.md exists (BG)"           "test -f docs/LOCAL_INSTALL_CHECKLIST.md"
+check "CHANGELOG.md has 0.58.0 entry"                    "grep -q '0.58.0' CHANGELOG.md"
+check "src-tauri/tauri.conf.json exists (BG)"            "test -f src-tauri/tauri.conf.json"
+check "src-tauri/Cargo.toml exists (BG)"                 "test -f src-tauri/Cargo.toml"
+check ".gitignore protects src-tauri/target (BG)"        "grep -q 'src-tauri/target' .gitignore"
+check ".gitignore protects dist (BG)"                    "grep -q '^dist/' .gitignore"
+check "no tracked .app bundles in git (BG)"              "! git ls-files | grep -q '\.app'"
+check "no tracked .dmg installers in git (BG)"           "! git ls-files | grep -q '\.dmg'"
+check "no tracked qa-report-*.json (BG)"                 "! git ls-files reports/qa/ | grep -q 'qa-report-.*\.json'"
+check "no .github/workflows directory (BG)"              "! test -d .github/workflows"
+check "no generateVideo in components (BG)"              "! grep -rq 'generateVideo' src/components/"
+check "no autoCommit in components (BG)"                 "! grep -rq 'autoCommit' src/components/"
+check "no AIzaSy hardcoded (BG)"                         "! grep -rq 'AIzaSy' src/components/"
+check "no bypassGate in components (BG)"                 "! grep -rq 'bypassGate' src/components/"
+check "no autoUpload in components (BG)"                 "! grep -rq 'autoUpload' src/components/"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.58.0 — Native Artifact Inventory + Local Build Execution Lock (Phase BG)
+
+- Added build artifact inventory (`docs/BUILD_ARTIFACT_INVENTORY.md`) documenting `.app` (27 MB), `.dmg` (9.7 MB), frontend dist (2.4 MB), and release binary (27 MB).
+- Executed `npm run build` (frontend, 788ms, SUCCESS) and confirmed prior native Tauri build artifacts present from 2026-06-13.
+- Added `scripts/workflow-native-artifact-smoke.sh` with Tauri config, artifact hygiene, `.gitignore` protection, and security pattern checks.
+- Added `tests/e2e/phase-bg.spec.ts` (tests 1011–1030): native/capability/delivery modules, full 29-nav sweep, data surface regression, no-page-errors stability sweep.
+- Hardened `package-check.sh` with Phase BG assertions (artifact inventory, build docs, `.gitignore` guards, no tracked `.app`/`.dmg`).
+- Verified `src-tauri/target/` and `dist/` are gitignored (0 tracked files).
+- Preserved local-only, no-remote, no-paid-automation security posture.
+- Locked expected E2E count at 1030 with 2 known acceptable browser-mode skips.
+
 ## 0.57.0 — Native Build Artifact Verification + Install QA Lock (Phase BF)
 
 - Added native build manifest (`docs/NATIVE_BUILD_MANIFEST.md`).

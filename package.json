@@ -76,6 +76,7 @@
     "workflow-module-data:smoke": "bash scripts/workflow-module-data-smoke.sh",
     "workflow-final-package:smoke": "bash scripts/workflow-final-package-smoke.sh",
     "workflow-native-build:smoke": "bash scripts/workflow-native-build-smoke.sh",
+    "workflow-native-artifact:smoke": "bash scripts/workflow-native-artifact-smoke.sh",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"
   },
