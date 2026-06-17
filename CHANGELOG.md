@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.57.0 — Native Build Artifact Verification + Install QA Lock (Phase BF)
+
+- Added native build manifest (`docs/NATIVE_BUILD_MANIFEST.md`).
+- Added local install checklist (`docs/LOCAL_INSTALL_CHECKLIST.md`).
+- Added `scripts/workflow-native-build-smoke.sh` with Tauri config integrity, artifact hygiene, and security pattern checks.
+- Added `tests/e2e/phase-bf.spec.ts` (tests 991–1010): full 29-nav sweep, deliver-group, system-ops modules, data surface regression, no-page-errors stability sweep.
+- Hardened `package-check.sh` with Phase BF assertions (Tauri config, build docs, artifact hygiene, security invariants).
+- Verified native build state remains stable after Phase BE operator handoff.
+- Preserved local-only, no-remote, no-paid-automation security posture.
+- Locked expected E2E count at 1010 with 2 known acceptable browser-mode skips.
+
 ## 0.56.0 — Final Local Package + Operator Handoff Lock (Phase BE)
 
 - Added final operator handoff documentation (`docs/OPERATOR_HANDOFF.md`).

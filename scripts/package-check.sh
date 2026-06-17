@@ -727,6 +727,27 @@ check "no autoUpload in components (BE)"                 "! grep -rq 'autoUpload
 check "no autoPublish in components (BE)"                "! grep -rq 'autoPublish' src/components/"
 check "index.ts: exactly 29 lazyComp assignments (BE)"   "test \"\$(grep -c '= lazyComp(' src/components/index.ts)\" = '29'"
 
+# ── Phase BF: Native Build Artifact Verification + Install QA Lock ────────────
+check "phase-bf.spec.ts exists"                          "test -f tests/e2e/phase-bf.spec.ts"
+check "workflow-native-build-smoke.sh exists"            "test -f scripts/workflow-native-build-smoke.sh"
+check "workflow-native-build:smoke in package.json"      "grep -q 'workflow-native-build:smoke' package.json"
+check "NATIVE_BUILD_MANIFEST.md exists"                  "test -f docs/NATIVE_BUILD_MANIFEST.md"
+check "LOCAL_INSTALL_CHECKLIST.md exists"                "test -f docs/LOCAL_INSTALL_CHECKLIST.md"
+check "OPERATOR_HANDOFF.md exists (BF)"                  "test -f docs/OPERATOR_HANDOFF.md"
+check "FINAL_PACKAGE_MANIFEST.md exists (BF)"            "test -f docs/FINAL_PACKAGE_MANIFEST.md"
+check "RELEASE_CANDIDATE.md exists (BF)"                 "test -f docs/RELEASE_CANDIDATE.md"
+check "CHANGELOG.md has 0.57.0 entry"                    "grep -q '0.57.0' CHANGELOG.md"
+check "src-tauri/tauri.conf.json exists (BF)"            "test -f src-tauri/tauri.conf.json"
+check "src-tauri/Cargo.toml exists (BF)"                 "test -f src-tauri/Cargo.toml"
+check "tauri.conf.json: com.cinemaos.native identifier"  "grep -q 'com.cinemaos.native' src-tauri/tauri.conf.json"
+check "no tracked qa-report-*.json (BF)"                 "! git ls-files reports/qa/ | grep -q 'qa-report-.*\.json'"
+check "no .github/workflows directory (BF)"              "! test -d .github/workflows"
+check "no generateVideo in components (BF)"              "! grep -rq 'generateVideo' src/components/"
+check "no autoCommit in components (BF)"                 "! grep -rq 'autoCommit' src/components/"
+check "no AIzaSy hardcoded (BF)"                         "! grep -rq 'AIzaSy' src/components/"
+check "no bypassGate in components (BF)"                 "! grep -rq 'bypassGate' src/components/"
+check "no autoUpload in components (BF)"                 "! grep -rq 'autoUpload' src/components/"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="
