@@ -6,6 +6,7 @@ import { useStore, type ModuleKey, type Mode } from "@store/index";
 import { MODULES } from "@components/index";
 import { CommandChat } from "@components/CommandChat";
 import { NativeWorkspaceShell } from "@components/NativeWorkspaceShell";
+import { ModuleErrorBoundary } from "@components/ModuleErrorBoundary";
 
 const NAV: { group: string; items: { key: ModuleKey; label: string }[] }[] = [
   { group: "Production", items: [
@@ -90,9 +91,11 @@ export default function App() {
         </div>
       </aside>
       <main className="main">
-        <Suspense fallback={<ModuleFallback />}>
-          <Module />
-        </Suspense>
+        <ModuleErrorBoundary>
+          <Suspense fallback={<ModuleFallback />}>
+            <Module />
+          </Suspense>
+        </ModuleErrorBoundary>
       </main>
       {chatOpen && <ChatDock />}
     </div>

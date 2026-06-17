@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.52.0 — Error Boundary Coverage (Phase BA)
+
+- Added `src/components/ModuleErrorBoundary.tsx` — React class-component error boundary
+  wrapping all 29 lazy modules: `getDerivedStateFromError` + `componentDidCatch` logging,
+  `data-testid="module-error-boundary"` (display:contents, layout-neutral), error state shows
+  `data-testid="module-error-fallback"` with message + `data-testid="module-error-retry"` button.
+- Updated `src/App.tsx` — `<ModuleErrorBoundary>` now wraps `<Suspense>` so chunk-load failures
+  surface a graceful fallback instead of crashing the app shell.
+- Added `tests/e2e/phase-ba.spec.ts` (tests 891–910): boundary container present, no error
+  fallback across all 5 production modules, 10/15-module sweeps, retry button absent during
+  normal navigation, boundary present after rapid 29-module sweep, group sweeps (assemble/
+  deliver/develop/generate), no console/page errors, unsafe buttons still disabled, all 29
+  nav buttons visible.
+- Added `scripts/workflow-error-boundary-smoke.sh` — 41-check smoke covering: BA deliverables,
+  ModuleErrorBoundary implementation (3 testids, getDerivedStateFromError, componentDidCatch,
+  display:contents), App.tsx wiring (import + wraps Suspense), module registry integrity,
+  14 security invariants, prior phase guards, artifact hygiene, tsc, package:check.
+- Updated `package.json` — added `workflow-error-boundary:smoke` script.
+- Updated `scripts/package-check.sh` — added Phase BA block (534 checks total).
+
 ## 0.51.0 — Rapid-Switch Stress + Second-Visit Cache Validation (Phase AZ)
 
 - Added `tests/e2e/phase-az.spec.ts` (tests 871–890): 3-cycle 29-module rapid sweep,

@@ -659,6 +659,19 @@ check "no window.setTimeout in components (AZ)"          "! grep -rq 'window\.se
 check "no generateVideo in components (AZ)"              "! grep -rq 'generateVideo' src/components/"
 check "no AIzaSy hardcoded (AZ)"                         "! grep -rq 'AIzaSy' src/components/"
 
+# ── Phase BA: Error Boundary Coverage ────────────────────────────────────────
+check "phase-ba.spec.ts exists"                          "test -f tests/e2e/phase-ba.spec.ts"
+check "workflow-error-boundary-smoke.sh exists"          "test -f scripts/workflow-error-boundary-smoke.sh"
+check "workflow-error-boundary:smoke in package.json"    "grep -q 'workflow-error-boundary:smoke' package.json"
+check "ModuleErrorBoundary.tsx exists"                   "test -f src/components/ModuleErrorBoundary.tsx"
+check "ModuleErrorBoundary: getDerivedStateFromError"    "grep -q 'getDerivedStateFromError' src/components/ModuleErrorBoundary.tsx"
+check "ModuleErrorBoundary: module-error-boundary testid" "grep -q 'module-error-boundary' src/components/ModuleErrorBoundary.tsx"
+check "ModuleErrorBoundary: module-error-fallback testid" "grep -q 'module-error-fallback' src/components/ModuleErrorBoundary.tsx"
+check "App.tsx: ModuleErrorBoundary imported"            "grep -q 'ModuleErrorBoundary' src/App.tsx"
+check "CHANGELOG.md has 0.52.0 entry"                    "grep -q '0.52.0' CHANGELOG.md"
+check "no generateVideo in components (BA)"              "! grep -rq 'generateVideo' src/components/"
+check "no AIzaSy hardcoded (BA)"                         "! grep -rq 'AIzaSy' src/components/"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

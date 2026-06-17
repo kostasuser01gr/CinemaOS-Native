@@ -70,6 +70,7 @@
     "workflow-lazy-modules:smoke": "bash scripts/workflow-lazy-modules-smoke.sh",
     "workflow-golden-master:smoke": "bash scripts/workflow-golden-master-smoke.sh",
     "workflow-rapid-switch:smoke": "bash scripts/workflow-rapid-switch-smoke.sh",
+    "workflow-error-boundary:smoke": "bash scripts/workflow-error-boundary-smoke.sh",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"
   },
