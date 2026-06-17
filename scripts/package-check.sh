@@ -914,6 +914,18 @@ check "probe: no AQ.Ab8RN6 literal key"                   "! grep -q 'AQ\.Ab8RN6
 check "probe: no AIzaSy literal key"                      "! grep -qE 'AIzaSy[A-Za-z0-9_-]{20,}' scripts/veo-probe-budget-gate.py"
 check "gate doc: no AQ.Ab8RN6 literal key"               "! grep -q 'AQ\.Ab8RN6' docs/REAL_MOVIE_BUDGET_GATE.md"
 
+# ── Phase BM v5: Real Veo Probe Budget Gate Execution ─────────────────────────
+check "REAL_VEO_PROBE_REPORT.md exists"                   "test -f docs/REAL_VEO_PROBE_REPORT.md"
+check "probe report: STOP decision"                       "grep -q 'STOP' docs/REAL_VEO_PROBE_REPORT.md"
+check "probe report: GCP billing documented"              "grep -qi 'gcp billing\|GCP billing\|billing' docs/REAL_VEO_PROBE_REPORT.md"
+check "probe report: probe_01.mp4 NOT EXISTS"             "grep -qi 'DOES NOT EXIST\|never written\|never started\|0 bytes' docs/REAL_VEO_PROBE_REPORT.md"
+check "probe report: all models documented"               "grep -q 'veo-2.0-generate-001' docs/REAL_VEO_PROBE_REPORT.md"
+check "probe report: no AIzaSy literal key"               "! grep -qE 'AIzaSy[A-Za-z0-9_-]{20,}' docs/REAL_VEO_PROBE_REPORT.md"
+check "probe report: no AQ.Ab8RN6 literal key"           "! grep -q 'AQ\.Ab8RN6' docs/REAL_VEO_PROBE_REPORT.md"
+check "probe_01.mp4 not committed"                        "! git ls-files | grep -q 'probe_01.mp4'"
+check "final_real/final.mp4 not committed"                "! git ls-files | grep -q 'final_real'"
+check "CHANGELOG.md has 0.68.0 entry"                     "grep -q '0.68.0' CHANGELOG.md"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

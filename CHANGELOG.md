@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.68.0 — Real Veo Probe and Budget Gate (Phase BM v5)
+
+- Re-ran full Veo probe under production execution mission: 10 attempts across all 5 models with both `duration_seconds=4`/5 and no-duration configs.
+- All 10 attempts failed: Veo 2.0 → 400 FAILED_PRECONDITION (explicit GCP billing); Veo 3.x → 429 RESOURCE_EXHAUSTED (billing-gated quota).
+- Text generation also 429 (daily free quota from prior sessions; does not affect Veo unblock path).
+- Created `docs/REAL_VEO_PROBE_REPORT.md`: full probe report with error log for all 10 attempts, file verification table, cost estimate (€0 — probe never started), and decision: STOP.
+- Updated `qa/veo_probe_result.json`: all 10 model attempts logged with HTTP codes, error codes, and notes.
+- Hardened `package-check.sh` with Phase BM v5 assertions (probe report existence, STOP decision documented).
+- Phase 5 (clip generation): SKIPPED — probe failed.
+- Phase 6 (render): SKIPPED — no clips.
+- `final_real/final.mp4`: DOES NOT EXIST.
+- **Final status: BLOCKED.** Singular unblock: enable GCP billing at console.cloud.google.com/billing.
+
 ## 0.67.0 — Real Movie Veo Probe: BLOCKED — GCP Billing Required (Phase BM v4)
 
 - Ran full Veo probe against all 5 available models (`veo-3.1-lite`, `veo-3.0-fast`, `veo-2.0`, `veo-3.1-fast`, `veo-3.0`), both `duration_seconds=4` and no-duration configs.
