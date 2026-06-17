@@ -84,6 +84,12 @@
     "workflow-full-scale-movie-delivery:smoke": "bash scripts/workflow-full-scale-movie-delivery-smoke.sh",
     "workflow-real-movie-generation:smoke": "bash scripts/workflow-real-movie-generation-smoke.sh",
     "workflow-veo-probe-budget-gate:smoke": "bash scripts/workflow-veo-probe-budget-gate-smoke.sh --confirm",
+    "free-movie:export-pack": "bash scripts/export-free-movie-generation-pack.sh --confirm",
+    "free-movie:import-clips": "bash scripts/import-free-generated-clips.sh --confirm",
+    "free-movie:fallback-cut": "bash scripts/create-free-fallback-cut.sh --confirm",
+    "free-movie:render-final": "bash scripts/render-final-from-free-clips.sh --confirm",
+    "free-movie:youtube-pack": "bash scripts/create-youtube-delivery-pack.sh --confirm",
+    "workflow-free-movie:smoke": "bash scripts/workflow-free-movie-smoke.sh --confirm",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh"
   },

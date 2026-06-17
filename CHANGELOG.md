@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.69.0 — Free Movie Production + YouTube Delivery Workflow
+
+- Added free manual video generation pack: 12 shot prompts + 12 fallback image prompts + generation instructions + YouTube requirements.
+- Added manual clip import system: `scripts/import-free-generated-clips.sh` — verifies each clip (exists, size, ffprobe, video stream, dimensions) before copying to `assets/clips/`. Writes `free_clip_import_report.json`.
+- Added free fallback cut script: `scripts/create-free-fallback-cut.sh` — creates cinematic scene-card cut using FFmpeg drawtext/gradients or imported still images with zoompan motion. Outputs `renders/fallback_free/fallback_cut.mp4`.
+- Added final render script: `scripts/render-final-from-free-clips.sh` — gates on IMPORT_READY status, normalizes all 12 clips, concatenates, burns captions and watermark, outputs `renders/final_real/final.mp4`.
+- Added YouTube delivery pack: `scripts/create-youtube-delivery-pack.sh` — auto-selects real or fallback video, generates `Last_Fare_Episode_1_FINAL.mp4`, title, description, tags, pinned comment, thumbnail prompt, submission note, upload checklist.
+- Added smoke test: `scripts/workflow-free-movie-smoke.sh` — validates docs, scripts, pack files, no paid API calls, no API keys, no HeyGen, no auto-upload, conditional ffprobe on final/fallback if they exist.
+- Added `docs/FREE_MOVIE_PRODUCTION_PLAN.md`, `docs/FREE_MOVIE_DELIVERY_STATUS.md`.
+- Updated `package.json` with 6 new scripts: `free-movie:export-pack`, `free-movie:import-clips`, `free-movie:fallback-cut`, `free-movie:render-final`, `free-movie:youtube-pack`, `workflow-free-movie:smoke`.
+- Updated `scripts/package-check.sh` with Phase BM v6 assertions (all new docs, scripts, package entries, no paid calls, no keys, no HeyGen, no auto-upload).
+- **No paid API calls.** All generation is manual + free tools only.
+- **No auto-upload.** YouTube upload is manual only (upload_checklist.md).
+- **Status: PARTIAL** — all tooling exists; clips pending manual generation.
+- **Next action:** Generate 12 clips using free AI video tools, place in `manual_imports/`, run `npm run free-movie:import-clips`.
+
 ## 0.68.0 — Real Veo Probe and Budget Gate (Phase BM v5)
 
 - Re-ran full Veo probe under production execution mission: 10 attempts across all 5 models with both `duration_seconds=4`/5 and no-duration configs.
