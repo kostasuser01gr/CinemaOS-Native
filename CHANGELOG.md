@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.55.0 — Production Module Data Assertions (Phase BD)
+
+- Added `tests/e2e/phase-bd.spec.ts` (tests 951–970): timeline exactly 8 items, caption
+  exactly 4 preset chips, agent-panel ≥1 agent-card, command-center cc-pipeline+readiness-ring,
+  qa-compliance present, render ≥5 presets, shot-list kpis+search, scene-planner inspector,
+  script-studio kpis+search, generation-queue kpis, asset-manager kpis+search, clip-review kpis,
+  project-library ≥1 card, audio route-tag+safe-action, visual-look thumb+safe-action, process-note
+  thumb+safe-action, submission-pack thumb+safe-action, node-graph grid+refresh-workflow, no
+  Loading/Placeholder in 10 modules, BD regression guard with timeline recheck.
+- Added `scripts/workflow-module-data-smoke.sh` — 38-check smoke covering: BD deliverables,
+  timeline/caption/shot-list/scene-planner/script-studio/node-graph/audio/visual/process/
+  submission sub-testid presence, 5 security invariants, prior phase guards, artifact hygiene,
+  tsc, package:check.
+- Updated `package.json` — added `workflow-module-data:smoke` script.
+- Updated `scripts/package-check.sh` — added Phase BD block (564 checks total).
+
 ## 0.54.0 — CommandChat Deep Coverage (Phase BC)
 
 - Added `tests/e2e/phase-bc.spec.ts` (tests 931–950): command-input visible on load

@@ -696,6 +696,18 @@ check "CHANGELOG.md has 0.54.0 entry"                    "grep -q '0.54.0' CHANG
 check "no autoCommit in components (BC)"                 "! grep -rq 'autoCommit' src/components/"
 check "no AIzaSy hardcoded (BC)"                         "! grep -rq 'AIzaSy' src/components/"
 
+# ── Phase BD: Production Module Data Assertions ──────────────────────────────
+check "phase-bd.spec.ts exists"                          "test -f tests/e2e/phase-bd.spec.ts"
+check "workflow-module-data-smoke.sh exists"             "test -f scripts/workflow-module-data-smoke.sh"
+check "workflow-module-data:smoke in package.json"       "grep -q 'workflow-module-data:smoke' package.json"
+check "ShotListStudio: shot-list-kpis testid"            "grep -q 'shot-list-kpis' src/components/ShotListStudio.tsx"
+check "ScenePlannerStudio: scene-planner-inspector testid" "grep -q 'scene-planner-inspector' src/components/ScenePlannerStudio.tsx"
+check "CoreModules: timeline-item testid"                "grep -q 'timeline-item' src/components/CoreModules.tsx"
+check "NodeGraph: node-graph-grid testid"                "grep -q 'node-graph-grid' src/components/NodeGraph.tsx"
+check "CHANGELOG.md has 0.55.0 entry"                    "grep -q '0.55.0' CHANGELOG.md"
+check "no generateVideo in components (BD)"              "! grep -rq 'generateVideo' src/components/"
+check "no AIzaSy hardcoded (BD)"                         "! grep -rq 'AIzaSy' src/components/"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="
