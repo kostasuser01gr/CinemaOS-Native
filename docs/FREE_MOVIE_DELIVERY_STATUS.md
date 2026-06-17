@@ -1,8 +1,9 @@
 # Free Movie Delivery Status — Last Fare Episode 1
 
 **Status: NOT_READY_FOR_FINAL_UPLOAD**
+**Local Stack:** LOCAL_DRAFT_READY (ComfyUI installed, MPS ready, models pending)
 **Updated:** 2026-06-17
-**Commit:** 6388d91 (tag: free-movie-youtube-delivery-finalized)
+**Commit:** cinemaos-ultra-free-video-brain
 
 ---
 

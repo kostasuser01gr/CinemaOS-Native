@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.73.0 — Ultra Free Local Video Brain + ComfyUI Generation Bridge
+
+- **ComfyUI installed** at `/Volumes/CORSAIR/Workspace/AI_LOCAL_VIDEO/ComfyUI` (outside repo); venv created with torch 2.12 + MPS available (Apple Silicon GPU acceleration confirmed).
+- **Local Video Brain** (`src/lib/localVideoBrain.ts`): encodes all 12 shot definitions, model routing, continuity rules (duffel-in-car, gloved hover, bare touch, dark contents), negative prompt, quality gates, and status logic. Zero paid API calls.
+- **Type system** (`src/lib/localVideoTypes.ts`): `LocalVideoStatus`, `LocalVideoModel`, `ShotDefinition`, `MovieReadiness`, `LocalVideoHealthSnapshot`.
+- **Command registry** (`src/lib/localVideoCommands.ts`): all `/local-video-*` and `/free-movie-*` slash commands with npm mappings.
+- **UI panel** (`src/components/LocalFreeVideoLab.tsx`): "Local Free Video Lab" shows server/MPS/model/clip status, 14 action buttons, per-shot generate buttons (01–12), shot plan table, commands list, activity log, next-action hint.
+- **9 new bash scripts**: `local-video-model-discovery.sh`, `local-video-healthcheck.sh`, `local-video-start-comfyui.sh`, `local-video-stop-comfyui.sh`, `local-generate-test-clip.sh`, `local-generate-shot.sh`, `local-generate-last-fare-shots.sh`, `check-real-movie-readiness.sh` + Python: `local-comfyui-submit.py`, `local-video-workflow-builder.py`.
+- **9 new npm scripts**: `local-video:discover`, `local-video:health`, `local-video:start`, `local-video:stop`, `local-video:test`, `local-video:generate-shot`, `local-video:generate-all`, `free-movie:check-readiness`.
+- **3 new docs**: `LOCAL_FREE_VIDEO_GENERATION_PLAN.md`, `LOCAL_FREE_VIDEO_MODEL_MATRIX.md`, `CINEMAOS_LOCAL_VIDEO_BRAIN.md`.
+- **Package check Phase BM v10** (44 new checks) — 866 total, 0 failures.
+- **Model strategy**: LTX-Video (Apache 2.0, ~9GB) for environment shots; SVD for macro/object shots; Runway Gen-4 @Mara (manual, free credits) for face shots. All workflows built and submit-ready.
+- **Status: LOCAL_DRAFT_READY** (ComfyUI installed, MPS ready, install LTX-Video model to start generating).
+- **Next action:** Install LTX-Video model → `npm run local-video:start` → `npm run local-video:generate-all`.
+
 ## 0.72.0 — Real-Only Upload Gate (Enforce Honest Status)
 
 - Renamed `youtube_delivery_pack/Last_Fare_Episode_1_FINAL.mp4` → `Last_Fare_Episode_1_FALLBACK_PROOF_OF_CONCEPT.mp4` to prevent accidental submission of title-card cut as real AI film.
