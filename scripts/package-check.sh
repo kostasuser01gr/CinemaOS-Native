@@ -846,6 +846,22 @@ check "no generateVideo in components (BK)"               "! grep -rq 'generateV
 check "no autoCommit in components (BK)"                  "! grep -rq 'autoCommit' src/components/"
 check "no AIzaSy hardcoded (BK)"                          "! grep -rq 'AIzaSy' src/components/"
 
+# ── Phase BL: Full-Scale Movie Delivery Execution Lock ────────────────────────
+check "phase-bl.spec.ts exists"                           "test -f tests/e2e/phase-bl.spec.ts"
+check "workflow-full-scale-movie-delivery-smoke.sh exists" "test -f scripts/workflow-full-scale-movie-delivery-smoke.sh"
+check "workflow-full-scale-movie-delivery:smoke in pkg"   "grep -q 'workflow-full-scale-movie-delivery:smoke' package.json"
+check "REQUEST_SOURCE_AUDIT.md exists"                    "test -f docs/REQUEST_SOURCE_AUDIT.md"
+check "FINAL_MOVIE_DELIVERY_MANIFEST.md exists"           "test -f docs/FINAL_MOVIE_DELIVERY_MANIFEST.md"
+check "REQUEST_SOURCE_AUDIT: PROCEED decision"            "grep -q 'PROCEED' docs/REQUEST_SOURCE_AUDIT.md"
+check "FINAL_MOVIE_DELIVERY_MANIFEST: READY status"       "grep -q 'READY' docs/FINAL_MOVIE_DELIVERY_MANIFEST.md"
+check "FINAL_MOVIE_DELIVERY_MANIFEST: checksum present"   "grep -q '84c7ac0f' docs/FINAL_MOVIE_DELIVERY_MANIFEST.md"
+check "CHANGELOG.md has 0.63.0 entry"                     "grep -q '0.63.0' CHANGELOG.md"
+check "no tracked qa-report-*.json (BL)"                  "! git ls-files reports/qa/ | grep -q 'qa-report-.*\.json'"
+check "no .github/workflows directory (BL)"               "! test -d .github/workflows"
+check "no generateVideo in components (BL)"               "! grep -rq 'generateVideo' src/components/"
+check "no autoCommit in components (BL)"                  "! grep -rq 'autoCommit' src/components/"
+check "no AIzaSy hardcoded (BL)"                          "! grep -rq 'AIzaSy' src/components/"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="

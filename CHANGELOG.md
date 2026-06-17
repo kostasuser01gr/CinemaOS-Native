@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.63.0 — Full-Scale Movie Delivery Execution Lock (Phase BL)
+
+- Added `docs/REQUEST_SOURCE_AUDIT.md`: formal audit of where the request was found (FoxelliGroup PDF → mockSeed.ts → existing artifacts), completeness assessment, PROCEED decision.
+- Added `docs/FINAL_MOVIE_DELIVERY_MANIFEST.md`: complete delivery manifest — status READY, final.mp4 (2.2 MB, 80s H.264 1080×1920, SHA-256 verified), export.srt (158 B, 3 cues, SHA-256 verified), watermark confirmed, no HeyGen, 12 seed clips, app/DMG paths, QA 92%, commands, skips, deferred items, delivery instructions.
+- Added `scripts/workflow-full-scale-movie-delivery-smoke.sh` (~55 checks): all 6 delivery docs, prior-phase docs, E2E registration, REQUEST_SOURCE_AUDIT content (PROCEED/FoxelliGroup/last_fare_ep1), manifest content (READY/SHA-256/9:16/watermark/no-HeyGen/92%), CREATIVE_DELIVERY_BRIEF content, physical artifact verification (final.mp4 > 1 MB, export.srt > 0), safety invariants, 17 forbidden-pattern checks (safe gated API names excluded), tsc, package:check.
+- Added `tests/e2e/phase-bl.spec.ts` (tests 1111–1130): full 29-module pipeline sweep (all testids verified from prior phases), timeline 8 items, captions 4 chips, scene cards, shot rows, command input gating, unsafe buttons disabled, no placeholder text, no console errors in 15-module sweep, final stability sweep all 29 modules.
+- Hardened `package-check.sh` with Phase BL assertions (702 total checks).
+- Physical artifacts verified: `final.mp4` (SHA-256: 84c7ac0fea…), `export.srt` (SHA-256: f559f1ab88…), 12 seed clips, watermark overlay present.
+- Final delivery status: **READY** — no blockers.
+- Preserved local-only, no-remote, no-paid-automation security posture throughout.
+
 ## 0.62.0 — Full-Scale App Operator Execution + Requested Delivery Lock (Phase BK)
 
 - Used CinemaOS Native as the full production application (not just a codebase) to execute the FoxelliGroup AI Filmmaker test task: script "Last Fare" (rideshare thriller), 9:16 vertical, no HeyGen, watermark embedded.
