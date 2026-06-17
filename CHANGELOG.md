@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.56.0 — Final Local Package + Operator Handoff Lock (Phase BE)
+
+- Added final operator handoff documentation (`docs/OPERATOR_HANDOFF.md`).
+- Added final package manifest (`docs/FINAL_PACKAGE_MANIFEST.md`).
+- Added `scripts/workflow-final-package-smoke.sh` (~40 checks) for final package gate.
+- Added `tests/e2e/phase-be.spec.ts` (tests 971–990): app shell, data surface regression, safety button invariants, 29-nav completeness, no-console-errors sweep.
+- Hardened `package-check.sh` with Phase BE assertions (BE security invariants, doc existence, artifact hygiene).
+- Verified module data assertions remain stable post Phase BD.
+- Preserved local-only, no-remote, no-paid-automation security posture.
+- Locked expected E2E count at 990 with 2 known acceptable browser-mode skips.
+
 ## 0.55.0 — Production Module Data Assertions (Phase BD)
 
 - Added `tests/e2e/phase-bd.spec.ts` (tests 951–970): timeline exactly 8 items, caption

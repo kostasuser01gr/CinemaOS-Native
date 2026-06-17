@@ -708,6 +708,25 @@ check "CHANGELOG.md has 0.55.0 entry"                    "grep -q '0.55.0' CHANG
 check "no generateVideo in components (BD)"              "! grep -rq 'generateVideo' src/components/"
 check "no AIzaSy hardcoded (BD)"                         "! grep -rq 'AIzaSy' src/components/"
 
+# ── Phase BE: Final Local Package + Operator Handoff ─────────────────────────
+check "phase-be.spec.ts exists"                          "test -f tests/e2e/phase-be.spec.ts"
+check "workflow-final-package-smoke.sh exists"           "test -f scripts/workflow-final-package-smoke.sh"
+check "workflow-final-package:smoke in package.json"     "grep -q 'workflow-final-package:smoke' package.json"
+check "OPERATOR_HANDOFF.md exists"                       "test -f docs/OPERATOR_HANDOFF.md"
+check "FINAL_PACKAGE_MANIFEST.md exists"                 "test -f docs/FINAL_PACKAGE_MANIFEST.md"
+check "RELEASE_CANDIDATE.md exists"                      "test -f docs/RELEASE_CANDIDATE.md"
+check "CHANGELOG.md has 0.56.0 entry"                    "grep -q '0.56.0' CHANGELOG.md"
+check "no tracked qa-report-*.json (BE)"                 "! git ls-files reports/qa/ | grep -q 'qa-report-.*\.json'"
+check "no .github/workflows directory (BE)"              "! test -d .github/workflows"
+check "no generateVideo in components (BE)"              "! grep -rq 'generateVideo' src/components/"
+check "no runVeo in components (BE)"                     "! grep -rq 'runVeo' src/components/"
+check "no autoCommit in components (BE)"                 "! grep -rq 'autoCommit' src/components/"
+check "no AIzaSy hardcoded (BE)"                         "! grep -rq 'AIzaSy' src/components/"
+check "no bypassGate in components (BE)"                 "! grep -rq 'bypassGate' src/components/"
+check "no autoUpload in components (BE)"                 "! grep -rq 'autoUpload' src/components/"
+check "no autoPublish in components (BE)"                "! grep -rq 'autoPublish' src/components/"
+check "index.ts: exactly 29 lazyComp assignments (BE)"   "test \"\$(grep -c '= lazyComp(' src/components/index.ts)\" = '29'"
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Package check: ${PASS} passed, ${FAIL} failed ==="
