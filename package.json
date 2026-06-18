@@ -103,7 +103,8 @@
     "qa:all": "bash scripts/qa-all.sh",
     "local-video:nodecheck": "bash scripts/local-video-nodecheck.sh --confirm",
     "local-video:import-shot": "bash scripts/local-import-shot.sh",
-    "local-video:retrieve": "python3 scripts/local-comfyui-retrieve.py"
+    "local-video:retrieve": "python3 scripts/local-comfyui-retrieve.py",
+    "local-video:continue": "bash scripts/local-continue-generation.sh --confirm"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.1.1",
