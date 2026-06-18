@@ -127,7 +127,7 @@ def main():
     parser = argparse.ArgumentParser(description="Submit a ComfyUI workflow and save output")
     parser.add_argument("--workflow", required=True, help="Path to workflow JSON file")
     parser.add_argument("--output-dir", default="/tmp/comfyui_output", help="Where to save output files")
-    parser.add_argument("--timeout", type=int, default=300, help="Max seconds to wait")
+    parser.add_argument("--timeout", type=int, default=7200, help="Max seconds to wait (default: 7200 = 2h for long video jobs)")
     args = parser.parse_args()
 
     if not os.path.exists(args.workflow):

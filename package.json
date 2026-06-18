@@ -101,7 +101,9 @@
     "workflow-free-movie:smoke": "bash scripts/workflow-free-movie-smoke.sh --confirm",
     "release:local": "bash scripts/release-local.sh",
     "qa:all": "bash scripts/qa-all.sh",
-    "local-video:nodecheck": "bash scripts/local-video-nodecheck.sh --confirm"
+    "local-video:nodecheck": "bash scripts/local-video-nodecheck.sh --confirm",
+    "local-video:import-shot": "bash scripts/local-import-shot.sh",
+    "local-video:retrieve": "python3 scripts/local-comfyui-retrieve.py"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.1.1",

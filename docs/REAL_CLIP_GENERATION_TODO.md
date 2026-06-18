@@ -1,6 +1,19 @@
 # Real Clip Generation TODO — Last Fare Episode 1
 
-## Status: NOT_READY_FOR_FINAL_UPLOAD
+## Status: SHOT_GENERATION_IN_PROGRESS
+
+**0 / 12 real clips verified.** Local generation active. shot_02 generating now (step 2/15).
+
+### Local Generation (Wan 2.1 T2V 1.3B @ 480×848, 33 frames, 15 steps, ~100 min/shot)
+
+- **shot_02**: SHOT_GENERATION_IN_PROGRESS (97 frames, step 2/15, ETA ~3.5h)
+- **shot_03, 04, 07, 08, 09, 11, 12**: PENDING — generate after shot_02 completes
+- After shot_02 done: retrieve via `npm run local-video:retrieve -- --prompt-id 6d304600-cefc-468d-91b5-15767021b730 --output-dir .../local_generated`
+- Then import: `npm run local-video:import-shot -- --shot 02 --source cinemaos_shot_02_00001.mp4`
+
+### Manual/Free-Tier (face-critical shots — Runway Gen-4 free or Kling free)
+
+- **shot_01, 05, 06, 10**: REQUIRES MANUAL GENERATION (face visible shots)
 
 **0 / 12 real clips exist.** All 12 must be generated before the final film can be rendered.
 

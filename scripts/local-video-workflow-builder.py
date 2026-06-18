@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-CinemaOS — ComfyUI Workflow Builder (ComfyUI 0.25.0 compatible)
+CinemaOS — ComfyUI Workflow Builder (ComfyUI 0.25.0 + ComfyUI-WanVideoWrapper)
 Generates ComfyUI-compatible workflow JSON for Last Fare Episode 1 shots.
 
 Usage:
   python3 scripts/local-video-workflow-builder.py --shot 01 --model wan
-  python3 scripts/local-video-workflow-builder.py --shot 01 --model ltxv
+  python3 scripts/local-video-workflow-builder.py --test-clip
   python3 scripts/local-video-workflow-builder.py --shot 09 --model wan --ref-image ref.png
-  python3 scripts/local-video-workflow-builder.py --shot 01 --test-clip
 
-Node architecture (ComfyUI 0.25.0):
-  Wan 2.1 T2V: UNETLoader + CLIPLoader(wan) + CLIPTextEncode + WanImageToVideo + KSampler + VAEDecode
-  LTX-Video:   UNETLoader + DualCLIPLoader(ltxv) + CLIPTextEncodeFlux + LTXVConditioning + EmptyLTXVLatentVideo + KSampler + VAEDecode
-  Both output via VHS_VideoCombine (video/h264-mp4)
+Node architecture (kijai WanVideoWrapper):
+  Wan 2.1 T2V 1.3B:
+    WanVideoModelLoader → WanVideoVAELoader → LoadWanVideoT5TextEncoder
+    → WanVideoTextEncode → WanVideoEmptyEmbeds → WanVideoSampler
+    → WanVideoDecode → VHS_VideoCombine (video/h264-mp4)
 """
 
 import argparse
@@ -21,13 +21,13 @@ import os
 import sys
 
 # ── Model filenames (in ComfyUI models/ directories) ─────────────────────────
-WAN_UNET    = "Wan2_1-T2V-1_3B_bf16.safetensors"   # → models/diffusion_models/
-WAN_CLIP    = "umt5-xxl-enc-fp8_e4m3fn.safetensors" # → models/text_encoders/
-WAN_VAE     = "Wan2_1_VAE_bf16.safetensors"          # → models/vae/
-LTXV_UNET   = "ltx-video-2b-v0.9.5.safetensors"     # → models/diffusion_models/
-LTXV_CLIP   = "t5xxl_fp16.safetensors"               # → models/text_encoders/
-LTXV_VAE    = "ltx-video-vae.safetensors"            # → models/vae/
-SVD_CKPT    = "svd_xt.safetensors"                   # → models/checkpoints/ (fallback)
+WAN_UNET    = "Wan2_1-T2V-1_3B_bf16.safetensors"    # → models/diffusion_models/
+WAN_ENCODER = "umt5-xxl-enc-fp8_e4m3fn.safetensors"  # → models/text_encoders/
+WAN_VAE     = "Wan2_1_VAE_bf16.safetensors"           # → models/vae/
+LTXV_UNET   = "ltx-video-2b-v0.9.5.safetensors"      # → models/diffusion_models/
+LTXV_CLIP   = "t5xxl_fp16.safetensors"                # → models/text_encoders/
+LTXV_VAE    = "ltx-video-vae.safetensors"             # → models/vae/
+SVD_CKPT    = "svd_xt.safetensors"                    # → models/checkpoints/ (fallback)
 MP4_FORMAT  = "video/h264-mp4"
 
 # ── Shot definitions ──────────────────────────────────────────────────────────
@@ -98,108 +98,118 @@ TEST_PROMPT = (
 )
 
 
-def build_wan_t2v_workflow(shot_id: str, output_prefix: str, seed: int = 42) -> dict:
+def _wan_frames(duration_seconds: int, max_frames: int = 97) -> int:
+    """Convert duration to Wan 2.1 compatible frame count (must be 4n+1).
+    max_frames=33 is the safe default for 16GB MPS (fits in 2h submit timeout).
+    max_frames=97 allows full 6s clips but takes ~4h per shot.
     """
-    Wan 2.1 T2V 1.3B workflow for ComfyUI 0.25.0.
-    Pipeline: UNETLoader → CLIPLoader(wan) → CLIPTextEncode ×2
-              → WanImageToVideo → KSampler → VAEDecode → VHS_VideoCombine
+    target = duration_seconds * 16  # 16fps
+    clamped = max(17, min(target, max_frames))
+    return ((clamped - 1) // 4) * 4 + 1
+
+
+def build_wan_t2v_workflow(shot_id: str, output_prefix: str, seed: int = 42, max_frames: int = 33) -> dict:
+    """
+    Wan 2.1 T2V 1.3B workflow using ComfyUI-WanVideoWrapper nodes.
+    Pipeline:
+      WanVideoModelLoader + LoadWanVideoT5TextEncoder + WanVideoVAELoader
+      → WanVideoTextEncode + WanVideoEmptyEmbeds
+      → WanVideoSampler → WanVideoDecode → VHS_VideoCombine
     """
     shot = SHOT_PROMPTS[shot_id]
-    width, height = 576, 1024  # 9:16 vertical
-    # Wan 2.1 runs at 16fps; use multiples of 4+1 (e.g. 33, 65, 81, 97)
-    target_frames = shot["duration"] * 16
-    # Clamp and round to nearest valid length (4n+1)
-    clamped = max(17, min(target_frames, 97))
-    frames = ((clamped - 1) // 4) * 4 + 1  # ensure 4n+1 format
+    width, height = 480, 848   # 9:16 vertical, max feasible on 16GB MPS
+    frames = _wan_frames(shot["duration"], max_frames=max_frames)
 
     return {
-        # 1. Load Wan 2.1 T2V 1.3B UNet
+        # 1. Load Wan 2.1 T2V 1.3B model
+        # attention_mode=comfy: uses ComfyUI's chunked memory-efficient attention
+        # (MPS doesn't support large SDPA buffer allocations at 1024p resolution)
         "1": {
-            "class_type": "UNETLoader",
+            "class_type": "WanVideoModelLoader",
             "inputs": {
-                "unet_name": WAN_UNET,
-                "weight_dtype": "default"
+                "model": WAN_UNET,
+                "base_precision": "bf16",
+                "quantization": "disabled",
+                "load_device": "offload_device",
+                "attention_mode": "comfy"
             }
         },
-        # 2. Load UMT5 text encoder for Wan
+        # 2. Load UMT5-XXL text encoder (kijai fp8 format)
         "2": {
-            "class_type": "CLIPLoader",
+            "class_type": "LoadWanVideoT5TextEncoder",
             "inputs": {
-                "clip_name": WAN_CLIP,
-                "type": "wan",
-                "device": "default"
+                "model_name": WAN_ENCODER,
+                "precision": "bf16",
+                "load_device": "offload_device",
+                "quantization": "fp8_e4m3fn"
             }
         },
         # 3. Load Wan VAE
         "3": {
-            "class_type": "VAELoader",
+            "class_type": "WanVideoVAELoader",
             "inputs": {
-                "vae_name": WAN_VAE
+                "model_name": WAN_VAE,
+                "precision": "bf16"
             }
         },
-        # 4. Encode positive prompt
+        # 4. Encode positive + negative prompts
         "4": {
-            "class_type": "CLIPTextEncode",
+            "class_type": "WanVideoTextEncode",
             "inputs": {
-                "clip": ["2", 0],
-                "text": shot["prompt"]
+                "positive_prompt": shot["prompt"],
+                "negative_prompt": NEGATIVE_PROMPT,
+                "t5": ["2", 0],
+                "force_offload": True
             }
         },
-        # 5. Encode negative prompt
+        # 5. Empty image embeds for T2V (no start image)
         "5": {
-            "class_type": "CLIPTextEncode",
+            "class_type": "WanVideoEmptyEmbeds",
             "inputs": {
-                "clip": ["2", 0],
-                "text": NEGATIVE_PROMPT
-            }
-        },
-        # 6. WanImageToVideo: conditions the latent for T2V (no start_image = pure T2V)
-        # Outputs: positive_cond, negative_cond, initial_latent
-        "6": {
-            "class_type": "WanImageToVideo",
-            "inputs": {
-                "positive": ["4", 0],
-                "negative": ["5", 0],
-                "vae": ["3", 0],
                 "width": width,
                 "height": height,
-                "length": frames,
-                "batch_size": 1
+                "num_frames": frames
             }
         },
-        # 7. KSampler: denoise the conditioned latent
-        "7": {
-            "class_type": "KSampler",
+        # 6. Sample: flow-matching denoising
+        "6": {
+            "class_type": "WanVideoSampler",
             "inputs": {
                 "model": ["1", 0],
-                "positive": ["6", 0],
-                "negative": ["6", 1],
-                "latent_image": ["6", 2],
-                "seed": seed,
-                "steps": 20,
+                "image_embeds": ["5", 0],
+                "text_embeds": ["4", 0],
+                "steps": 15,
                 "cfg": 6.0,
-                "sampler_name": "dpmpp_2m",
-                "scheduler": "simple",
-                "denoise": 1.0
+                "shift": 5.0,
+                "seed": seed,
+                "force_offload": True,
+                "scheduler": "unipc",
+                "riflex_freq_index": 0
             }
         },
-        # 8. VAEDecode: decode latent to image frames
-        "8": {
-            "class_type": "VAEDecode",
+        # 7. Decode latent to image frames (tiling required for 16GB MPS)
+        "7": {
+            "class_type": "WanVideoDecode",
             "inputs": {
-                "samples": ["7", 0],
-                "vae": ["3", 0]
+                "vae": ["3", 0],
+                "samples": ["6", 0],
+                "enable_vae_tiling": True,
+                "tile_x": 272,
+                "tile_y": 272,
+                "tile_stride_x": 144,
+                "tile_stride_y": 128
             }
         },
-        # 9. VHS_VideoCombine: export as h264 MP4
-        "9": {
+        # 8. Export as h264 MP4
+        "8": {
             "class_type": "VHS_VideoCombine",
             "inputs": {
-                "images": ["8", 0],
+                "images": ["7", 0],
                 "frame_rate": 16,
                 "loop_count": 0,
                 "filename_prefix": output_prefix,
                 "format": MP4_FORMAT,
+                "pingpong": False,
                 "save_output": True
             }
         }
@@ -207,71 +217,91 @@ def build_wan_t2v_workflow(shot_id: str, output_prefix: str, seed: int = 42) -> 
 
 
 def build_wan_test_clip_workflow(output_prefix: str = "cinemaos_test_clip") -> dict:
-    """Minimal test clip: 33 frames (~2s) at 576×1024 with a simple neo-noir prompt."""
-    # Directly build with test prompt bypassing shot lookup
-    width, height = 576, 1024
-    frames = 33  # 33 = 4×8+1, ~2s at 16fps
+    """Minimal test clip via WanVideoWrapper to verify the stack end-to-end."""
+    # 480×848 @ 17 frames: feasible on 16GB MPS (seq_len ~13k vs ~83k at 1080p)
+    width, height = 480, 848
+    frames = 17   # 4×4+1, ~1s at 16fps
 
     return {
         "1": {
-            "class_type": "UNETLoader",
-            "inputs": {"unet_name": WAN_UNET, "weight_dtype": "default"}
+            "class_type": "WanVideoModelLoader",
+            "inputs": {
+                "model": WAN_UNET,
+                "base_precision": "bf16",
+                "quantization": "disabled",
+                "load_device": "offload_device",
+                "attention_mode": "comfy"
+            }
         },
         "2": {
-            "class_type": "CLIPLoader",
-            "inputs": {"clip_name": WAN_CLIP, "type": "wan", "device": "default"}
+            "class_type": "LoadWanVideoT5TextEncoder",
+            "inputs": {
+                "model_name": WAN_ENCODER,
+                "precision": "bf16",
+                "load_device": "offload_device",
+                "quantization": "fp8_e4m3fn"
+            }
         },
         "3": {
-            "class_type": "VAELoader",
-            "inputs": {"vae_name": WAN_VAE}
+            "class_type": "WanVideoVAELoader",
+            "inputs": {
+                "model_name": WAN_VAE,
+                "precision": "bf16"
+            }
         },
         "4": {
-            "class_type": "CLIPTextEncode",
-            "inputs": {"clip": ["2", 0], "text": TEST_PROMPT}
+            "class_type": "WanVideoTextEncode",
+            "inputs": {
+                "positive_prompt": TEST_PROMPT,
+                "negative_prompt": "text, watermark, distortion, blur, bright daylight",
+                "t5": ["2", 0],
+                "force_offload": True
+            }
         },
         "5": {
-            "class_type": "CLIPTextEncode",
-            "inputs": {"clip": ["2", 0], "text": "text, watermark, distortion, blur, bright"}
-        },
-        "6": {
-            "class_type": "WanImageToVideo",
+            "class_type": "WanVideoEmptyEmbeds",
             "inputs": {
-                "positive": ["4", 0],
-                "negative": ["5", 0],
-                "vae": ["3", 0],
                 "width": width,
                 "height": height,
-                "length": frames,
-                "batch_size": 1
+                "num_frames": frames
+            }
+        },
+        "6": {
+            "class_type": "WanVideoSampler",
+            "inputs": {
+                "model": ["1", 0],
+                "image_embeds": ["5", 0],
+                "text_embeds": ["4", 0],
+                "steps": 15,
+                "cfg": 6.0,
+                "shift": 5.0,
+                "seed": 12345,
+                "force_offload": True,
+                "scheduler": "unipc",
+                "riflex_freq_index": 0
             }
         },
         "7": {
-            "class_type": "KSampler",
+            "class_type": "WanVideoDecode",
             "inputs": {
-                "model": ["1", 0],
-                "positive": ["6", 0],
-                "negative": ["6", 1],
-                "latent_image": ["6", 2],
-                "seed": 12345,
-                "steps": 15,
-                "cfg": 6.0,
-                "sampler_name": "dpmpp_2m",
-                "scheduler": "simple",
-                "denoise": 1.0
+                "vae": ["3", 0],
+                "samples": ["6", 0],
+                "enable_vae_tiling": False,
+                "tile_x": 272,
+                "tile_y": 272,
+                "tile_stride_x": 144,
+                "tile_stride_y": 128
             }
         },
         "8": {
-            "class_type": "VAEDecode",
-            "inputs": {"samples": ["7", 0], "vae": ["3", 0]}
-        },
-        "9": {
             "class_type": "VHS_VideoCombine",
             "inputs": {
-                "images": ["8", 0],
+                "images": ["7", 0],
                 "frame_rate": 16,
                 "loop_count": 0,
                 "filename_prefix": output_prefix,
                 "format": MP4_FORMAT,
+                "pingpong": False,
                 "save_output": True
             }
         }
@@ -280,183 +310,103 @@ def build_wan_test_clip_workflow(output_prefix: str = "cinemaos_test_clip") -> d
 
 def build_ltxv_workflow(shot_id: str, output_prefix: str, seed: int = 42) -> dict:
     """
-    LTX-Video 2B workflow for ComfyUI 0.25.0.
+    LTX-Video 2B workflow for ComfyUI 0.25.0 (stock nodes, unchanged).
     Pipeline: UNETLoader + DualCLIPLoader(ltxv) + CLIPTextEncodeFlux ×2
-              + LTXVConditioning + EmptyLTXVLatentVideo + KSampler + VAELoader + VAEDecode
+              + LTXVConditioning + EmptyLTXVLatentVideo + KSampler + VAEDecode
     """
     shot = SHOT_PROMPTS[shot_id]
     width, height = 576, 1024
-    # LTX-Video runs at 24fps, max 193 frames
     frames = min(shot["duration"] * 24, 193)
 
     return {
-        # 1. Load LTX-Video 2B UNet
         "1": {
             "class_type": "UNETLoader",
-            "inputs": {
-                "unet_name": LTXV_UNET,
-                "weight_dtype": "default"
-            }
+            "inputs": {"unet_name": LTXV_UNET, "weight_dtype": "default"}
         },
-        # 2. Load T5 text encoder for LTX-Video
         "2": {
             "class_type": "DualCLIPLoader",
-            "inputs": {
-                "clip_name1": LTXV_CLIP,
-                "clip_name2": "",
-                "type": "ltxv",
-                "device": "default"
-            }
+            "inputs": {"clip_name1": LTXV_CLIP, "clip_name2": "", "type": "ltxv", "device": "default"}
         },
-        # 3. Load LTX-Video VAE
         "3": {
             "class_type": "VAELoader",
-            "inputs": {
-                "vae_name": LTXV_VAE
-            }
+            "inputs": {"vae_name": LTXV_VAE}
         },
-        # 4. Encode positive prompt (Flux-style: clip_l + t5xxl)
         "4": {
             "class_type": "CLIPTextEncodeFlux",
-            "inputs": {
-                "clip": ["2", 0],
-                "clip_l": shot["prompt"],
-                "t5xxl": shot["prompt"],
-                "guidance": 3.5
-            }
+            "inputs": {"clip": ["2", 0], "clip_l": shot["prompt"], "t5xxl": shot["prompt"], "guidance": 3.5}
         },
-        # 5. Encode negative prompt
         "5": {
             "class_type": "CLIPTextEncodeFlux",
-            "inputs": {
-                "clip": ["2", 0],
-                "clip_l": NEGATIVE_PROMPT,
-                "t5xxl": NEGATIVE_PROMPT,
-                "guidance": 3.5
-            }
+            "inputs": {"clip": ["2", 0], "clip_l": NEGATIVE_PROMPT, "t5xxl": NEGATIVE_PROMPT, "guidance": 3.5}
         },
-        # 6. LTXVConditioning: adjusts conditioning for LTX video format
         "6": {
             "class_type": "LTXVConditioning",
-            "inputs": {
-                "positive": ["4", 0],
-                "negative": ["5", 0],
-                "frame_rate": 24,
-                "length": frames,
-                "batch_size": 1
-            }
+            "inputs": {"positive": ["4", 0], "negative": ["5", 0], "frame_rate": 24, "length": frames, "batch_size": 1}
         },
-        # 7. Create empty latent video tensor
         "7": {
             "class_type": "EmptyLTXVLatentVideo",
-            "inputs": {
-                "width": width,
-                "height": height,
-                "length": frames,
-                "batch_size": 1
-            }
+            "inputs": {"width": width, "height": height, "length": frames, "batch_size": 1}
         },
-        # 8. KSampler: denoise
         "8": {
             "class_type": "KSampler",
             "inputs": {
-                "model": ["1", 0],
-                "positive": ["6", 0],
-                "negative": ["6", 1],
-                "latent_image": ["7", 0],
-                "seed": seed,
-                "steps": 25,
-                "cfg": 3.5,
-                "sampler_name": "euler",
-                "scheduler": "beta",
-                "denoise": 1.0
+                "model": ["1", 0], "positive": ["6", 0], "negative": ["6", 1], "latent_image": ["7", 0],
+                "seed": seed, "steps": 25, "cfg": 3.5, "sampler_name": "euler",
+                "scheduler": "beta", "denoise": 1.0
             }
         },
-        # 9. VAEDecode: decode to image frames
         "9": {
             "class_type": "VAEDecode",
-            "inputs": {
-                "samples": ["8", 0],
-                "vae": ["3", 0]
-            }
+            "inputs": {"samples": ["8", 0], "vae": ["3", 0]}
         },
-        # 10. VHS_VideoCombine: export as h264 MP4
         "10": {
             "class_type": "VHS_VideoCombine",
             "inputs": {
-                "images": ["9", 0],
-                "frame_rate": 24,
-                "loop_count": 0,
-                "filename_prefix": output_prefix,
-                "format": MP4_FORMAT,
-                "save_output": True
+                "images": ["9", 0], "frame_rate": 24, "loop_count": 0,
+                "filename_prefix": output_prefix, "format": MP4_FORMAT,
+                "pingpong": False, "save_output": True
             }
         }
     }
 
 
 def build_svd_workflow(shot_id: str, output_prefix: str, ref_image_path: str) -> dict:
-    """SVD image-to-video fallback workflow (unchanged, uses CheckpointLoaderSimple)."""
+    """SVD image-to-video fallback workflow (stock nodes, unchanged)."""
     shot = SHOT_PROMPTS[shot_id]
-    frames = min(shot["duration"] * 8, 25)  # SVD ~8fps, max 25 frames
+    frames = min(shot["duration"] * 8, 25)
 
     return {
-        "1": {
-            "class_type": "CheckpointLoaderSimple",
-            "inputs": {"ckpt_name": SVD_CKPT}
-        },
-        "2": {
-            "class_type": "LoadImage",
-            "inputs": {"image": ref_image_path}
-        },
+        "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": SVD_CKPT}},
+        "2": {"class_type": "LoadImage", "inputs": {"image": ref_image_path}},
         "3": {
             "class_type": "SVD_img2vid_Conditioning",
             "inputs": {
-                "clip_vision": ["1", 1],
-                "init_image": ["2", 0],
-                "vae": ["1", 2],
-                "width": 576,
-                "height": 1024,
-                "video_frames": frames,
-                "motion_bucket_id": 127,
-                "fps": 8,
-                "augmentation_level": 0.0
+                "clip_vision": ["1", 1], "init_image": ["2", 0], "vae": ["1", 2],
+                "width": 576, "height": 1024, "video_frames": frames,
+                "motion_bucket_id": 127, "fps": 8, "augmentation_level": 0.0
             }
         },
         "4": {
             "class_type": "KSampler",
             "inputs": {
-                "model": ["1", 0],
-                "positive": ["3", 0],
-                "negative": ["3", 1],
-                "latent_image": ["3", 2],
-                "seed": 42,
-                "steps": 20,
-                "cfg": 2.5,
-                "sampler_name": "euler",
-                "scheduler": "karras",
-                "denoise": 1.0
+                "model": ["1", 0], "positive": ["3", 0], "negative": ["3", 1], "latent_image": ["3", 2],
+                "seed": 42, "steps": 20, "cfg": 2.5, "sampler_name": "euler",
+                "scheduler": "karras", "denoise": 1.0
             }
         },
-        "5": {
-            "class_type": "VAEDecode",
-            "inputs": {"samples": ["4", 0], "vae": ["1", 2]}
-        },
+        "5": {"class_type": "VAEDecode", "inputs": {"samples": ["4", 0], "vae": ["1", 2]}},
         "6": {
             "class_type": "VHS_VideoCombine",
             "inputs": {
-                "images": ["5", 0],
-                "frame_rate": 8,
-                "loop_count": 0,
-                "filename_prefix": output_prefix,
-                "format": MP4_FORMAT,
-                "save_output": True
+                "images": ["5", 0], "frame_rate": 8, "loop_count": 0,
+                "filename_prefix": output_prefix, "format": MP4_FORMAT,
+                "pingpong": False, "save_output": True
             }
         }
     }
 
 
-def _resolve_model(model: str, shot: dict, ref_image: str | None) -> str:
+def _resolve_model(model: str, shot: dict, ref_image) -> str:
     if model == "auto":
         model = shot["preferred_model"]
     if model == "svd" and not ref_image:
@@ -475,16 +425,17 @@ def _build_shot_workflow(args) -> dict:
         sys.exit(1)
     shot = SHOT_PROMPTS[shot_id]
     model = _resolve_model(args.model, shot, args.ref_image)
+    max_frames = getattr(args, "max_frames", 33)
     prefix = f"cinemaos_shot_{shot_id}"
-    print(f"Building workflow: shot {shot_id} ({shot['type']}) model={model}", file=sys.stderr)
+    print(f"Building workflow: shot {shot_id} ({shot['type']}) model={model} @ 480×848 comfy-attn (max_frames={max_frames})", file=sys.stderr)
     if model == "svd":
         return build_svd_workflow(shot_id, prefix, args.ref_image)
     if model == "ltxv":
         return build_ltxv_workflow(shot_id, prefix, seed=args.seed)
-    return build_wan_t2v_workflow(shot_id, prefix, seed=args.seed)
+    return build_wan_t2v_workflow(shot_id, prefix, seed=args.seed, max_frames=max_frames)
 
 
-def _write_output(workflow_json: str, output_path: str | None) -> None:
+def _write_output(workflow_json: str, output_path) -> None:
     if output_path:
         out_dir = os.path.dirname(output_path)
         if out_dir:
@@ -497,19 +448,21 @@ def _write_output(workflow_json: str, output_path: str | None) -> None:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build ComfyUI 0.25.0 workflow for Last Fare shots")
+    parser = argparse.ArgumentParser(description="Build ComfyUI workflow (WanVideoWrapper) for Last Fare shots")
     parser.add_argument("--shot", help="Shot number (01–12)")
-    parser.add_argument("--model", default="auto", choices=["wan", "ltxv", "svd", "auto"],
-                        help="Model: wan=Wan2.1 T2V 1.3B (default), ltxv=LTX-Video 2B, svd=fallback i2v")
+    parser.add_argument("--model", default="auto", choices=["wan", "ltxv", "svd", "auto"])
     parser.add_argument("--ref-image", help="Reference image path (for SVD i2v shots)")
     parser.add_argument("--test-clip", action="store_true",
                         help="Generate a short 2s test clip workflow (no --shot required)")
-    parser.add_argument("--seed", type=int, default=42, help="RNG seed (default: 42)")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--max-frames", type=int, default=33,
+                        help="Cap Wan frame count (default: 33 = ~2s, safe for 16GB MPS 2h timeout; use 97 for full-length)")
     parser.add_argument("--output", default=None, help="Output JSON path (default: stdout)")
     args = parser.parse_args()
 
     if args.test_clip:
-        print("Building test clip workflow (Wan 2.1 T2V 1.3B, 33 frames @ 576×1024)...", file=sys.stderr)
+        print("Building test clip workflow (Wan 2.1 T2V 1.3B via WanVideoWrapper, 17 frames @ 480×848, comfy attn)...",
+              file=sys.stderr)
         workflow = build_wan_test_clip_workflow("cinemaos_test_clip")
     else:
         workflow = _build_shot_workflow(args)

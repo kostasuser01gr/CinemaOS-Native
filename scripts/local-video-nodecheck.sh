@@ -50,8 +50,8 @@ echo "[nodecheck] Fetched $TOTAL_NODES node classes"
 
 # ── Define required node classes ─────────────────────────────────────────────
 # Critical = generation impossible without these
-# Wan 2.1 T2V 1.3B workflow nodes
-WAN_REQUIRED="UNETLoader CLIPLoader VAELoader CLIPTextEncode WanImageToVideo KSampler VAEDecode VHS_VideoCombine"
+# Wan 2.1 T2V 1.3B workflow nodes (ComfyUI-WanVideoWrapper)
+WAN_REQUIRED="WanVideoModelLoader LoadWanVideoT5TextEncoder WanVideoVAELoader WanVideoTextEncode WanVideoEmptyEmbeds WanVideoSampler WanVideoDecode VHS_VideoCombine"
 # LTX-Video 2B workflow nodes
 LTXV_REQUIRED="UNETLoader DualCLIPLoader VAELoader CLIPTextEncodeFlux LTXVConditioning EmptyLTXVLatentVideo KSampler VAEDecode VHS_VideoCombine"
 
@@ -100,12 +100,9 @@ for node in $LTXV_REQUIRED; do
   fi
 done
 
-# ── Also check WanVideoSampler if custom nodes added it ──────────────────────
-WANVIDEO_SAMPLER=$(check_node "WanVideoSampler")
 VHS_COMBINE=$(check_node "VHS_VideoCombine")
 echo ""
-echo "── Optional enhancement nodes ──────────────────────────────────────────────"
-echo "  WanVideoSampler: $WANVIDEO_SAMPLER (optional, KSampler used instead)"
+echo "── VHS export node ─────────────────────────────────────────────────────────"
 echo "  VHS_VideoCombine: $VHS_COMBINE (REQUIRED for MP4 export)"
 
 # ── Determine overall status ─────────────────────────────────────────────────

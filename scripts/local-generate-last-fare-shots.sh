@@ -38,6 +38,37 @@ if ! curl -s --max-time 3 http://127.0.0.1:8188/system_stats >/dev/null 2>&1; th
   exit 1
 fi
 echo "[OK] ComfyUI server running"
+
+# ── Required Wan 2.1 model files pre-flight ───────────────────────────────────
+COMFYUI_ROOT="/Volumes/CORSAIR/Workspace/AI_LOCAL_VIDEO/ComfyUI"
+WAN_UNET="$COMFYUI_ROOT/models/diffusion_models/Wan2_1-T2V-1_3B_bf16.safetensors"
+WAN_VAE="$COMFYUI_ROOT/models/vae/Wan2_1_VAE_bf16.safetensors"
+WAN_ENCODER="$COMFYUI_ROOT/models/text_encoders/umt5-xxl-enc-fp8_e4m3fn.safetensors"
+
+echo ""
+echo "── Model file pre-flight ────────────────────────────────────────────────────"
+MODELS_OK=true
+for MODEL_PATH in "$WAN_UNET" "$WAN_VAE" "$WAN_ENCODER"; do
+  if [[ ! -s "$MODEL_PATH" ]]; then
+    echo "[FAIL] Missing model file: $MODEL_PATH"
+    MODELS_OK=false
+  else
+    echo "[OK] $(du -sh "$MODEL_PATH" | cut -f1)  $(basename "$MODEL_PATH")"
+  fi
+done
+
+if [[ "$MODELS_OK" != "true" ]]; then
+  if ps aux | grep -v grep | grep -q "download_wan_models"; then
+    echo ""
+    echo "STATUS: ENCODER_DOWNLOAD_IN_PROGRESS"
+    echo "Wait for encoder download to finish, then retry."
+  else
+    echo ""
+    echo "STATUS: LOCAL_GENERATION_BLOCKED"
+    echo "Run /tmp/download_wan_models.py to download missing model files."
+  fi
+  exit 1
+fi
 echo ""
 
 # ── Fallback SHA for later guard ──────────────────────────────────────────────

@@ -1,9 +1,9 @@
 # Free Movie Delivery Status — Last Fare Episode 1
 
-**Status: NOT_READY_FOR_FINAL_UPLOAD**
-**Local Stack:** LOCAL_DRAFT_READY (ComfyUI installed, MPS ready, models pending)
-**Updated:** 2026-06-17
-**Commit:** cinemaos-ultra-free-video-brain
+**Status: SHOT_GENERATION_IN_PROGRESS**
+**Local Stack:** LOCAL_DRAFT_READY — ComfyUI 0.25.0 + Wan 2.1 T2V 1.3B + WanVideoWrapper RUNNING
+**Updated:** 2026-06-18
+**Commit:** cinemaos-external-ultra-free-video-pipeline
 
 ---
 
@@ -16,7 +16,11 @@
 | Reference image prompts (4) | COMPLETE | `free_generation_pack/reference_images/` |
 | Hardening docs | COMPLETE | `free_generation_pack/ultra_prompts/SHOT_QA_CHECKLIST.md` etc. |
 | Real clip generation TODO | COMPLETE | `docs/REAL_CLIP_GENERATION_TODO.md` |
-| Manual clip imports | **0 / 12 MISSING** | `assets/manual_imports/` — generate clips manually |
+| ComfyUI local stack | RUNNING | `AI_LOCAL_VIDEO/ComfyUI` — WanVideoWrapper, 965 nodes, MPS |
+| test_clip.mp4 | VERIFIED | h264, 480×848, 1.06s, 16fps ✓ |
+| 33-frame VAE tiling test | VERIFIED | h264, 480×848, 2.06s, 16fps ✓ |
+| shot_02 generation | SHOT_GENERATION_IN_PROGRESS | 97 frames @ 480×848, step 2/15, ETA ~3.5h |
+| Manual clip imports | **0 / 12** | `assets/manual_imports/` — generating now |
 | Verified clips | **NOT RUN** | `assets/clips/` |
 | Free fallback cut | FALLBACK_PROOF_ONLY | `renders/fallback_free/fallback_cut.mp4` (82s, title cards) |
 | Final real render | **DOES NOT EXIST** | `renders/final_real/final.mp4` |
